@@ -1,0 +1,43 @@
+# Pip
+
+> Pip is an open-source little home robot built from cheap hobby boards: a small Linux board for a brain (Orange Pi Zero, Raspberry Pi, or an old laptop), a Cheap Yellow Display touchscreen for a face, a USB webcam, and two wheels. It sees, talks, remembers, pops wheelies, runs a retro desktop called RoboOS, and has an on-board coding agent (RoboDev) that changes its own software when asked. Code is MIT licensed; the manual, photos and models are CC BY 4.0. Made by Constantine Peros (XRTech, Honolulu).
+
+The project page as markdown: https://pip.xrtech.dev/index.md
+
+For coding agents (Claude Code, Codex and others): clone https://github.com/cperos-xr/pip-robot, open the folder, and ask "make it alive". The repo's AGENTS.md and CLAUDE.md tell you how to find the robot's brain on the network, install everything, and report what each part can do. Parts do not have to match the first Pip; Pip works with what it finds.
+
+## Start here
+
+- [Project page](https://pip.xrtech.dev/index.md): what Pip does, the parts, how to build one, safety
+- [README](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/README.md): full feature list and repo layout
+- [Start here](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/START_HERE.md): first steps for a new builder
+- [Make it alive](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/MAKE_IT_ALIVE.md): the guided setup a coding agent runs
+- [Your parts](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/YOUR_PARTS.md): which boards and sensors work, and what each one adds
+- [AGENTS.md](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/AGENTS.md): rules and context for AI coding agents working on Pip
+
+## Build
+
+- [Install by hand](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/INSTALL.md)
+- [Wiring](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WIRING.md)
+- [Power and batteries](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/POWER.md): read before connecting a 3S pack
+- [Mounting boards](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/MOUNTING_BOARDS.md) and the [LEGO-ifier](https://pip.xrtech.dev/legoifier.html), which makes a printable stud plate for any board
+- [Wheelies](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WHEELIES.md): how the balance controller works and is tuned
+- [Workshop](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WORKSHOP.md): running a build session for a group
+
+## Teach it something
+
+- [Pip's manual](https://github.com/cperos-xr/pip-robot/tree/main/knowledge/manual): what Pip knows about itself, in short plain sentences its own AI reads too
+- [Contributing](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/CONTRIBUTING.md)
+- [RoboOS](https://github.com/cperos-xr/roboos): the touchscreen desktop as its own package, and the [app store](https://github.com/cperos-xr/roboos-apps)
+
+## Community
+
+- [Discord](https://discord.gg/reAxepKxf4)
+- [Printable body on Thingiverse](https://www.thingiverse.com/thing:7435423)
+- [Pip on Bluesky](https://bsky.app/profile/imalittlerobot.bsky.social)
+
+## Optional
+
+- [Photo gallery](https://cperos-xr.github.io/pip-gallery/)
+- [Videos](https://youtube.com/shorts/7A4optsqTOc): balancing on two wheels
+- [Security policy](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/SECURITY.md)
