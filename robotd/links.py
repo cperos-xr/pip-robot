@@ -194,6 +194,12 @@ class MotorLink(threading.Thread):
         self.target, self.target_until = [0] * 8, 0
         return self.cmd("STOP")
 
+    def halt_now(self):
+        """Stop without waiting for the answer: safe to call from the reader thread (the IMU lines arrive there;
+        bump.py's reflex cuts the wheels from it). The late "OK STOP" is thrown away by the next cmd()."""
+        self.target, self.target_until = [0] * 8, 0
+        return self.send("STOP")
+
     def pause(self, on):
         if on:
             self.paused.set()

@@ -23,7 +23,7 @@ def test(tid, name):
 
 @test("i2c_scan", "I2C bus scan")
 def t_i2c_scan(r):
-    names = {0x20: "PCF8574", 0x68: "MPU-6050", 0x69: "MPU-6050(AD0)", 0x40: "PCA9685"}
+    names = {0x20: "PCF8574", 0x68: "MPU-6050", 0x69: "MPU-6050(AD0)", 0x40: "INA219 battery meter", 0x29: "VL53L1X distance (ToF)"}
     pi = r.i2c.scan()
     r.pi_i2c = pi
     resp = r.cyd.request({"t": "i2c_scan"}, "i2c", 3.0)
@@ -31,10 +31,13 @@ def t_i2c_scan(r):
     r.devices_seen = {a: True for a in pi + cyd}
     if resp:
         r.cyd.info["i2c"] = resp.get("i2c")
+        r.tof.on_hello(resp.get("i2c") or {})
     lines = [f"Pi bus 0: 0x{a:02x} {names.get(a, '?')}" for a in pi] or ["Pi bus 0: nothing (wired, free for future sensors)"]
     lines += [f"CYD CN1: 0x{a:02x} {names.get(a, '?')}" for a in cyd] or ["CYD CN1: nothing" if resp else "CYD CN1: no answer"]
     found = set(pi) | set(cyd)
-    missing = {0x20, 0x68} - found
+    missing = (set() if r.imu.source == "rp2040" else {0x68}) - found   # the IMU moved to the motor board 2026-11-14
+    if 0x20 not in found:                # PCF8574: unplugged 2026-11-18 (the ToF goes straight to CN1); optional now
+        lines.append("PCF8574 (0x20) not connected (optional)")
     return (not missing, f"found {len(found)} device(s)" + (f", missing {', '.join(hex(m) for m in missing)}" if missing else ""), lines, {})
 
 
@@ -431,6 +434,100 @@ def _drive(r, left, right, secs):
             time.sleep(0.12)
     finally:
         r.motor.stop()
+
+
+@test("wheel_sweep", "Wheel start sweep (needs you)")
+def t_wheel_sweep(r):
+    """Interactive, wheels up: one wheel at a time, the power goes up in 5 % steps (1.5 s each, the robot says the
+    number) and the owner taps Turning on the touchscreen when the wheel starts. Owner, 2026-11-30: find where each
+    wheel starts turning, before and after the PWM change (motor firmware 0.5), and again with the DRV8833 drivers.
+    Raw power (MIN_DUTY is switched off for the sweep). Also records the battery current per step.
+    Results: data/motor_sweep/<time>.json; the summary compares with the previous sweep."""
+    import json
+    import threading
+    w = r.cfg.data.get("wheels") or {}
+    if not r.motor.up:
+        return (False, "RP2040 not answering", [], {})
+    if not (w.get("left") and w.get("right")):
+        return (False, "run the wheels test first", [], {})
+    if not r.drive.lock.acquire(blocking=False):
+        return (False, "the wheels are busy (a drive or explore run)", [], {})
+    ask, api = r.api.ask_owner, r.api
+    lines, res, pwm, old_min = [], {}, None, None
+    STEP_S, REACT_S = 1.5, 0.35
+    try:
+        r.voice.speak("Wheel sweep! Please lift me so both wheels are off the ground.")
+        if ask("Wheel sweep", "Lift me so BOTH wheels are off the ground (motor battery plugged in), then tap Ready. "
+                              "One wheel at a time, the power goes up every 1.5 s and I say the number. "
+                              "Tap Turning as soon as the wheel turns.", ["Ready", "Cancel"], 120) != "Ready":
+            return (False, "cancelled: nobody tapped Ready", [], {})
+        if r.motor.version >= (0, 5):
+            m = re.search(r"hz=(\d+) top=\d+ min=([\d.]+)", r.motor.cmd("PWM") or "")
+            if m:
+                pwm, old_min = int(m.group(1)), float(m.group(2))
+                if old_min:
+                    r.motor.cmd(f"PWM {pwm} 0")
+        stopped = False
+        for side in ("left", "right"):
+            if stopped:
+                break
+            c = w[side]
+            aid = f"sweep:{side}:{int(time.time())}"
+            r.cyd.send({"t": "ask", "id": aid, "title": f"{side.capitalize()} wheel",
+                        "q": f"{side.capitalize()} wheel: power goes up every 1.5 s. Tap Turning when it turns.",
+                        "opts": ["Turning", "Stop"]})
+            steps, tap = [], None
+            for pct in range(5, 101, 5):
+                duty = int(round(127 * pct / 100)) * (c.get("dir") or 1)
+                vals = [0] * 8
+                vals[c["ch"] - 1] = duty
+                line = "M " + " ".join(map(str, vals))
+                threading.Thread(target=r.voice.speak, args=(str(pct),), daemon=True).start()
+                t0, amps = time.time(), []
+                while time.time() - t0 < STEP_S and tap is None:
+                    r.battery.fast_until = time.time() + 1.0          # current 10x a second
+                    r.motor.cmd(line, timeout=0.2)
+                    if getattr(r.battery, "ok", False) and r.battery.i_fast is not None:
+                        amps.append(r.battery.i_fast)
+                    with api.cv:
+                        ans = api.answers.pop(aid, None)
+                    if ans == "Stop":
+                        stopped = True
+                        break
+                    if ans == "Turning":
+                        # a tap just after a step change most likely belongs to the step before (reaction time)
+                        tap = pct - 5 if time.time() - t0 < REACT_S and pct > 5 else pct
+                    time.sleep(0.1)
+                steps.append([pct, round(sum(amps) / len(amps), 3) if amps else None])
+                if stopped or tap is not None:
+                    break
+            r.motor.stop()
+            res[side] = {"ch": c["ch"], "start_pct": tap, "steps": steps}
+            lines.append(f"{side}: " + (f"starts at {tap}%" if tap else "stopped" if stopped else "no tap up to 100%")
+                         + "; amps per step " + ", ".join(f"{p}%={a}" for p, a in steps if a is not None))
+            time.sleep(0.8)
+    finally:
+        r.motor.stop()
+        if old_min:
+            r.motor.cmd(f"PWM {pwm} {old_min:g}")
+        r.drive.lock.release()
+    if not res:
+        return (False, "no sweep", lines, {})
+    d = ROOT / "data" / "motor_sweep"
+    d.mkdir(parents=True, exist_ok=True)
+    prev = sorted(d.glob("*.json"))
+    prev = json.loads(prev[-1].read_text()) if prev else None
+    rec = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "fw": r.motor.fw, "pwm_hz": pwm or 2000,
+           "battery_v": round(getattr(r.battery, "v", 0) or 0, 2), "sides": res}
+    (d / time.strftime("%Y%m%d_%H%M%S.json")).write_text(json.dumps(rec, indent=1))
+    def was(side):
+        p = (prev or {}).get("sides", {}).get(side, {}).get("start_pct")
+        return f" (was {p}% at {prev.get('pwm_hz')} Hz, {prev['time'][:16]})" if p else ""
+    summary = f"{rec['pwm_hz']} Hz: " + ", ".join(
+        f"{s} starts at {v['start_pct']}%{was(s)}" if v["start_pct"] else f"{s}: no start found" for s, v in res.items())
+    r.cyd.send({"t": "ask", "id": "", "title": "Wheel sweep", "q": summary[:300], "opts": ["OK"]})
+    ok = all(v["start_pct"] for v in res.values()) and len(res) == 2
+    return (ok, summary, lines, {s: v["start_pct"] or 0 for s, v in res.items()})
 
 
 @test("first_drive", "First drive on the floor (needs you)")

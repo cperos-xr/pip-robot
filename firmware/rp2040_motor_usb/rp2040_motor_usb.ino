@@ -3,10 +3,14 @@
 //
 // Accepts on USB serial (from the Orange Pi) AND on UART0 GPIO28 TX / GPIO29 RX @9600 (old masters):
 //   Binary (compatible with stock uartSlave.c): 0xAA, m1..m8 (int8), xor(m1..m8)
-//   Text lines:  PING            -> PONG rp2040-motor v0.2 uptime_ms=<n> imu=<0|1> cfg=<0|1>
+//   Text lines:  PING            -> PONG rp2040-motor v0.5 uptime_ms=<n> imu=<0|1> cfg=<0|1>
 //                M v1 ... v8     -> OK M ...   (each -127..127; fewer values = rest 0)
 //                STOP            -> OK STOP    (also ends a wheelie run)
 //                INFO            -> INFO {json}
+//                PWM [hz [min]]  (0.5) -> OK PWM hz=<n> top=<n> min=<pct>. PWM frequency (500-40000; L293D: ~2000,
+//                                DRV8833: ~20000) and MIN_DUTY: host M/binary commands that are not 0 are mapped onto
+//                                min..100% so small values still turn the wheels (0 = off, the default; max 60).
+//                                Wheelie runs are never remapped (they have their own dead-zone setting `db`).
 // SAFETY: every motor is set to 0 if no valid command arrives for FAILSAFE_MS
 // (stock firmware keeps motors running forever if the host crashes).
 //
@@ -40,10 +44,13 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <math.h>
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
 
-#define FW_VERSION   "0.4"
+#define FW_VERSION   "0.5"
 #define FAILSAFE_MS  500
-#define PWM_FREQ     2000   // L293D is slow; keep PWM in the low kHz
+#define PWM_FREQ     2000   // L293D is slow; keep PWM in the low kHz (a DRV8833 wants ~20 kHz: `PWM 20000`)
+#define PWM_TOP      999    // 1000 duty steps at any frequency (analogWrite had 255)
 #define IMU_SDA      26
 #define IMU_SCL      27
 #define MPU          0x68
@@ -59,15 +66,41 @@ int8_t cur[8] = {0};
 uint32_t lastCmdMs = 0, cmdCount = 0, badCount = 0;
 bool failsafeTripped = true;
 
+// 0.5 (2026-11-30): the PWM hardware directly instead of analogWrite. Every motor's FWD/REV pins share one slice
+// (GPIO 2n, 2n+1 = slice n), all 8 slices get the same clock and are started in the same cycle (synced), and the
+// frequency can change at run time (PWM command) for a faster driver chip.
+uint32_t pwmHz = PWM_FREQ;
+float curF[8] = {0};      // exact power of each motor (-127..127), re-applied when the frequency changes
+float minDuty = 0;        // MIN_DUTY for host commands, 0..0.6 of full power
+
 void setMotorF(int i, float v) {
   v = constrain(v, -127.0f, 127.0f);
+  curF[i] = v;
   cur[i] = (int8_t)lroundf(v);
-  int d = (int)lroundf(fabsf(v) * 2);
-  analogWrite(FWD[i], v > 0 ? d : 0);
-  analogWrite(REV[i], v < 0 ? d : 0);
+  uint16_t lvl = (uint16_t)lroundf(fabsf(v) * (PWM_TOP + 1) / 127.0f);   // 127 -> TOP+1 = always on
+  pwm_set_gpio_level(FWD[i], v > 0 ? lvl : 0);
+  pwm_set_gpio_level(REV[i], v < 0 ? lvl : 0);
 }
 void setMotor(int i, int v) { setMotorF(i, (float)v); }
 void stopAll() { for (int i = 0; i < 8; i++) setMotor(i, 0); }
+
+void pwmSetup(uint32_t hz) {
+  pwmHz = constrain(hz, 500UL, 40000UL);
+  pwm_set_mask_enabled(0);
+  pwm_config c = pwm_get_default_config();
+  pwm_config_set_clkdiv(&c, clock_get_hz(clk_sys) / ((float)pwmHz * (PWM_TOP + 1)));   // 500 Hz: 250 (max 255.9)
+  pwm_config_set_wrap(&c, PWM_TOP);
+  for (int s = 0; s < 8; s++) pwm_init(s, &c, false);      // counters to 0, outputs low
+  for (int i = 0; i < 8; i++) setMotorF(i, curF[i]);
+  pwm_set_mask_enabled(0xFF);                               // all slices start together
+}
+
+// MIN_DUTY: a host value 1..127 becomes min..127 (sign kept), so the wheels' dead zone is skipped.
+float hostPower(int v) {
+  if (!v || minDuty <= 0) return v;
+  float m = minDuty * 127.0f, a = abs(v);
+  return (v > 0 ? 1 : -1) * (m + (127.0f - m) * (a - 1) / 126.0f);
+}
 
 // ---------------------------------------------------------------- settings
 enum { P_WL, P_WR, P_DL, P_DR, P_K1P, P_K1MS, P_K2P, P_K2MS, P_CATCH, P_TGT, P_KP, P_KD, P_KI, P_KV, P_KX, P_TM, P_KY,
@@ -333,11 +366,11 @@ void info(Stream &s) {
   s.printf("INFO {\"fw\":\"rp2040-motor\",\"ver\":\"" FW_VERSION "\",\"uptime_ms\":%lu,\"cmds\":%lu,\"bad\":%lu,"
            "\"failsafe\":%s,\"failsafe_ms\":%d,\"m\":[%d,%d,%d,%d,%d,%d,%d,%d],"
            "\"imu\":{\"ok\":%s,\"who\":%d,\"good\":%lu,\"fail\":%lu,\"pitch\":%.2f,\"rate\":%.1f,\"g\":%.3f,\"ax\":%s},"
-           "\"mode\":%d,\"end\":\"%s\",\"max_pitch\":%.1f,\"rec\":%d}\n",
+           "\"mode\":%d,\"end\":\"%s\",\"max_pitch\":%.1f,\"rec\":%d,\"pwm_hz\":%lu,\"min_duty\":%g}\n",
            millis(), cmdCount, badCount, failsafeTripped ? "true" : "false", FAILSAFE_MS,
            cur[0], cur[1], cur[2], cur[3], cur[4], cur[5], cur[6], cur[7],
            imuOk ? "true" : "false", imuWho, imuGood, imuFail, pitch, rate, accMag, axSet ? "true" : "false",
-           mode, endWhy, maxPitch, recN);
+           mode, endWhy, maxPitch, recN, pwmHz, minDuty * 100);
 }
 
 static int floats(char *t, float *out, int n) {
@@ -351,7 +384,7 @@ struct Port {
   void alive() { lastCmdMs = millis(); cmdCount++; }
   void setAll(const int8_t *v) {
     if (mode != IDLE) { s->println("ERR busy (wheelie run)"); return; }
-    for (int i = 0; i < 8; i++) setMotor(i, v[i]);
+    for (int i = 0; i < 8; i++) setMotorF(i, hostPower(v[i]));
     alive(); failsafeTripped = false;
   }
   void handleLine() {
@@ -376,6 +409,13 @@ struct Port {
     if (!strcasecmp(p, "PING")) { s->printf("PONG rp2040-motor v" FW_VERSION " uptime_ms=%lu imu=%d cfg=%d\n", millis(), imuOk, axSet); return; }
     if (!strcasecmp(p, "STOP")) { if (mode != IDLE) endRun("stop"); stopAll(); failsafeTripped = true; s->println("OK STOP"); return; }
     if (!strcasecmp(p, "INFO")) { info(*s); return; }
+    if (!strncasecmp(p, "PWM", 3) && (p[3] == ' ' || !p[3])) {
+      float v[2]; int n = floats(p + 3, v, 2);
+      if (n && mode != IDLE) { s->println("ERR busy (wheelie run)"); return; }
+      if (n >= 1) { if (v[0] < 500 || v[0] > 40000) { badCount++; s->println("ERR PWM hz 500-40000"); return; } pwmSetup((uint32_t)v[0]); }
+      if (n >= 2) minDuty = constrain(v[1], 0.0f, 60.0f) / 100.0f;
+      s->printf("OK PWM hz=%lu top=%d min=%g\n", pwmHz, PWM_TOP, minDuty * 100); return;
+    }
     if ((p[0] == 'M' || p[0] == 'm') && (p[1] == ' ' || !p[1])) {
       int8_t v[8] = {0}; char *t = p + 1;
       for (int i = 0; i < 8; i++) { char *e; long x = strtol(t, &e, 10); if (e == t) break; if (x < -127 || x > 127) { badCount++; s->println("ERR range"); return; } v[i] = x; t = e; }
@@ -472,10 +512,8 @@ Port usb, uart;
 uint32_t nextTick = 0, lastTick = 0;
 
 void setup() {
-  analogWriteFreq(PWM_FREQ);
-  analogWriteRange(255);
-  for (int i = 0; i < 8; i++) { pinMode(FWD[i], OUTPUT); pinMode(REV[i], OUTPUT); }
-  stopAll();
+  for (int i = 0; i < 8; i++) { gpio_set_function(FWD[i], GPIO_FUNC_PWM); gpio_set_function(REV[i], GPIO_FUNC_PWM); }
+  pwmSetup(PWM_FREQ);                         // all outputs low until a command
   Serial.begin(115200);                       // USB CDC; baud is ignored
   Serial1.setTX(28); Serial1.setRX(29); Serial1.begin(9600);
   usb.s = &Serial; uart.s = &Serial1;

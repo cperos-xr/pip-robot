@@ -42,6 +42,10 @@ curl -s -H "X-Robot-Token: $T" -H 'Content-Type: application/json' -d '{"text":"
 | `/api/wifi/networks` | Owner: the current Wi-Fi network, address, signal and the saved networks (`robotd/wifi.py`) |
 | `/api/scripts` | Owner: demo scripts with readiness and what is playing; `?status=1` = only the playback state (`scripts.md`) |
 | `/api/imu` | Tilt (pitch, roll), acceleration, gyro |
+| `/api/explore` | Explore / approach / follow: `busy`, `log`, `result`, `why_not` |
+| `/api/bump` | Bump feeling: settings, last 20 findings (hit/over/stall, side), vibration, usual current, drive recordings |
+| `/api/markers` | Wall markers (ArUco): watching?, found numbers, per marker the closest sighting (distance, bearing, facing, heading), settings, saved runs |
+| `/api/tof` | Distance sensor: `ahead_mm`, `ahead`, `blocked`, settings, last scan; `?history=1` adds the last 200 readings |
 | `/api/wheelie` | Owner: wheelie settings, what is missing, the last runs. `?run=<name>` = one run with its trace (`motors.md`) |
 | `/api/brain` | Active AI model and the model list |
 | `/api/models?q=&sort=price` | Live OpenRouter catalog with prices |
@@ -118,6 +122,10 @@ curl -s -H "X-Robot-Token: $T" -H 'Content-Type: application/json' -d '{"text":"
 | `/api/firmware/fetch` | `{}` | Download firmware built by GitHub Actions |
 | `/api/firmware/flash` | `{"target":"cyd" or "rp2040", "path":"..."}` | Flash firmware (asks the owner on the screen) |
 | `/api/imu/level` | `{}` | Save "this is level" for the IMU |
+| `/api/explore` | `{"cmd":"explore","secs":60}` (+ `"markers":true,"quiet":180,"want":12`: marker hunt, senses.md) / `{"cmd":"approach","cm":30}` / `{"cmd":"follow","secs":60,"cm":50}` / `{"cmd":"stop"}` | Move on its own with the distance sensor (asks Start on the screen unless `"ask": false`) |
+| `/api/bump` | `{"cmd":"mark","note":"..."}` / `{"cmd":"save"}` / `{"cmd":"cfg", ...}` | Mark "it bumped just now" in the drive recording; save it now; detector settings (see senses.md) |
+| `/api/markers` | `{"cmd":"start"}` / `{"cmd":"stop"}` / `{"cmd":"cfg", "hfov_deg":58, "size_m":0.15, "max_id":11, ...}` | Watch the camera for wall markers (the explore marker hunt does this itself) |
+| `/api/tof` | `{"cmd":"cfg", ...}` / `{"cmd":"scan"}` / `{"cmd":"restart"}` | Distance sensor settings (see senses.md); scan = spin once and measure all around (motors unlocked) |
 | `/api/imu/forward` | `{}` | With the front held up: save which way is forward |
 | `/api/wheelie` | `{"cmd":"kick"}`, `"arm"`, `"balance"`, `"record"`, `"setup"`, `"set"`, `"stop"`, plus settings | Wheelies. Asks Start on the screen before the wheels move (`motors.md`) |
 | `/api/motors` | `{"values":[...8 numbers -127..127], "duration":0.5}` | Drive motors. REFUSED while motors are locked. |

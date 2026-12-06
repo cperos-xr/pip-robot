@@ -94,6 +94,8 @@ class Battery(threading.Thread):
         self.ok = False                  # the INA219 answered
         self.err = ""
         self.v = self.i = 0.0            # pack voltage (V), current (A, + = drawing from the battery)
+        self.i_fast, self.fast_t = None, 0.0   # current sampled 10x a second while the wheels drive (bump.py stall check)
+        self.fast_until = 0.0                  # bump.py sets this while driving
         self.i_avg = 0.0                 # current smoothed over about a minute (time left)
         self.pct = None                  # level 0..100 (None until the first reading)
         self.used_mah = 0.0              # since robotd started
@@ -300,7 +302,7 @@ class Battery(threading.Thread):
         fails = 0
         tried = 0.0
         while True:
-            time.sleep(1.0)
+            self._fast_wait(1.0)
             now = time.time()
             if not self.ok:
                 if now - tried < 10:                # missing (e.g. unpowered on USB): look again every 10 s, quietly
@@ -326,9 +328,27 @@ class Battery(threading.Thread):
             last = now
             self.update(v, i, dt, now)
 
+    def _fast_wait(self, secs):
+        """Sleep `secs`; while the wheels drive, read the current every 0.1 s meanwhile (i_fast, for bump.py)."""
+        end = time.time() + secs
+        while True:
+            now = time.time()
+            if now >= end:
+                return
+            if self.ok and now < self.fast_until:
+                time.sleep(min(0.1, end - now))
+                try:
+                    self.i_fast, self.fast_t = self.sample()[1], time.time()
+                except OSError:
+                    pass
+            else:
+                time.sleep(min(0.25, end - now))
+
     def update(self, v, i, dt, now):
         c = self.cfg()
         self.v, self.i = v, i
+        if now >= self.fast_until:
+            self.i_fast, self.fast_t = i, now
         p = self.pack()
         if v < max(2.0, 1.8 * p["series"]):         # no pack (USB power, BMS off): the INA219 reads ~0 V
             if self.state != "external" and self.state != "unknown":

@@ -108,3 +108,100 @@
     movement after its time (the owner is up), or at its fallback time.
   - Security can be switched ON by voice but only OFF in the web app (anyone near the robot can talk to it). Mode
     changes and security events stay out of the feed, which guests can see (security mode means the owner is away).
+
+## Distance ahead (VL53L1X laser ToF, fitted 2026-11-18)
+
+- "TOF400" VL53L1X board on the screen board's CN1 I2C bus (address 0x29, next to the PCF8574). Mounted front centre,
+  about 10 cm above the floor, looking straight ahead. Range up to ~4 m (long mode), ~2 cm resolution, 27 deg cone.
+- Screen firmware 0.9.4+ ranges continuously (Pololu VL53L1X library) and sends `{"t":"tof","mm","st","sig","amb"}`
+  while robotd has sent `{"t":"tof_cfg","on":true}`; `hello` / `i2c` say `"tof": true` when it started. Older screen
+  firmware only shows 0x29 in the scan. The screen scans its bus at boot only: a sensor added later needs the I2C
+  scan test (or a screen restart).
+- `robotd/tof.py`: `ahead_mm()` = median of the last 3 readings (9999 = nothing in range, None = unknown: no sensor,
+  data older than 0.4 s, or the nose tipped more than `max_tilt` 20 deg, e.g. during a wheelie).
+- **Driving reflex**: `Drive.out()` (every wheel command: joystick, moves, scripts, brain, RoboDev) passes through
+  `tof.guard()`. Forward power is scaled down from `stop + slow_cm` and cut at `stop_cm` + up to `speed_margin_cm` at
+  full power (12 + 10, slow 30 cm). Turning and reversing are never limited. A `forward` move that gets blocked ends
+  early ("stopped early, something 14 cm ahead"). The raw `/api/motor` test path and the wheelie kick (motor
+  firmware) do not go through it.
+- Wheelies refuse to start with something closer than `wheelie_clear_cm` (35) in front.
+- Brain: the context line says "distance sensor: 85 cm of space straight ahead"; tool `look_around` spins once
+  (`scan()`: 360 deg turn at power 70, distance binned against the gyro heading into 12 sectors of 30 deg) and gets
+  the distance in every direction plus the most open one. Web app Live tab: distance line + "Look around" button.
+- Settings: config `tof` (`POST /api/tof {"cmd":"cfg", ...}`): `enabled`, `hz` (20), `mode` 0 short / 1 medium /
+  2 long, `roi_w` / `roi_h` / `roi_c` (SPAD window; 16x16 centre 199 = full cone), `offset_mm`, `guard`, `stop_cm`,
+  `slow_cm`, `speed_margin_cm`, `max_tilt`, `wheelie_clear_cm`. At 10 cm height the full cone touches the floor about
+  40 cm out: if open floor reads as an obstacle, make the window smaller or move its centre up.
+- **Moving on its own with it** (`robotd/explore.py`, 2026-11-18): `approach(cm)` drives straight until something is
+  `cm` away (slows over the last ~20 cm); `follow(secs, cm)` keeps `cm` from whatever is straight ahead (forward and
+  slow reverse only; when it is gone for 3 s it sweeps 60 deg left / right once and faces the nearest thing);
+  `explore(secs)` cruises at power 85, and when a wall is near or it seems stuck (pushing but the distance does not
+  change for 2 s) it backs off 0.5 s, sweeps +-90 deg and heads for the most open direction (turns around when
+  boxed in). Each run asks Start on the touchscreen and shows a Stop button there (`ask=false` only from the owner's
+  own web buttons); the web STOP and `POST /api/explore {"cmd":"stop"}` stop it too; it ends on a critical battery.
+  API: `GET /api/explore`, `POST /api/explore {"cmd": "explore" secs | "approach" cm | "follow" secs cm | "stop"}`.
+  Brain tools `come_closer`, `follow_me`, `explore`; web Live tab buttons Explore 1 min / Follow me / Come closer.
+  Tested on the floor 2026-11-18 (60-90 s runs, 8-10 turns each). It cannot see things lower than the beam (~10 cm)
+  or behind it: the bump feeling below covers those. If the heading hold stays at full correction for 2 s the run
+  stops with "a wheel may be loose" (a wheel came off once).
+
+## Bump feeling (IMU + motor current, 2026-11-18)
+
+`robotd/bump.py` watches the IMU (100 Hz during autonomous runs, 50 Hz otherwise) and the battery current (sampled
+10x a second while the wheels drive) and tells what the robot touched while driving straight:
+
+- **hit** (`left` / `right` / `front`): a jolt (horizontal acceleration jumps > 0.4 g from the last half second) or a
+  yaw kick (> 60 deg/s) the wheels did not ask for. The biggest yaw kick within 0.4 s says the side: twisted left =
+  caught on the left. Real example: steering right, the body spun left at > 250 deg/s = a leg caught the left side.
+- **over**: the same jolt, but the nose rose >= 4 deg and came down (threshold, rug edge, cable): it drove over it.
+- **stall**: the wheels are driven at a rolling power but the vertical vibration has gone (< 25 mg over 0.3 s, for
+  0.4 s, after the first 0.35 s of a push; rolling makes 50-500 mg). First real run: stuck on an edge at 6-11 mg and 945 mA. Backup: current 1.8x the
+  usual for that power while the distance ahead does not shrink.
+- Nothing is judged within 0.65 s after the commanded motion changes: starts and stops jolt, and the front caster
+  swings round after a spin and yaws the body for ~0.3 s.
+
+- **Reflex** (owner, 2026-11-19: stop at once like a person driving, do not keep pushing; that is what loosens the
+  wheels): the wheels are cut at the jolt itself (from the IMU thread, `MotorLink.halt_now`, no waiting), before it
+  is known what it was, and at a stall. After a hit or stall, power in that direction stays blocked for `hold_s`
+  (1 s; `drive.out` asks `bump.blocks()`), backing off and turning are allowed; after "over" it may drive on.
+  `drive.turn` gives up after 0.9 s of pushing without turning (it used to push harder and harder) and
+  `drive.timed` (the back-off) stops on a stall too. Explore's distance-based stuck check waits 1.2 s (was 2 s).
+
+Findings go on the bus (`bump`), into the log and `GET /api/bump`. `explore` treats a hit or stall like a wall but
+backs off longer (0.7 s) and counts the touched side as blocked when choosing where to go; `approach` stops; `follow`
+backs off; a manual forward move ends. The run result says how many bumps and edges it felt.
+
+Drive recorder: every IMU sample while driving (and 2 s after) with the wheel powers, the distance ahead and the
+current goes to `data/drive_rec/<start time>.json` (rewritten every 10 s, so a power cut loses little; last 30
+kept; written outside the lock in 1000-row pieces: one big write stalled the IMU thread for 0.5 s). The web Live tab button **It bumped just now!** (`POST /api/bump {"cmd":"mark"}`) marks the recording when
+the owner sees a bump: the ground truth for tuning `jolt_g`, `yaw_kick_dps`, `climb_deg`, `still_mg` etc.
+(`POST /api/bump {"cmd":"cfg", ...}`). To test a change, replay a recording through `Bump.on_imu` offline.
+
+## Wall markers (ArUco, camera, 2026-11-19)
+
+The room's fixed points for the map (indoor "GPS"). Printed with `tools/aruco_sheet.py` (DICT_4X4_50, numbers 0-11,
+150 mm black square, one per letter page), taped flat on the walls about 30-50 cm up: the webcam is low and cannot tilt.
+
+`robotd/markers.py` reads the live camera stream (640x480, shared with the screen; ~50 ms per frame on the Pi, at
+most 5 a second; frames taken while spinning faster than 45 deg/s are skipped) and, for every marker in a frame,
+works out from its four corners and its known size: distance (m), bearing (deg, + = left) and which way the paper
+faces (`normal`, robot frame, 180 = straight at us), with the IMU heading at that moment. A marker counts as found
+after 2 frames; numbers above `max_id` (11) are ignored (a rug pattern once read as #16 and #17). Sightings are
+saved to `data/markers/<start time>.json` when the watcher stops. Distances depend on `hfov_deg` (58, a guess for the
+onn 5 MP webcam): measure one robot-to-marker distance and correct it if the estimate is off.
+
+Marker hunt: `POST /api/explore {"cmd":"explore","secs":900,"markers":true,"quiet":180,"want":12}` explores with the
+watcher on; the look-around sweep stops every 45 deg for 0.6 s (sharp frames), and the run ends when `want`
+markers are found or no new one for `quiet` s. First hunt (2026-11-19): 11 of 12 found in 5 min (the missed one was
+beside a hallway opening; the second hunt found it). A sensor gap of up to 3 s (IMU) / 2 s (distance) stops the
+wheels and waits instead of ending the run. `GET /api/markers` = found, sightings, settings; `POST /api/markers` `start`/`stop`/`cfg`.
+
+Room map (PC): `python3 tools/room_map.py <marker runs> <drive recordings> --out map.png --sim room.json`
+(copy `data/markers/` and `data/drive_rec/` into separate folders: same file names). The look-around sweeps spin in
+place, so markers seen in one sweep share the robot's position; drives between sweeps are dead-reckoned from the
+wheel powers (trusted little). A least-squares fit places the markers and the spots; several runs are combined
+(each keeps its own IMU heading, tied together by the markers they share); the map is turned so the walls run along
+x/y. Then every beam reading marks its end cell occupied and the cells it passed through free (occupancy grid).
+`--sim` writes a simulator room (seen boxes, the edge of the unknown as "unknown", the markers, a clear start spot).
+2026-11-19, two hunts: all 12 markers; the same pair of markers measured in both runs agrees within 23 cm (median),
+run 2 ~8 % bigger (scale not calibrated yet: `hfov_deg`); facing directions square to within ~10 deg.

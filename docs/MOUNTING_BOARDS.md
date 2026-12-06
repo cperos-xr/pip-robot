@@ -17,15 +17,20 @@ in Fusion 360.
 Every printer, filament and frame is a little different. The default stud diameter (5.00 mm) fits the first Pip's grid
 on its printer. Yours may need 4.9 or 5.1.
 
-1. In the LEGO-ifier, **Download calibration strip**. It is five snap-off tabs with one stud each, from 0.2 mm under
-   to 0.2 mm over your current setting. The dots count the size: 1 dot = smallest, 3 dots = current, 5 dots = largest.
-   They sit on a thin handle beside each tab, below the face that touches the frame, so they never get in the way of
-   the fit. The handle is also a grip for pulling the tab out.
+1. In the LEGO-ifier, **Download calibration strip**. It is five snap-off tabs with one stud each: 4.80, 4.90, 5.00,
+   5.10 and 5.20 mm. The dots count the size: 1 dot = smallest, 5 dots = largest. The sizes are fixed, so the dots
+   mean the same thing on every standard strip, whenever you printed it. They sit on a thin handle beside each tab,
+   below the face that touches the frame, so they never get in the way of the fit. The handle is also a grip for
+   pulling the tab out.
 2. Print it studs up.
 3. Press each tab into a hole of your frame (or into the underside of a LEGO brick). The right one goes in with a
    firm push, stays put when you turn it upside down, and comes out by hand.
-4. Put that size in **Stud diameter** (each dot is 0.1 mm), then print the **2 × 2 test plate** to check the spacing
-   too. If it fits, every plate you make with these settings will.
+4. Under **Which tab fit?**, tap the button with the same number of dots. That sets **Stud diameter** (and the page
+   remembers it). If every tab is too tight, pick **Bigger** under "Strip I printed" and print that strip (5.30 to
+   5.70 mm, marked +); if every tab is too loose, print **Smaller** (4.30 to 4.70 mm, marked −). Between two tabs?
+   Type the size in between, like 5.05.
+5. Print the **2 × 2 test plate** to check the spacing too. If it fits, every plate you make with these settings
+   will.
 
 ## 2. Make the plate
 

@@ -1,8 +1,14 @@
-# Builds the CYD screen firmware on every firmware change. Flash cyd_dashboard.ino.merged.bin at 0x0 (README).
+# Builds the CYD screen firmware, then:
+#   - on main: publishes the browser flasher (site/ + the firmware) to GitHub Pages
+#   - on a published release: attaches roboos-cyd-firmware.bin to the release
+# Flash roboos-cyd-firmware.bin (the merged image) at 0x0, or use the flasher page (README).
 name: firmware
 on:
   push:
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    branches: [main]
+    paths: ["firmware/**", "site/**", "docs/img/**", ".github/workflows/firmware.yml"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +27,65 @@ jobs:
           arduino-cli lib install LovyanGFX@1.2.7 ArduinoJson@7.4.1
       - name: CYD (ESP32-2432S028R)
         run: arduino-cli compile -b esp32:esp32:esp32:PartitionScheme=huge_app --output-dir out/cyd firmware/cyd_dashboard
+      - name: Flasher site (page + manifest + firmware)
+        run: |
+          VER="$(sed -n 's/^#define FW_VER *"\(.*\)".*/\1/p' firmware/cyd_dashboard/common.h)"
+          [ -n "$VER" ] || { echo "FW_VER not found in common.h"; exit 1; }
+          mkdir -p out/pages/img
+          cp site/* out/pages/
+          cp docs/img/*.png out/pages/img/
+          cp out/cyd/cyd_dashboard.ino.merged.bin out/pages/roboos-cyd-firmware.bin
+          cat > out/pages/manifest.json <<EOF
+          {
+            "name": "RoboOS screen firmware for the CYD (ESP32-2432S028R)",
+            "version": "$VER",
+            "new_install_prompt_erase": true,
+            "builds": [
+              { "chipFamily": "ESP32", "parts": [ { "path": "roboos-cyd-firmware.bin", "offset": 0 } ] }
+            ]
+          }
+          EOF
+          python3 -m json.tool out/pages/manifest.json
+          ls -la out/pages
       - uses: actions/upload-artifact@v4
         with:
           name: cyd-firmware
           path: out/cyd/*.bin
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/pages
+
+  pages:
+    if: github.event_name != 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cyd-firmware
+          path: cyd
+      - name: Attach the firmware to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp cyd/cyd_dashboard.ino.merged.bin roboos-cyd-firmware.bin
+          gh release upload "${{ github.event.release.tag_name }}" roboos-cyd-firmware.bin --clobber -R "${{ github.repository }}"

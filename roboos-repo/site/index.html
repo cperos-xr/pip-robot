@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboOS Flasher</title>
+<meta name="description" content="Put the RoboOS screen firmware on a CYD (ESP32-2432S028R) from your browser. No installs.">
+<meta property="og:title" content="RoboOS Flasher">
+<meta property="og:description" content="Turn a $15 Cheap Yellow Display into a touch desktop for your Pi. Flash it from your browser.">
+<meta property="og:image" content="img/desktop.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #f4f2ec; --card: #ffffff; --text: #1d2330; --dim: #5b6475; --line: #d9d5ca;
+    --accent: #0a6fd6; --accent-text: #ffffff; --yellow: #f2c230; --code: #eceae3; --warn: #a15c00;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171d; --card: #1d212a; --text: #e6e9ef; --dim: #9aa3b4; --line: #313745;
+      --accent: #4c9dff; --accent-text: #0b0e13; --yellow: #f2c230; --code: #262b36; --warn: #f0a640;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171d; --card: #1d212a; --text: #e6e9ef; --dim: #9aa3b4; --line: #313745;
+    --accent: #4c9dff; --accent-text: #0b0e13; --yellow: #f2c230; --code: #262b36; --warn: #f0a640;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+  h1 span { background: var(--yellow); color: #1d2330; padding: 0 6px; border-radius: 4px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 10px; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--dim); font-size: 1.1rem; margin-bottom: 24px; }
+  .shot { display: block; width: 100%; max-width: 640px; height: auto; border-radius: 8px;
+          border: 1px solid var(--line); image-rendering: pixelated; margin: 0 0 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .flash { text-align: center; padding: 28px 20px; }
+  .flash p { margin: 14px 0 0; color: var(--dim); font-size: .95rem; }
+  esp-web-install-button button[slot="activate"] {
+    font: 600 1.1rem system-ui, sans-serif; background: var(--accent); color: var(--accent-text);
+    border: 0; border-radius: 8px; padding: 14px 28px; cursor: pointer;
+  }
+  esp-web-install-button button[slot="activate"]:hover { filter: brightness(1.08); }
+  .note { color: var(--warn); font-weight: 600; }
+  ol, ul { padding-left: 22px; margin: 0 0 12px; }
+  li { margin-bottom: 6px; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .9rem; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); padding: 14px; border-radius: 8px; overflow-x: auto; margin: 0 0 12px; }
+  pre code { background: none; padding: 0; }
+  a { color: var(--accent); }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details ul { margin-top: 8px; }
+  footer { margin-top: 40px; color: var(--dim); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RoboOS for the <span>CYD</span></h1>
+  <p class="lede">A tiny Windows-95-style desktop for the $15 Cheap Yellow Display. Flash the screen here, plug it into
+  a Raspberry Pi, Orange Pi or any Linux computer by USB, and you get a touch desktop with a terminal, games,
+  paint, a Game Boy emulator and an app store.</p>
+
+  <img class="shot" src="img/desktop.png" width="640" height="440"
+       alt="The RoboOS desktop on the CYD: icons for Terminal, Music, Monitor, Game Boy, Files, Paint, games and the App Store, with a Start button and clock in the taskbar">
+
+  <h2>1. Flash the screen</h2>
+  <div class="card flash">
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install RoboOS on my CYD</button>
+      <span slot="unsupported" class="note">This browser can't talk to USB devices. Open this page in Chrome or Edge
+        on a computer (not a phone).</span>
+      <span slot="not-allowed" class="note">Flashing only works on a secure (https) page.</span>
+    </esp-web-install-button>
+    <p>You need a CYD (<strong>ESP32-2432S028R</strong>), a USB cable that carries data, and Chrome or Edge on a computer.
+    Firmware version <span id="ver">from the latest build</span>.</p>
+  </div>
+
+  <p style="margin-top:16px">Plug the CYD into this computer, click the button, pick the USB port (often called
+  <code>USB-SERIAL CH340</code>) and choose <strong>Install</strong>. It takes about a minute.</p>
+  <p>When it's done the screen shows a robot face that says <em>waiting for Orange Pi...</em>. That is normal: the
+  screen is ready and waiting for a computer to drive it.</p>
+
+  <h2>2. Run RoboOS on your Linux computer</h2>
+  <p>On a Raspberry Pi, Orange Pi or old laptop running a Debian-style Linux (Raspberry Pi OS, Armbian, Debian,
+  Ubuntu):</p>
+  <pre><code>git clone https://github.com/cperos-xr/roboos.git
+cd roboos
+./install.sh
+venv/bin/python -m roboos</code></pre>
+  <p>Plug the CYD into that computer and the desktop appears. (The first time, log out and back in so you can use
+  the USB port.) <code>./install.sh --service</code> starts it at boot.
+  Full details are in the <a href="https://github.com/cperos-xr/roboos#readme">README</a>.</p>
+
+  <h2>Trouble?</h2>
+  <details>
+    <summary>No port shows up in the list</summary>
+    <ul>
+      <li>Try another cable. Many USB cables only carry power.</li>
+      <li>Windows and macOS may need the CH340 driver (the USB chip on the CYD).</li>
+      <li>Close anything else that has the port open, such as the Arduino serial monitor.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>It gets stuck on "Connecting" or the install fails</summary>
+    <p>Hold the <strong>BOOT</strong> button on the back of the CYD, click Install, and let go once it starts writing.
+    If the screen stays black after a failed install, the chip is still in its bootloader: just run it again.</p>
+  </details>
+  <details>
+    <summary>My CYD looks different</summary>
+    <p>This firmware is for the ESP32-2432S028R (2.8", resistive touch, one micro-USB or USB-C port). Other CYD
+    versions may need changes to <code>firmware/cyd_dashboard/lgfx_cyd.h</code>. Tell us on Discord which one you have.</p>
+  </details>
+  <details>
+    <summary>I'd rather flash it myself</summary>
+    <p>Download the <code>.bin</code> from the <a href="https://github.com/cperos-xr/roboos/releases/latest">latest
+    release</a> and write it at address 0:</p>
+    <pre><code>esptool.py --chip esp32 --baud 230400 write_flash 0x0 roboos-cyd-firmware.bin</code></pre>
+  </details>
+
+  <footer>
+    <p><a href="https://github.com/cperos-xr/roboos">RoboOS on GitHub</a> ·
+    <a href="https://github.com/cperos-xr/roboos-apps">App Store</a> ·
+    <a href="https://discord.gg/reAxepKxf4">Discord</a> ·
+    <a href="https://github.com/cperos-xr/pip-robot">Pip, the robot it came from</a></p>
+    <p>Open source, MIT license.</p>
+  </footer>
+</main>
+<script>
+  fetch("manifest.json").then(r => r.json()).then(m => {
+    if (m.version) document.getElementById("ver").textContent = m.version;
+  }).catch(() => {});
+</script>
+</body>
+</html>

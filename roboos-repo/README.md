@@ -2,6 +2,8 @@
 
 <p align="center"><img src="docs/img/desktop.png" width="640" alt="The RoboOS desktop: icons for Terminal, Music, Monitor, Game Boy, Files, Recorder, Shut Down, Tic-Tac-Toe, RoboWeb, Notepad, Mines, Checkers, RoboTube, Paint, Munch and the App Store, with a Start button and clock in the taskbar"></p>
 
+**[Flash your CYD from the browser](https://cperos-xr.github.io/roboos/)** · [Download](https://github.com/cperos-xr/roboos/releases/latest) · [Discord](https://discord.gg/reAxepKxf4)
+
 A tiny Windows-95-style desktop for a $15 touchscreen. Plug a **CYD** (ESP32-2432S028R, "Cheap Yellow Display")
 into any small Linux computer by USB, and that computer gets a touch desktop with a Start menu, a terminal, a file
 browser, a text web browser, music, paint, games, a Game Boy emulator and an app store.
@@ -43,11 +45,14 @@ cd roboos
 
 ### Put the RoboOS firmware on the screen
 
-Every push builds the screen firmware (GitHub Actions > firmware > artifact `cyd-firmware`). On a fresh CYD write the
-whole image once:
+**Easiest: from your browser.** Plug the CYD into any computer, open
+**<https://cperos-xr.github.io/roboos/>** in Chrome or Edge and click Install. Nothing to install, about a minute.
+
+Or download `roboos-cyd-firmware.bin` from the [latest release](https://github.com/cperos-xr/roboos/releases/latest)
+and write the whole image once:
 
 ```sh
-venv/bin/esptool.py --chip esp32 --port /dev/ttyUSB0 --baud 230400 write_flash 0x0 cyd_dashboard.ino.merged.bin
+venv/bin/esptool.py --chip esp32 --port /dev/ttyUSB0 --baud 230400 write_flash 0x0 roboos-cyd-firmware.bin
 ```
 
 (230400 baud: faster speeds failed on some USB links. A black screen after a failed write means the chip is still in

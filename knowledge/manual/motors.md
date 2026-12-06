@@ -41,6 +41,19 @@ Also binary: `0xAA, m1..m8 (int8), xor(m1..m8)`.
 
 **Failsafe:** if no valid motor command arrives for 500 ms, every motor stops.
 
+**PWM (firmware 0.5, 2026-11-30):** the motors run on the RP2040's PWM hardware directly (before: `analogWrite`, which
+also gave 2 kHz, but with 255 steps and each slice started on its own). Each motor's two pins share one PWM slice; all
+8 slices use one clock and start in the same cycle; 1000 duty steps at any frequency.
+- `PWM` -> `OK PWM hz=2000 top=999 min=0`; `PWM <hz> [<min %>]` changes it at run time (500-40000 Hz, refused during a
+  wheelie). L293D: ~2000 Hz (it switches slowly; faster PWM only heats it). **DRV8833 (ordered, due mid/late December):
+  switch to ~20000 Hz** (silent, above hearing): `POST /api/motors/settings {"pwm_hz": 20000}`.
+- MIN_DUTY (`min`, % of full power, default 0 = off, max 60): host `M`/binary values that are not 0 are mapped onto
+  min..100 %, so small commands still turn the wheels. Wheelie runs are never remapped (they have `db`).
+  `POST /api/motors/settings {"min_duty": 30}`. Saved in config `motor_pwm` and re-sent whenever the board (re)starts.
+- Measure where the wheels start: test **"Wheel start sweep (needs you)"** (`POST /api/test/wheel_sweep`): wheels up,
+  one wheel at a time, 5 % steps of 1.5 s (spoken), the owner taps Turning. Results in `data/motor_sweep/*.json`,
+  the summary compares with the previous sweep. Set MIN_DUTY a little under the start % it finds.
+
 ## Wheel test (`tests.py` "wheels", Tests > "Wheel setup (needs you)" or `POST /api/test/wheels`)
 
 The owner lifts the robot and taps Ready on the touchscreen; then each channel spins forward for 0.7 s (47%, then 74%,
@@ -59,6 +72,12 @@ background (`GET /api/drive` shows the step and a log). Needs `motors_enabled`; 
 - Spin power is capped at 95: faster spins pass the gyro's 250 deg/s range and the yaw undercounts.
 - When a wheel would go over the cap, both are scaled down together (clipping one wheel threw away the steering:
   two full-power straight moves drifted about 40 degrees before this fix).
+- Ramping (owner, 2026-11-19: full throttle at once is bad for wear): every `drive.out()` changes each wheel's power by
+  at most 400/s speeding up (0 to 100 in 0.25 s) and 700/s slowing down or reversing (through zero). Instant: `halt()`,
+  STOP, the bump reflex, the distance sensor's stop. Turns ramp up only (their stopping point is tuned for an instant
+  stop). Wheelies are not affected (the motor firmware runs them). Off: config `drive.ramp = false`.
+- Not forcing it (2026-11-19): a turn that has not moved for 0.9 s while pushing gives up (it used to push harder and
+  harder); a hit or stall cuts the wheels at once (see the bump reflex in senses.md).
 
 ## Remote control (web app > Live, under the camera)
 
@@ -157,7 +176,16 @@ The robot kicks its nose up (0.4 s backwards, then full forward) and then balanc
 - **What the robot is like (measured):** it balances at **55.5 degrees nose up**. Forward from a standstill lifts the nose only
   7 degrees; backwards then forward lifts it at 200-285 deg/s, and with the power on until 30 degrees it flips over
   backwards. So the kick power goes off at 26 degrees (`cut`), it coasts, and the balance loop takes over at 42 (`catch`).
-- **Settings that work (saved in config `wheelie.params`):** k1p -127, k1ms 400, k2p 127, k2ms 500, cut 26, catch 42,
+- **After the front skis became a caster (2026-11-19 relearn):** the front is lighter, so the old kick swung the nose to
+  65-107 degrees (flips) and the catch braked at full reverse, which launched it backwards ("flies back until it hits
+  the wall", while staying on two wheels). It settles at about **51 degrees** now (not 55.5). Saved: tgt 51, cut 17,
+  catch 44, kv 0.09, kx 0.015 (was 0.06 / 0.03: a slow 3-5 s forward-back surge), balms 4000 (short = less drift).
+  Result: holds 4-6 s and lands, nose 48-51, peak 58-60, still drifts backwards (slower). Why it drifts: the catch
+  starts with ~-100 power for 1-2 s, and the speed estimate comes from the power sent (no wheel encoders), so that
+  burst feeds itself through kv/kx. k1ms 300 + kv 0.04 was worse (flipped). Next: a gentler catch (lower `KD_CATCH`
+  in robotd/wheelie.py, or a catch ramp) and a speed estimate from the IMU's forward acceleration (firmware).
+  Old settings: data/config.json.bak_wheelie_20261119 on the robot.
+- **Settings that worked with the skis (2026-11-14):** k1p -127, k1ms 400, k2p 127, k2ms 500, cut 26, catch 42,
   tgt 55.5, kp 6, kd 0.35, db 45, dbw 12, kv 0.06, kx 0.03, tm 0.2, balms 6000, lo 20, hi 95, lp 60, lms 150.
   `GET /api/wheelie` lists every setting with one line of help.
   - With angle feedback only (kv = kx = 0) it ran away forward and fell after 3.5 s: `kv` and `kx` lean it back as

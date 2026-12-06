@@ -72,8 +72,16 @@ class Robot:
         self.settings = Settings(self)           # the one settings list (screen, RoboOS and web app all show it)
         from .screencap import ScreenCap
         self.screencap = ScreenCap(self)
+        from .tof import Tof
+        self.tof = Tof(self)                     # VL53L1X laser distance sensor on the screen's CN1 bus (manual: senses.md)
+        from .bump import Bump
+        self.bump = Bump(self)                   # feeling bumps with the IMU + motor current while driving (bump.py)
+        from .markers import Markers
+        self.markers = Markers(self)             # ArUco wall markers seen by the camera (markers.py)
         from .drive import Drive
         self.drive = Drive(self)                 # onboard steering + remote control (needs motors_enabled)
+        from .explore import Explore
+        self.explore = Explore(self)             # explore / come closer / follow with the distance sensor (needs motors_enabled)
         from .wheelie import Wheelie
         self.wheelie = Wheelie(self)             # kick + balance on two wheels; the fast loop is in the motor board
         from .scripts import ScriptPlayer
@@ -234,6 +242,7 @@ class Robot:
         self.battery.on_hello()
         self.face("happy", "Hello! My brain is online.", chime=0)
         self._start_cyd_imu((m.get("i2c") or {}).get("found") or [])
+        self.tof.on_hello(m.get("i2c") or {})
         self.on_page(self.cyd.page)
         threading.Thread(target=self.social.push_stats, daemon=True).start()     # Bluesky numbers for the face corner
 
@@ -242,6 +251,7 @@ class Robot:
         self.cyd.info["i2c"] = info
         self.log(f"CYD CN1 I2C scan: {info}")
         self._start_cyd_imu(info.get("found") or [])
+        self.tof.on_hello(info)
 
     def _start_cyd_imu(self, found):
         if "0x68" in found and self.imu.source != "pi":

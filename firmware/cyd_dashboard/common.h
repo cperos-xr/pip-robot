@@ -4,7 +4,7 @@
 #include "lgfx_cyd.h"
 
 #define FW_NAME "cyd-dashboard"
-#define FW_VER  "0.9.3"
+#define FW_VER  "0.9.6"
 
 #define SCR_W 320
 #define SCR_H 240

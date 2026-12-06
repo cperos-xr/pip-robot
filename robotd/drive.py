@@ -23,6 +23,8 @@ TURN_MIN = 62      # below this a spin often does not start (the front skids dra
 TOL = 4.0          # degrees: close enough
 COAST = 0.10       # seconds of turning that still happen after the power goes off (tuned on 2026-11-08)
 KH = 2.5           # heading hold: power per degree of heading error
+RAMP_UP = 400      # power per second when speeding up (0 -> 100 in 0.25 s) instead of jumping (owner, 2026-11-19:
+RAMP_DOWN = 700    # full throttle at once wears the gears and hubs). Slowing / reversing; obstacle stops stay instant
 
 
 def wrap(d):
@@ -37,6 +39,7 @@ class Drive:
         self.state = {"busy": False, "step": "", "log": [], "error": ""}
         self.rc_until, self.rc_on, self.rc_hold = 0.0, False, None
         self._last_out = (None, 0.0)
+        self._ramp = [0.0, 0.0, 0.0]                     # wheel powers last sent (left, right) and when
         threading.Thread(target=self._rc_watch, daemon=True, name="drive-rc").start()
 
     # ------------------------------------------------------------------ wheels
@@ -46,13 +49,25 @@ class Drive:
             raise RuntimeError("run the wheels test first (Tests > Wheel setup)")
         return w
 
-    def out(self, left, right, keep=0.25, force=False):
-        """Wheel powers -127..127 (+ = forward). robotd keeps them on for `keep` s unless something newer arrives."""
+    def out(self, left, right, keep=0.25, force=False, ramp=True):
+        """Wheel powers -127..127 (+ = forward). robotd keeps them on for `keep` s unless something newer arrives.
+        ramp: True = speed up and slow down gradually (RAMP_UP / RAMP_DOWN), "up" = only speeding up (turns: their
+        stopping point is tuned for an instant stop), False = as given. Stops for a bump or an obstacle are instant."""
         w = self.wheels()
+        instant = not ramp
+        bump = getattr(self.r, "bump", None)
+        if bump and bump.blocks((left + right) / 2):
+            left = right = 0                             # just felt a hit or a stall that way: do not push on
+            instant = True
+        tof = getattr(self.r, "tof", None)
+        if tof:
+            left, right = tof.guard(left, right)       # distance sensor: less forward power near an obstacle, none at the stop distance
+            instant = instant or tof.blocked(0.05)
         cap = min(127, int(self.r.cfg["motor_max"]))
         m = max(abs(left), abs(right))
         if m > cap:                                      # scale both down together: clipping each wheel on its own
             left, right = left * cap / m, right * cap / m   # threw away the steering at full power (2026-11-08: 44 deg drift)
+        left, right = self._ramped(left, right, instant, down=ramp is True)
         vals = [0] * 8
         for side, v in (("left", left), ("right", right)):
             c = w[side]
@@ -62,10 +77,37 @@ class Drive:
             return                                       # same command very recently: the keepalive covers it
         self._last_out = (vals, now)
         self.r.motor.drive(vals, keep)                   # PermissionError when the motors are locked
+        bump = getattr(self.r, "bump", None)
+        if bump:
+            bump.on_cmd(left, right)                     # the IMU bump check needs to know what the wheels were told
+
+    def _ramped(self, left, right, instant, down=True):
+        """Limit how fast each wheel's power changes (gentle on gears, hubs and the wheels' grip on the shafts)."""
+        now = time.time()
+        dt = min(0.1, max(0.0, now - self._ramp[2]))
+        if not (self._ramp[0] or self._ramp[1]):
+            dt = min(dt, 0.04)                           # from standing still: start with a small step
+        if instant or not (self.r.cfg.data.get("drive") or {}).get("ramp", True):
+            self._ramp = [float(left), float(right), now]
+            return left, right
+        res = []
+        for cur, v in zip(self._ramp[:2], (left, right)):
+            speeding_up = abs(v) > abs(cur) and (cur == 0 or (v > 0) == (cur > 0))
+            if not speeding_up and not down:
+                res.append(float(v))
+                continue
+            lim = (RAMP_UP if speeding_up else RAMP_DOWN) * dt
+            res.append(cur + max(-lim, min(lim, v - cur)))
+        self._ramp = [res[0], res[1], now]
+        return res[0], res[1]
 
     def halt(self):
+        self._ramp = [0.0, 0.0, time.time()]
         self._last_out = (None, 0.0)
         self.r.motor.stop()
+        bump = getattr(self.r, "bump", None)
+        if bump:
+            bump.on_cmd(0, 0)
 
     def stop(self):
         self.cancel.set()
@@ -83,7 +125,8 @@ class Drive:
         imu = self.r.imu
         self._imu_ok()
         last, turned = imu.yaw, 0.0
-        t0, still_since, boost = time.time(), None, 0
+        t0, still_since, boost, stuck_since = time.time(), None, 0, None
+        self.turn_blocked = False
         limit = 2.5 + abs(deg) / 60
         try:
             while not self.cancel.is_set() and time.time() - t0 < limit:
@@ -101,13 +144,18 @@ class Drive:
                 else:
                     p = min(speed, TURN_MIN + boost + 0.6 * abs(ahead))
                     p = p if ahead > 0 else -p
-                if p and abs(rate) < 10:                 # pushing but not turning: skids stuck, push harder
+                if p and abs(rate) < 10:                 # pushing but not turning: a little more power, then give up
                     still_since = still_since or time.time()
+                    stuck_since = stuck_since or time.time()
+                    if time.time() - stuck_since > 0.9:  # wedged: spinning the wheels harder only wrecks them
+                        self.turn_blocked = True
+                        self.r.log(f"turn blocked after {turned:+.0f} of {deg:+.0f} deg: not forcing it")
+                        break
                     if time.time() - still_since > 0.25:
-                        boost, still_since = min(boost + 6, 40), None
+                        boost, still_since = min(boost + 6, 18), None
                 else:
-                    still_since = None
-                self.out(-p, p, keep=0.15)
+                    still_since = stuck_since = None
+                self.out(-p, p, keep=0.15, ramp="up")
                 time.sleep(0.01)
         finally:
             self.halt()
@@ -124,10 +172,20 @@ class Drive:
         self._imu_ok()
         last, turned = imu.yaw, 0.0
         t0 = time.time()
+        self.stopped_for = None
         try:
             while not self.cancel.is_set():
                 el = time.time() - t0
                 if el >= secs:
+                    break
+                tof = getattr(self.r, "tof", None)
+                if not back and tof and tof.blocked() and el > 0.3:
+                    self.stopped_for = tof.blocked_mm      # something in the way: end the move here
+                    break
+                bump = getattr(self.r, "bump", None)
+                hit = bump and bump.recent(0.3)
+                if hit and hit.get("back", False) == back:
+                    self.stopped_for = "bump"              # felt a bump (IMU) or stalled: end the move here
                     break
                 y = imu.yaw
                 turned += wrap(y - last)
@@ -144,8 +202,12 @@ class Drive:
 
     def timed(self, left, right, secs):
         t0 = time.time()
+        bump = getattr(self.r, "bump", None)
         try:
             while not self.cancel.is_set() and time.time() - t0 < secs:
+                hit = bump and bump.recent(0.3) if time.time() - t0 > 0.15 else None
+                if hit and hit.get("back", False) == (left + right < 0):
+                    break                                # stuck that way too: stop instead of grinding
                 self.out(left, right, keep=0.15)
                 time.sleep(0.05)
         finally:
@@ -158,6 +220,10 @@ class Drive:
             return f"turned {self.turn(f('deg', 90), m.get('speed')):+.0f} of {f('deg', 90):+.0f} deg"
         if c in ("forward", "back"):
             err = self.straight(min(f("secs", 0.6), 5), int(f("speed", 100)), back=c == "back")
+            if getattr(self, "stopped_for", None) == "bump":
+                return f"{c}: stopped early, I bumped into something"
+            if getattr(self, "stopped_for", None):
+                return f"{c}: stopped early, something {self.stopped_for / 10:.0f} cm ahead"
             return f"{c} {f('secs', 0.6):.1f}s, heading drift {err:+.0f} deg"
         if c == "arc":
             self.timed(f("left", 60), f("right", 100), min(f("secs", 1), 5))

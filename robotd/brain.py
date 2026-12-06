@@ -172,6 +172,21 @@ TOOLS = [
            "routine": {"type": "string", "enum": ["stay", "spin", "spin_both", "rock", "dance"],
                        "description": "What to do while up on two wheels. Use stay unless the owner asks for a move."}},
           ["seconds", "routine"]),
+    _tool("look_around", "Spin once in place and measure the distance in every direction with your laser distance sensor "
+          "(front centre, about 10 cm above the floor). Tells you how much space there is ahead, left, right and behind, and "
+          "which way is most open. Takes about 5 seconds; needs the motors unlocked. Use it before driving somewhere or "
+          "when asked what is around you.", {}, []),
+    _tool("come_closer", "Drive straight forward until whatever is in front of you is the given distance away (your laser "
+          "distance sensor), e.g. to look at something closely or take a better photo. Asks Start on your screen first.",
+          {"cm": {"type": "integer", "description": "Distance to stop at, 15 to 200 cm. Use 30 unless asked otherwise."}}, ["cm"]),
+    _tool("follow_me", "Follow the owner: keep a set distance from whatever is straight in front of you (forward and back; "
+          "you cannot steer after someone). Asks Start on your screen first.",
+          {"seconds": {"type": "integer", "description": "How long, 10 to 600. Use 60 unless asked otherwise."},
+           "cm": {"type": "integer", "description": "Distance to keep, 30 to 150 cm. Use 50 unless asked otherwise."}},
+          ["seconds", "cm"]),
+    _tool("explore", "Drive around the room on your own, turning away from walls and obstacles with your distance sensor. "
+          "Only when the owner asks. Asks Start on your screen first; the result is spoken when it is over.",
+          {"seconds": {"type": "integer", "description": "How long, 10 to 900. Use 60 unless asked otherwise."}}, ["seconds"]),
     _tool("motion_mode", "Change what you do when your motion sensor notices movement: off (just count), wake (perk up), "
           "greet (look and say hello), security (take private photos while the owner is away). Only when the owner asks. "
           "Security mode cannot be switched off by voice (only in the web app), because anyone nearby can talk to you.",
@@ -747,6 +762,18 @@ class Brain:
         if name == "wheelie":
             ok, msg = self.r.wheelie.show(args.get("seconds") or 6, args.get("routine") or None)
             return msg if ok else "cannot do a wheelie now: " + msg
+        if name in ("come_closer", "follow_me", "explore"):
+            kind = {"come_closer": "approach", "follow_me": "follow", "explore": "explore"}[name]
+            kw = {"cm": args.get("cm", 30)} if kind == "approach" else {"secs": args.get("seconds", 60)}
+            if kind == "follow":
+                kw["cm"] = args.get("cm", 50)
+            ok, msg = self.r.explore.start(kind, **kw)
+            return msg if ok else f"cannot {name.replace('_', ' ')} now: {msg}"
+        if name == "look_around":
+            try:
+                return self.r.tof.scan_text(self.r.tof.scan())
+            except Exception as e:
+                return f"cannot look around now: {e}"
         if name == "motion_mode":
             if self.r.motion_modes.cfg()["mode"] == "security" and args.get("mode") != "security":
                 return "refused: security mode can only be switched off in the web app (anyone nearby can talk to me)"
@@ -811,8 +838,10 @@ class Brain:
             if ago is not None and ago < 300 else ""
         bt = getattr(self.r, "battery", None)
         batt = f", {bt.short()}" if bt and bt.ok and bt.pct is not None else ""
+        tof = getattr(self.r, "tof", None)
+        ahead = f", distance sensor: {tof.ahead_text()}" if tof and tof.ahead_text() else ""
         return (f"[context] {time.strftime('%A %Y-%m-%d %H:%M')}, screen page '{self.r.cyd.page}', "
-                f"pitch {imu['p']:.0f} roll {imu['r']:.0f}, CPU {self.r.sys.temp():.0f}C{moved}{batt}")
+                f"pitch {imu['p']:.0f} roll {imu['r']:.0f}, CPU {self.r.sys.temp():.0f}C{moved}{batt}{ahead}")
 
     def ask(self, text, image=None, src="voice", journal=True):
         """Owner said `text` (optionally with an image). Returns the reply to speak.

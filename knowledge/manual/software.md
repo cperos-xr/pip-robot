@@ -33,6 +33,7 @@
 | `sensors.py` | IMU (MPU-6050) maths and the PCF8574 |
 | `camera.py` | Webcam capture, photos, JPEG sizing |
 | `vision.py` | OpenCV: faces, smiles, eye gaze, motion, QR codes |
+| `markers.py` | ArUco wall markers in the live camera stream: distance, bearing, facing (senses.md, "Wall markers") |
 | `voice.py` | Speech out (espeak-ng) and speech in (cloud audio model on OpenRouter, Vosk offline fallback) |
 | `brain.py` | AI conversation, tools, model switching |
 | `journal.py` | Conversation journal (compact text per exchange) and notes about people, in robot.db (`journal.md`) |
@@ -56,6 +57,22 @@ RoboOS, the desktop on the screen, is its own package next to robotd: `roboos/` 
 the screen link, the app store). It never imports robotd and also runs without a robot (`python -m roboos`).
 See `roboos.md`.
 
+## Simulator (`tools/sim/`, runs on a PC, 2026-11-19)
+
+`python3 tools/sim/pipsim.py` then open http://localhost:8765: a top-down room (`tools/sim/rooms/*.json`) and a
+simulated body that run the robot's REAL `drive.py` (ramp), `tof.py` (guard), `bump.py` (reflex) and `explore.py`
+against a fake motor board, IMU, distance sensor and current. Click-drag places Pip; Explore / Look around / Stop /
+speed x1-x8; the page counts real touches (ground truth) against what bump.py felt, edges, stuck time, coverage.
+- `--headless --runs 5 --secs 120 --speed 8`: batch runs from random starts, prints bumps / false alarms / coverage.
+- `--replay data/drive_rec/<file>.json`: feeds a real drive's wheel commands into the sim (on an open floor unless
+  `--room` is given) and charts the real turn rate against the expected one; purple squares mark where the real
+  robot was told to spin and did not (wedged). First real drive: matched well for 60 s, then 14 blocked turns.
+- Body and motor numbers are at the top of `pipsim.py` (`GEOM`, `MOTOR`, `TOF`): 6.5 in triangle, 155 mm wheels,
+  0.39 m/s at power 88 (measured). Not modelled: wheelies, the camera, real collision physics.
+- `--room room.json` from `tools/room_map.py --sim`: the real room from the marker hunts (boxes where the beam hit,
+  grey "unknown" where the real robot has not looked yet, the wall markers). Rooms with hundreds of boxes run at x4.
+
+
 ## Data (data/, never committed)
 
 | File | What |
@@ -66,6 +83,8 @@ See `roboos.md`.
 | `api_token` | Token for the JSON API (header `X-Robot-Token`) |
 | `web_auth.json` | Web password hash and sessions |
 | `last_good_commit` | Commit that ran fine for 60 s; used for rollback |
+| `markers/` | Wall marker sightings per marker hunt (`tools/room_map.py` makes the map from them) |
+| `drive_rec/` | IMU + wheel + distance recordings of every drive (bump.py; last 30) |
 | `photos/` | Camera photos (`photos/ai/` = photos the AI took) |
 
 ## Everyday commands (run on the Pi as root)

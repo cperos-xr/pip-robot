@@ -88,6 +88,15 @@ LEARN = DIR / "learning.jsonl"
 MODES = {0: "idle", 1: "kick1", 2: "kick2", 3: "balance", 4: "armed", 5: "coast", 6: "land"}
 
 
+
+def apply_pwm(r):
+    """Send config motor_pwm {"hz", "min"} to the motor board (firmware 0.5+). Without it the firmware uses 2000 Hz and
+    no MIN_DUTY. L293D: ~2000 Hz; a DRV8833 wants ~20000. True when nothing needed sending or the board took it."""
+    pw = r.cfg.data.get("motor_pwm")
+    if not pw or r.motor.version < (0, 5):
+        return True
+    return (r.motor.cmd(f"PWM {int(pw.get('hz', 2000))} {float(pw.get('min', 0)):g}") or "").startswith("OK PWM")
+
 class Wheelie:
     def __init__(self, robot):
         self.r = robot
@@ -150,6 +159,7 @@ class Wheelie:
                               ("dl", w["left"].get("dir") or 1), ("dr", w["right"].get("dir") or 1)):
                 ok &= (m.cmd(f"SET {name} {val}") or "").startswith("OK SET")
         ok &= (m.cmd("IMU 50") or "").startswith("OK IMU")
+        ok &= apply_pwm(r)
         r.log(f"motor board set up for the IMU ({'ok' if ok else 'some commands failed'})", "info" if ok else "warn")
         return ok
 
@@ -205,6 +215,10 @@ class Wheelie:
             return "run the wheels test first"
         if r.battery.ok and r.battery.state == "external":
             return "on USB power the wheels have no power: connect the battery"
+        tof = getattr(r, "tof", None)
+        d = tof.ahead_mm() if tof else None
+        if d is not None and d < float(tof.cfg()["wheelie_clear_cm"]) * 10:
+            return f"something is only {d / 10:.0f} cm in front of me: I need clear floor"
         if r.battery.ok and r.battery.state == "crit":
             return "the battery is almost empty (a kick could switch me off): charge it first"
         return ""

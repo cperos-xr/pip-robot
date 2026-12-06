@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip Simulator</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#dedcd6; --floor:#fbfaf7;
+          --wall:#3b3b40; --furn:#8a7560; --unknown:#d6d3cc; --over:#b9a48a; --cord:#e07b22; --thr:#d9b300; --carpet:#e9e2f3;
+          --pip:#2f6fde; --real:#e0562b; --hit:#d93636; --overc:#d9a400; --stall:#8e44c9; --beam:#2f6fde33; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17171a; --panel:#202024; --ink:#ececf0; --muted:#9a9aa3;
+          --line:#33333a; --floor:#1c1c20; --wall:#c8c8d0; --furn:#9c8670; --unknown:#3a3a40; --over:#6e604f; --carpet:#2b2638;
+          --beam:#5a8cff33; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:16px; padding:16px; max-width:1400px; margin:auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  canvas { width:100%; display:block; border-radius:8px; background:var(--floor); touch-action:none; }
+  h1 { font-size:16px; margin:0 0 8px; } h2 { font-size:13px; margin:12px 0 6px; color:var(--muted); font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; }
+  button { font:inherit; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
+  button.on { background:var(--pip); color:#fff; border-color:var(--pip); } button.red { background:var(--hit); color:#fff; border-color:var(--hit); }
+  .stats { display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; }
+  .stat { background:var(--bg); border-radius:8px; padding:6px 8px; } .stat b { display:block; font-size:16px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  pre { margin:0; font:12px/1.35 ui-monospace, monospace; white-space:pre-wrap; color:var(--muted); max-height:220px; overflow:auto; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:12px; margin-top:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .modal { border:2px solid var(--pip); border-radius:10px; padding:8px; margin-top:8px; display:none; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="title">Pip simulator</h1>
+    <canvas id="cv" width="1000" height="900"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--pip)"></i>Pip (sim)</span><span id="lgReal" style="display:none"><i style="background:var(--real)"></i>Pip (real drive)</span>
+      <span><i style="background:var(--hit)"></i>felt: hit</span><span><i style="background:var(--overc)"></i>felt: drove over</span>
+      <span><i style="background:var(--stall)"></i>felt: stuck</span><span>× = real touch (ground truth)</span>
+      <span><i style="background:var(--cord)"></i>cord</span><span><i style="background:var(--thr)"></i>threshold</span>
+    </div>
+    <p class="muted" style="margin:6px 0 0">Click and drag on the room to place Pip (drag = which way it faces).</p>
+  </div>
+  <div>
+    <div class="card">
+      <div class="row">
+        <button onclick="cmd({cmd:'explore',secs:60})">Explore 1 min</button>
+        <button onclick="cmd({cmd:'explore',secs:300})">Explore 5 min</button>
+        <button onclick="cmd({cmd:'look'})">Look around</button>
+        <button class="red" onclick="cmd({cmd:'stop'})">Stop</button>
+        <button onclick="cmd({cmd:'reset'})">Reset</button>
+      </div>
+      <h2>Speed</h2>
+      <div class="row" id="speeds"></div>
+      <div id="replayBox" style="display:none">
+        <h2>Real drive vs sim</h2>
+        <div class="row"><button onclick="cmd({cmd:'replay'})">Start replay</button><span id="replayInfo" class="muted"></span></div>
+        <canvas id="cmp" width="600" height="220" style="margin-top:8px"></canvas>
+        <p class="muted" style="margin:4px 0 0">Turn rate: <b style="color:var(--real)">real</b> vs <b style="color:var(--pip)">expected</b> (top; blue without orange = told to turn but did not) · distance ahead (bottom). The real path is estimated from the heading and motor power (no wheel sensors).</p>
+      </div>
+      <div class="modal" id="modal"><b id="mTitle"></b><div id="mQ"></div><div class="row" id="mOpts" style="margin-top:6px"></div></div>
+      <h2>This run</h2>
+      <div class="stats" id="stats"></div>
+      <h2>Explore</h2>
+      <pre id="explog"></pre>
+      <h2>Robot log</h2>
+      <pre id="log"></pre>
+    </div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let S = null, scale = 200, pad = 20, drag = null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+async function cmd(c){ try{ const r = await fetch("/cmd",{method:"POST",body:JSON.stringify(c)}); return await r.json(); }catch(e){ return {ok:false}; } }
+[1,2,4,8].forEach(k => { const b=document.createElement("button"); b.textContent="×"+k; b.dataset.k=k;
+  b.onclick=()=>cmd({cmd:"speed",k}); $("#speeds").appendChild(b); });
+
+function fit(){
+  if(!S) return;
+  const w = cv.clientWidth, room = S.room;
+  scale = (w - 2*pad) / room.size[0];
+  const h = Math.round(room.size[1]*scale + 2*pad);
+  const dpr = window.devicePixelRatio || 1;
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+const X = x => pad + x*scale, Y = y => cv.clientHeight - pad - y*scale;
+const toRoom = (px,py) => [(px-pad)/scale, (cv.clientHeight-pad-py)/scale];
+
+function poly(pts, fill, stroke, dash){
+  ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.setLineDash(dash||[]); ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.stroke(); ctx.setLineDash([]); }
+}
+function robotPts(pose){
+  const [x,y,deg]=pose, t=deg*Math.PI/180, c=Math.cos(t), s=Math.sin(t);
+  return S.fp.map(([px,py])=>[x+px*c-py*s, y+px*s+py*c]);
+}
+function drawRobot(pose, color, ghost){
+  ctx.globalAlpha = ghost?0.55:1;
+  poly(robotPts(pose), color+"55", color);
+  const [x,y,deg]=pose, t=deg*Math.PI/180, c=Math.cos(t), s=Math.sin(t), g=S.geom;
+  const R=(px,py)=>[x+px*c-py*s, y+px*s+py*c];
+  [[0,g.track/2],[0,-g.track/2]].forEach(([wx,wy])=>{   // wheels
+    const r=g.wheel_d/2, w=g.wheel_w/2;
+    poly([R(wx-r,wy-w),R(wx+r,wy-w),R(wx+r,wy+w),R(wx-r,wy+w)], color, null); });
+  const cp=R(g.caster_x,0); ctx.beginPath(); ctx.arc(X(cp[0]),Y(cp[1]),Math.max(2,g.caster_d/2*scale),0,7); ctx.fillStyle=color; ctx.fill();
+  ctx.globalAlpha=1;
+}
+function mark(x,y,color,cross){
+  if(cross){ ctx.strokeStyle=color; ctx.lineWidth=1.5; const a=X(x),b=Y(y),r=4;
+    ctx.beginPath(); ctx.moveTo(a-r,b-r); ctx.lineTo(a+r,b+r); ctx.moveTo(a+r,b-r); ctx.lineTo(a-r,b+r); ctx.stroke(); return; }
+  ctx.beginPath(); ctx.arc(X(x),Y(y),5,0,7); ctx.fillStyle=color; ctx.fill();
+}
+function draw(){
+  if(!S) return; fit();
+  const room=S.room, W=cv.clientWidth, H=cv.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  (room.carpet||[]).forEach(c=>{ const [x,y,w,h]=c.rect; poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]], css("--carpet")); });
+  poly([[0,0],[room.size[0],0],[room.size[0],room.size[1]],[0,room.size[1]]], null, css("--wall"));
+  ctx.font="11px system-ui"; ctx.textAlign="center";
+  (room.obstacles||[]).forEach(o=>{
+    const z=o.z||[0,1];
+    if(o.rect){ const [x,y,w,h]=o.rect, pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+      if(o.kind==="unknown"){ poly(pts, css("--unknown")); return; }   // not seen yet (rooms from room_map.py)
+      if(z[0]>0){ poly(pts, css("--over")+"55", css("--furn"), [6,4]); }
+      else poly(pts, css("--furn"), null);
+      if(w*scale>50 && h*scale>16){ ctx.fillStyle=z[0]>0?css("--ink"):"#fff";
+        ctx.fillText(o.name+(z[0]>0?` (${Math.round(z[0]*100)} cm under)`:""), X(x+w/2), Y(y+h/2)+4); } }
+    else if(o.circle){ const [x,y,r]=o.circle; ctx.beginPath(); ctx.arc(X(x),Y(y),Math.max(2,r*scale),0,7); ctx.fillStyle=css("--furn"); ctx.fill(); }
+    else if(o.line){ ctx.beginPath(); o.line.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));
+      ctx.strokeStyle=o.kind==="threshold"?css("--thr"):css("--cord"); ctx.lineWidth=o.kind==="threshold"?5:2.5; ctx.stroke(); }
+  });
+  (room.markers||[]).forEach(m=>{                     // printed wall markers (rooms made by tools/room_map.py)
+    const f=m.facing*Math.PI/180, c=Math.cos(f), s=Math.sin(f), L=0.15;
+    ctx.beginPath(); ctx.moveTo(X(m.x-L*s),Y(m.y+L*c)); ctx.lineTo(X(m.x+L*s),Y(m.y-L*c));
+    ctx.strokeStyle=css("--hit"); ctx.lineWidth=4; ctx.stroke();
+    ctx.fillStyle=css("--hit"); ctx.font="bold 12px system-ui";
+    ctx.fillText("#"+m.id, X(m.x+0.28*c), Y(m.y+0.28*s)+4); ctx.font="11px system-ui"; });
+  const trail=(pts,color)=>{ if(pts.length<2) return; ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));
+    ctx.strokeStyle=color; ctx.globalAlpha=0.5; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; };
+  trail(S.trail, css("--pip"));
+  if(S.replay){ trail(S.replay.real_trail, css("--real"));
+    (S.replay.blocked||[]).forEach(b=>{ ctx.fillStyle=css("--stall"); ctx.fillRect(X(b.x)-5,Y(b.y)-5,10,10); }); }
+  S.contacts.filter(c=>c.kind!=="over").forEach(c=>mark(c.x,c.y,css("--ink"),true));
+  S.felt.forEach(f=>mark(f.x,f.y, f.kind==="hit"?css("--hit"):f.kind==="stall"?css("--stall"):css("--overc")));
+  // distance beam
+  const [x,y,deg]=S.pose, t=deg*Math.PI/180, g=S.geom, half=S.tof_cfg.fov_h/2*Math.PI/180;
+  const sx=x+g.tof_x*Math.cos(t), sy=y+g.tof_x*Math.sin(t), d=(S.tof_mm!=null && S.tof_mm<9000)? S.tof_mm/1000 : 4;
+  ctx.beginPath(); ctx.moveTo(X(sx),Y(sy));
+  ctx.lineTo(X(sx+d*Math.cos(t+half)),Y(sy+d*Math.sin(t+half))); ctx.lineTo(X(sx+d*Math.cos(t-half)),Y(sy+d*Math.sin(t-half))); ctx.closePath();
+  ctx.fillStyle=css("--beam"); ctx.fill();
+  if(S.tof_mm!=null && S.tof_mm<9000){ mark(sx+d*Math.cos(t), sy+d*Math.sin(t), css("--pip")); }
+  if(S.replay && S.replay.real_pose) drawRobot(S.replay.real_pose, css("--real"), true);
+  drawRobot(S.pose, css("--pip"));
+  if(drag){ ctx.strokeStyle=css("--pip"); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(drag.a[0],drag.a[1]); ctx.lineTo(drag.b[0],drag.b[1]); ctx.stroke(); }
+}
+function drawCmp(){
+  const R=S.replay, c=$("#cmp"); if(!R) return;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=220; c.width=w*dpr; c.height=h*dpr; c.style.height=h+"px";
+  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const pts=R.cmp; if(pts.length<2) return;
+  const t0=pts[0][0], t1=pts[pts.length-1][0]||1, tx=t=>8+(t-t0)/Math.max(0.1,t1-t0)*(w-16);
+  const hs=pts.flatMap(p=>[Math.abs(p[1]),Math.abs(p[2])]), hi=Math.max(30, ...hs), lo=-hi;
+  g.strokeStyle=css("--line"); g.beginPath(); g.moveTo(8,54); g.lineTo(w-8,54); g.stroke();
+  const line=(f, y0, y1, vmin, vmax, color)=>{ g.beginPath(); let started=false;
+    pts.forEach(p=>{ const v=f(p); if(v==null){ started=false; return; }
+      const yy=y1-(Math.min(v,vmax)-vmin)/(vmax-vmin)*(y1-y0); started? g.lineTo(tx(p[0]),yy) : g.moveTo(tx(p[0]),yy); started=true; });
+    g.strokeStyle=color; g.lineWidth=1.5; g.stroke(); };
+  line(p=>p[1], 8, 100, lo, hi, css("--real")); line(p=>p[2], 8, 100, lo, hi, css("--pip"));
+  line(p=>(p[3]<0||p[3]>=9000)?null:p[3], 120, 212, 0, 2500, css("--real")); line(p=>p[4]==null||p[4]>=9000?null:p[4], 120, 212, 0, 2500, css("--pip"));
+  g.fillStyle=css("--muted"); g.font="11px system-ui"; g.fillText(`+${Math.round(hi)}°/s`,w-56,16); g.fillText(`-${Math.round(hi)}°/s`,w-56,100); g.fillText("2.5 m",w-40,128);
+}
+function panel(){
+  const st=S.stats;
+  document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on", +b.dataset.k===st.speed));
+  const items=[["time (s)",st.time],["driven (m)",st.dist_m],["room covered",st.coverage+" %"],["real touches",st.touches],
+               ["felt hits / stalls",st.felt_hits],["edges driven over",st.edges],["stuck pushing (s)",st.stuck_s],["wedged under bed",st.under_bed]];
+  $("#stats").innerHTML=items.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  const ex=S.explore; $("#explog").textContent=(ex.busy?`running: ${ex.busy}\n`:"")+(ex.log||[]).slice(-12).join("\n")+(ex.result?`\n→ ${ex.result}`:"");
+  $("#log").textContent=S.log.join("\n");
+  const m=S.modal; $("#modal").style.display=m&&ex.busy?"block":"none";
+  if(m){ $("#mTitle").textContent="Pip's screen: "+(m.title||""); $("#mQ").textContent=m.q||"";
+    $("#mOpts").innerHTML=""; (m.opts||[]).forEach(o=>{ const b=document.createElement("button"); b.textContent=o; b.onclick=()=>cmd({cmd:"answer",id:m.id,choice:o}); $("#mOpts").appendChild(b); }); }
+  if(S.replay){ $("#replayBox").style.display=""; $("#lgReal").style.display="";
+    const nb=(S.replay.blocked||[]).length;
+    $("#replayInfo").textContent=`${S.replay.name} · ${S.replay.running?"running "+S.replay.progress+" %":S.replay.done?"done":"place Pip where the real drive started, then start"}`
+      + (nb?` · real Pip blocked ${nb}× (purple squares)`:""); drawCmp(); }
+  $("#title").textContent="Pip simulator · "+S.room.name;
+}
+async function tick(){
+  try{ S = await (await fetch("/state")).json(); draw(); panel(); }catch(e){}
+  setTimeout(tick, 120);
+}
+cv.addEventListener("pointerdown", e=>{ const r=cv.getBoundingClientRect(); drag={a:[e.clientX-r.left,e.clientY-r.top], b:[e.clientX-r.left,e.clientY-r.top]}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e=>{ if(!drag) return; const r=cv.getBoundingClientRect(); drag.b=[e.clientX-r.left,e.clientY-r.top]; draw(); });
+cv.addEventListener("pointerup", e=>{ if(!drag) return; const [x,y]=toRoom(...drag.a), [x2,y2]=toRoom(...drag.b);
+  const deg = Math.hypot(x2-x,y2-y)>0.05 ? Math.atan2(y2-y,x2-x)*180/Math.PI : (S?S.pose[2]:0);
+  cmd({cmd:"place",x,y,deg}); drag=null; });
+window.addEventListener("resize", draw);
+tick();
+</script>
+</body>
+</html>

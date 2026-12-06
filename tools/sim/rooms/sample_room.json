@@ -1,0 +1,31 @@
+{
+  "name": "sample bedroom (made up: replace with real measurements)",
+  "note": "metres; x right, y up; rect [x, y, w, h]; circle [x, y, r]; z [bottom, top] of the thing (a bed frame starts above the floor); line = cord / threshold on the floor",
+  "size": [3.6, 3.4],
+  "start": [1.8, 0.6, 90],
+  "obstacles": [
+    {"name": "bed", "rect": [0.0, 1.4, 1.5, 2.0], "z": [0.15, 0.6], "kind": "furniture"},
+    {"name": "bed leg", "circle": [0.04, 1.44, 0.03], "z": [0, 0.15]},
+    {"name": "bed leg", "circle": [1.46, 1.44, 0.03], "z": [0, 0.15]},
+    {"name": "bed leg", "circle": [0.04, 3.36, 0.03], "z": [0, 0.15]},
+    {"name": "bed leg", "circle": [1.46, 3.36, 0.03], "z": [0, 0.15]},
+    {"name": "nightstand", "rect": [1.55, 2.9, 0.45, 0.45], "z": [0, 0.6]},
+    {"name": "desk top", "rect": [2.4, 2.6, 1.2, 0.6], "z": [0.72, 0.75]},
+    {"name": "desk leg", "rect": [2.42, 2.62, 0.04, 0.04], "z": [0, 0.72]},
+    {"name": "desk leg", "rect": [3.54, 2.62, 0.04, 0.04], "z": [0, 0.72]},
+    {"name": "desk leg", "rect": [2.42, 3.14, 0.04, 0.04], "z": [0, 0.72]},
+    {"name": "desk leg", "rect": [3.54, 3.14, 0.04, 0.04], "z": [0, 0.72]},
+    {"name": "chair leg", "circle": [2.75, 2.25, 0.015], "z": [0, 0.45]},
+    {"name": "chair leg", "circle": [3.15, 2.25, 0.015], "z": [0, 0.45]},
+    {"name": "chair leg", "circle": [2.75, 1.85, 0.015], "z": [0, 0.45]},
+    {"name": "chair leg", "circle": [3.15, 1.85, 0.015], "z": [0, 0.45]},
+    {"name": "dresser", "rect": [2.6, 0.0, 1.0, 0.5], "z": [0, 1.0]},
+    {"name": "laundry basket", "circle": [0.35, 0.4, 0.22], "z": [0, 0.5]},
+    {"name": "cord", "kind": "cord", "line": [[2.45, 2.6], [2.2, 2.2], [2.3, 1.6], [3.6, 1.5]], "snag": 0.25},
+    {"name": "cord", "kind": "cord", "line": [[1.55, 2.95], [1.7, 2.4], [1.5, 1.6]], "snag": 0.25},
+    {"name": "doorway threshold", "kind": "threshold", "line": [[0.6, 0.02], [1.4, 0.02]], "h": 0.015}
+  ],
+  "carpet": [
+    {"rect": [1.6, 0.9, 1.0, 1.4], "vib": 2.5, "drag": 0.85}
+  ]
+}

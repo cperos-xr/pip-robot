@@ -292,6 +292,10 @@ class Api(threading.Thread):
                                   "asleep": bool(hb.get("asleep")), "up": bool(r.cyd.up),
                                   "theme": int(r.settings.screen_cfg().get("theme", 0) or 0)}
                     st["batt"] = r.battery.bar_info()     # header battery: {"s", "pct", "txt", "tip"} or null
+                    if r.tof.present:                     # distance sensor: {"mm" (None = unknown, 9999 = nothing in range), "txt", "blocked"}
+                        st["tof"] = {"mm": r.tof.ahead_mm(), "txt": r.tof.status()["ahead"], "blocked": r.tof.blocked(1.0)}
+                        e = r.bump.last
+                        st["bump"] = {"kind": e["kind"], "side": e["side"], "time": e["time"], "age": round(time.time() - e["t"])} if e else None
                     return self._send(200, st)
                 if p == "/api/devices":
                     return self._send(200, health.inventory(r))
@@ -482,6 +486,14 @@ class Api(threading.Thread):
                     return self._send(200, f.read_bytes(), "image/jpeg")
                 if p == "/api/weather":              # weather for the app / panel (the place itself is never returned)
                     return self._send(200, r.weather.status())
+                if p == "/api/explore":              # explore / approach / follow: state, log, result, why_not
+                    return self._send(200, r.explore.status())
+                if p == "/api/bump":                 # IMU bump feeling: settings, recent findings, drive recordings
+                    return self._send(200, r.bump.status())
+                if p == "/api/markers":              # ArUco wall markers: found, sightings, settings
+                    return self._send(200, r.markers.status())
+                if p == "/api/tof":                  # laser distance sensor; ?history=1 adds the last 200 readings (age s, mm, status, signal)
+                    return self._send(200, r.tof.status(hist=bool(q.get("history"))))
                 if p == "/api/battery":              # INA219 battery level; ?history=1 adds (ts, V, mA, %) every 10 s for 24 h
                     return self._send(200, r.battery.status(hist=bool(q.get("history"))))
                 if p in ("/api/mail", "/api/mail/message"):   # Pip's email (owner only; the inbox list is a cached copy)
@@ -864,6 +876,54 @@ class Api(threading.Thread):
                     ok, msg = r.imu.forward_here()
                     r.log(f"IMU FORWARD (api): {msg}")
                     return self._send(200, {"ok": ok, "msg": msg})
+                if p == "/api/explore":                # {"cmd": "explore" secs | "approach" cm | "follow" secs cm | "stop", "ask": true}
+                    cmd = str(data.get("cmd", "")).lower()
+                    if cmd == "stop":
+                        return self._send(200, {"ok": True, "msg": r.explore.stop()})
+                    kw = {k: float(data[k]) for k in ("secs", "cm") if k in data}
+                    if cmd == "approach":
+                        kw.pop("secs", None)
+                    elif cmd == "explore":
+                        kw.pop("cm", None)
+                        if data.get("markers"):            # hunt for the wall markers too (markers.py)
+                            kw.update(markers=True, quiet=float(data.get("quiet", 180)), want=int(data.get("want", 0)))
+                    ok, msg = r.explore.start(cmd, ask=bool(data.get("ask", True)), **kw)
+                    return self._send(200 if ok else 409, {"ok": ok, "msg": msg})
+                if p == "/api/markers":                # {"cmd": "start" | "stop" | "cfg" <any of markers.DEFAULTS>}
+                    cmd = str(data.get("cmd", "")).lower()
+                    if cmd == "start":
+                        return self._send(200, {"ok": True, "msg": r.markers.start("api")})
+                    if cmd == "stop":
+                        return self._send(200, {"ok": True, "msg": r.markers.stop()})
+                    if cmd == "cfg":
+                        return self._send(200, r.markers.set_cfg({k: v for k, v in data.items() if k != "cmd"}))
+                    return self._send(400, {"ok": False, "msg": "cmd: start | stop | cfg"})
+                if p == "/api/bump":                   # {"cmd": "mark", "note"} (owner saw a bump) | "save" | "cfg" <any of bump.DEFAULTS>
+                    cmd = str(data.get("cmd", "")).lower()
+                    if cmd == "mark":
+                        ok, msg = r.bump.mark(data.get("note", "bumped"))
+                        return self._send(200 if ok else 409, {"ok": ok, "msg": msg})
+                    if cmd == "save":
+                        return self._send(200, {"ok": True, "saved": r.bump.save()})
+                    if cmd == "cfg":
+                        return self._send(200, r.bump.set_cfg({k: v for k, v in data.items() if k != "cmd"}))
+                    return self._send(400, {"ok": False, "msg": f"unknown cmd {cmd}"})
+                if p == "/api/tof":                    # {"cmd": "cfg", <any of tof.DEFAULTS>} | "scan" (spins once) | "restart" | "bustest" [n]
+                    cmd = str(data.get("cmd", "")).lower()
+                    if cmd == "cfg":
+                        return self._send(200, r.tof.set_cfg({k: v for k, v in data.items() if k != "cmd"}))
+                    if cmd == "bustest":
+                        return self._send(200, r.tof.bus_test(int(data.get("n", 100))))
+                    if cmd == "restart":
+                        r.tof.apply(init=True)
+                        return self._send(200, {"ok": True})
+                    if cmd == "scan":
+                        try:
+                            res = r.tof.scan()
+                            return self._send(200, {"ok": True, **res, "text": r.tof.scan_text(res)})
+                        except (RuntimeError, PermissionError) as e:
+                            return self._send(409, {"ok": False, "msg": str(e)})
+                    return self._send(400, {"ok": False, "msg": f"unknown cmd {cmd}"})
                 if p == "/api/wheelie":                # owner only; see robotd/wheelie.py
                     if role != "owner":
                         return self._send(403, {"error": "owner only"})
@@ -1084,11 +1144,21 @@ class Api(threading.Thread):
                         r.cfg.data["motors_enabled"] = bool(data["enabled"])
                     if "max" in data:
                         r.cfg.data["motor_max"] = int(max(0, min(127, int(data["max"]))))
+                    if "pwm_hz" in data or "min_duty" in data:   # motor firmware 0.5+: PWM frequency, MIN_DUTY (%)
+                        pw = r.cfg.data.setdefault("motor_pwm", {"hz": 2000, "min": 0})
+                        if "pwm_hz" in data:
+                            pw["hz"] = int(max(500, min(40000, int(data["pwm_hz"]))))
+                        if "min_duty" in data:
+                            pw["min"] = round(max(0.0, min(60.0, float(data["min_duty"]))), 1)
+                        from .wheelie import apply_pwm
+                        if not apply_pwm(r):
+                            r.log("motor board did not take the PWM setting (firmware older than 0.5?)", "warn")
                     r.cfg.save()
                     if not r.cfg["motors_enabled"]:
                         r.drive.stop()
                     r.log(f"motors {'ENABLED' if r.cfg['motors_enabled'] else 'locked'} by the owner, max {r.cfg['motor_max']}")
-                    return self._send(200, {"motors_enabled": r.cfg["motors_enabled"], "motor_max": r.cfg["motor_max"]})
+                    return self._send(200, {"motors_enabled": r.cfg["motors_enabled"], "motor_max": r.cfg["motor_max"],
+                                            "motor_pwm": r.cfg.data.get("motor_pwm")})
                 return self._send(404, {"error": "unknown endpoint"})
 
         c = r.cfg["api"]

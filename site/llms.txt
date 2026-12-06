@@ -1,6 +1,6 @@
 # Pip
 
-> Pip is an open-source little home robot built from cheap hobby boards: a small Linux board for a brain (Orange Pi Zero, Raspberry Pi, or an old laptop), a Cheap Yellow Display touchscreen for a face, a USB webcam, and two wheels. It sees, talks, remembers, pops wheelies, runs a retro desktop called RoboOS, and has an on-board coding agent (RoboDev) that changes its own software when asked. Code is MIT licensed; the manual, photos and models are CC BY 4.0. Made by Constantine Peros (XRTech, Honolulu).
+> Pip is an open-source little home robot built from cheap hobby boards: a small Linux board for a brain (Orange Pi Zero, Raspberry Pi, or an old laptop), a Cheap Yellow Display touchscreen for a face, a USB webcam, and two wheels. It sees, talks, remembers, pops wheelies, runs a retro desktop called RoboOS, and has an on-board coding agent (RoboDev) that changes its own software when asked. Code is MIT licensed; the manual, photos and models are CC BY 4.0. Made by Constantine Peros (XRTech, Honolulu). <!-- privacy-scan: ok -->
 
 The project page as markdown: https://pip.xrtech.dev/index.md
 

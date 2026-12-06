@@ -154,7 +154,15 @@ dialog img{max-width:90vw;max-height:75vh}
             <button onclick="drv({cmd:'turn',deg:90})">&#8634; 90&deg;</button><button onclick="drv({cmd:'forward',secs:0.6,speed:+$('#drvMax').value})">Fwd</button><button onclick="drv({cmd:'turn',deg:-90})">90&deg; &#8635;</button>
             <button onclick="drv({cmd:'turn',deg:360})">Spin</button><button onclick="drv({cmd:'back',secs:0.6,speed:+$('#drvMax').value})">Back</button><button class="red" onclick="drv({cmd:'stop'})">STOP</button>
             <button style="flex-basis:100%" title="Kick up onto two wheels, balance, land. Asks Start on the robot's screen." onclick="api('/api/wheelie',{cmd:'show'}).then(r=>toast(r.msg||r.error||'ok')).catch(e=>toast(e.message))">Wheelie!</button>
+            <button id="tofScan" style="flex-basis:100%;display:none" title="Spin once and measure the distance all around with the laser sensor" onclick="tofScan(this)">Look around</button>
+            <span id="expBtns" class="row" style="flex-basis:100%;display:none;gap:6px">
+              <button style="flex:1" title="Drive around for a minute, turning away from walls" onclick="expGo({cmd:'explore',secs:60})">Explore 1 min</button>
+              <button style="flex:1" title="Keep 50 cm from whatever is in front (forward and back)" onclick="expGo({cmd:'follow',secs:60,cm:50})">Follow me</button>
+              <button style="flex:1" title="Drive up to whatever is in front and stop 30 cm away" onclick="expGo({cmd:'approach',cm:30})">Come closer</button>
+              <button style="flex-basis:100%" title="Tap the moment Pip bumps into something: marks the drive recording so the bump feeling can be tuned" onclick="api('/api/bump',{cmd:'mark',note:'owner saw a bump'}).then(r=>toast(r.msg)).catch(e=>toast(e.message))">It bumped just now!</button>
+            </span>
           </div>
+          <p id="tofInfo" class="muted" style="margin:6px 0 0;display:none"></p><p id="tofScanOut" class="muted" style="margin:4px 0 0"></p>
         </div>
         <p class="muted" id="drvInfo" style="margin:6px 0 0">…</p>
       </div>
@@ -813,6 +821,9 @@ async function refresh(){
     try{ localStorage.setItem("pipLastSeen", Date.now()); }catch(e){}   // shown by offline.html
     $("#hdr").textContent = `${st.temp}°C · ${st.cpu}% cpu · ${role}`;
     battShow(st.batt);
+    if(st.tof){ const t=st.tof; $("#tofInfo").style.display=$("#tofScan").style.display=$("#expBtns").style.display="";
+      $("#tofInfo").textContent = "Distance sensor: " + (t.txt||"no reading") + (t.blocked?" (stopped: too close)":"")
+        + (st.bump && st.bump.age < 600 ? ` · last bump: ${st.bump.kind} (${st.bump.side}) at ${st.bump.time}` : ""); }
     if(tab==="body"){
       if(role==="owner" && document.activeElement!==$("#deskKey")) deskRefresh();
       const ips = Object.entries(st.ips||{}).map(([k,v])=>k+" "+v).join(", ");
@@ -893,6 +904,9 @@ async function loadMotion(){ try{ const m = await api("/api/motion");
   setHTML("#secGrid", ph.map(p=>`<div><img loading="lazy" src="/api/security/photo?name=${encodeURIComponent(p)}&thumb=1" onclick="$('#dlgImg').src='/api/security/photo?name=${encodeURIComponent(p)}';$('#dlg').showModal()"><div class="muted" style="font-size:11px">${esc(p.slice(4,8)+"-"+p.slice(8,10)+"-"+p.slice(10,12)+" "+p.slice(13,15)+":"+p.slice(15,17)+":"+p.slice(17,19))}</div></div>`).join(""));
 }catch(e){} }
 async function motSet(b){ const r = await api("/api/motion", b).catch(e=>({error:e.message})); toast(r.error || r.msg || "saved"); loadMotion(); }
+// started from the owner's own web page: no Start question on the robot (the STOP button above stops it)
+function expGo(m){ api("/api/explore",{...m, ask:false}).then(r=>toast(r.msg||r.error||"ok")).catch(e=>toast(e.message)); }
+async function tofScan(b){ b.disabled=true; try{ $("#tofScanOut").textContent="Looking around…"; const r=await api("/api/tof",{cmd:"scan"}); $("#tofScanOut").textContent=r.text||r.msg||r.error; }catch(e){ toast(e.message); } b.disabled=false; }
 // ---- driving: joystick + keys -> /api/drive/rc every 120 ms while held; the robot stops 0.4 s after the last one
 let rcX = 0, rcY = 0, rcTimer = null, drvState = {}, drvKeys = new Set();
 let camAuto = false;

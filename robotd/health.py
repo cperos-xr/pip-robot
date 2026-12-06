@@ -179,6 +179,12 @@ def inventory(robot):
         add("Battery (3S3P, INA219 0x40)", {"ok": "ok", "charging": "ok", "low": "warn", "crit": "warn", "external": "warn"}.get(bt.state, "missing"),
             bt.short(), "Nine 260 mAh vape cells as 3S3P (780 mAh) + 3S protection board; INA219 on Pi I2C bus 0 measures the "
             "whole robot. Settings > Battery; black box in data/battery/*.csv.")
+    tof = getattr(robot, "tof", None)
+    if tof and (tof.present or "0x29" in robot.cyd_bus()):
+        add("Distance sensor (VL53L1X ToF, 0x29)", "ok" if tof.status()["streaming"] else "warn",
+            tof.ahead_text() or ("waiting for readings" if tof.present else "needs screen firmware 0.9.4"),
+            "Laser distance sensor front centre, ~10 cm up, on the screen's CN1 bus. Stops forward driving near "
+            "obstacles; GET /api/tof.")
     wh = robot.cfg.data.get("wheels") or {}
     if wh.get("left") and wh.get("right"):
         add("Wheel motors (2)", "ok", f"left = motor {wh['left']['ch']}, right = motor {wh['right']['ch']}; "
