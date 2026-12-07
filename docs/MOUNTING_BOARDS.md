@@ -7,15 +7,33 @@ size, with the **LEGO-ifier**:
 - Online: `legoifier.html` on the project's web page (the same folder as the main page).
 - In this repo: [`site/legoifier.html`](../site/legoifier.html). Open it in any browser. It works offline.
 
-It gives you a ready-to-print **STL** (plate, studs and screw holes), or the exact values to draw the plate yourself
-in Fusion 360.
+It makes two kinds of plate, both as a ready-to-print **STL** or as the exact values to draw it yourself in Fusion 360:
+
+- **Stud plates**: studs on top. They click into Pip's grid and carry a board.
+- **Hole plates**: a grid of round holes, like Pip's frame, so stud parts click into them. Open the page with
+  `legoifier.html#holes` to start there.
+
+## Pip's standard sizes
+
+Use these everywhere, in every part you draw, so every part fits every other part:
+
+| What | Size | Why |
+|---|---|---|
+| Grid | **8.00 mm** between centres | LEGO's pitch |
+| Holes (frame, hole plates, beams) | **5.15 mm** | The first Pip's frame. 4.8 mm holes are too tight on its printer |
+| Studs | **5.10 mm** | What fits 5.15 mm holes on the first Pip's printer (4 dots on the standard stud strip) |
+| Plate thickness | **3.2 mm** steps (one LEGO plate; 9.6 mm = a brick) | Parts stack level with LEGO |
+| Stud height | 1.8 mm, on top of the plate | Not counted in the height: studs sink into the part above |
+| Plate size | **n × 8 mm minus 0.1 mm** on each side (a 4-stud plate is 31.8 mm) | Plates side by side keep one grid and never rub |
+
+Your printer may need a different stud or hole size: calibrate (below) and use your numbers everywhere instead.
 
 ![How a board mounts on Pip: bolts become prongs](../site/img/mounting.svg)
 
 ## 1. Calibrate first: print a small one and make sure it fits
 
-Every printer, filament and frame is a little different. The default stud diameter (5.00 mm) fits the first Pip's grid
-on its printer. Yours may need 4.9 or 5.1.
+Every printer, filament and frame is a little different. Pick **Stud plate** or **Hole plate** at the top of the page
+first: each has its own strip. The defaults (5.10 mm studs, 5.15 mm holes) fit the first Pip on its printer.
 
 1. In the LEGO-ifier, **Download calibration strip**. It is five snap-off tabs with one stud each: 4.80, 4.90, 5.00,
    5.10 and 5.20 mm. The dots count the size: 1 dot = smallest, 5 dots = largest. The sizes are fixed, so the dots
@@ -32,9 +50,21 @@ on its printer. Yours may need 4.9 or 5.1.
 5. Print the **2 × 2 test plate** to check the spacing too. If it fits, every plate you make with these settings
    will.
 
+For hole plates it is the same, with holes: the standard hole strip is five tabs, each one LEGO plate thick (3.2 mm)
+with one hole, 4.95 to 5.35 mm (3 dots = 5.15 mm); bigger (+) is 5.45 to 5.85 mm and smaller (−) 4.45 to 4.85 mm.
+Press a stud part you already use (or the stud 2 × 2 test plate) into each hole, and tap the dots that fit to set
+**Hole diameter**.
+
 ## 2. Make the plate
 
-- **Width and length:** the board's size, or a little bigger. Bigger plates hold better.
+- **Size:** in studs by default (LEGO sizes): the plate is that many 8 mm cells, minus the **edge gap** (0.1 mm) on
+  each side, so plates laid side by side keep one grid. **12 × 22** is the size of the first Pip's frame. Switch to
+  **In millimetres** for any other size: the grid is then centred on the plate. For a board, pick the board's size or
+  a little bigger: bigger plates hold better.
+- **Thickness:** 3.2 mm (one LEGO plate) by default; the − and + buttons step in whole plates. Stud plates get their
+  studs on top of that.
+- **Click any field** and the drawing shows what it changes, in orange. Thickness, stud height and the head recess
+  show up in the side view under the drawing.
 - **Board mounting holes:** if the board has screw holes, add one hole per board hole (**Add a hole**, or **4 near
   the corners** to start from a usual layout) and put each where the board's hole is: drag it in the preview, nudge it
   with the arrows or the arrow keys, or type X and Y (its centre from the plate's left and top edges, looking at the
@@ -47,6 +77,9 @@ on its printer. Yours may need 4.9 or 5.1.
   bolt the plate to Pip's frame with a screw and nut for a stronger, permanent hold.
 - Studs that would hit a hole or a head recess are left out automatically (dashed in the preview).
 - Print it studs up (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG.
+
+**Hole plates** work the same way: size, thickness and board mounting holes (grid holes in the way of a board hole
+are left solid). Click grid holes in the preview to fill them in where you want solid plate.
 
 ## 3. Mount the board
 
@@ -87,6 +120,7 @@ The LEGO-ifier builds the mesh in the browser with no libraries (`site/legoifier
 wider than the hole or its recess, never overlapping another hole's square), the faces are cut on the grid of all
 square edges, and each square is filled by zipping its outline to the hole's circle, so that every edge from the
 outline reaches a circle point it can see past the circle. That is why holes can go anywhere, with no T-junctions.
-The studs are separate closed cylinders (tubes, for studs with a screw hole) sunk 0.2 mm into the plate, which every
+A hole plate is the same plate with every grid hole in the list (the squares are found with a sweep along x, so
+plates with thousands of holes build in well under a second). The studs are separate closed cylinders (tubes, for studs with a screw hole) sunk 0.2 mm into the plate, which every
 slicer merges. If you change that code, check that every edge is shared by exactly two triangles, in opposite
 directions, and that the volume is right. Keep the page a single file that works offline.

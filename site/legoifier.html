@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>LEGO-ifier</title>
-  <meta name="description" content="Make a 3D-printed stud plate that clicks any circuit board onto Pip's 8 mm grid: download the STL, or get the exact Fusion 360 values. Calibrate first, then mount the board with bolts or hot glue.">
+  <meta name="description" content="Make 3D-printed stud plates and hole plates for Pip's 8 mm grid, in LEGO sizes: download the STL, or get the exact Fusion 360 values. Calibrate first, then mount a board with bolts or hot glue.">
   <style>
     :root { --ink:#203344; --muted:#667783; --blue:#187fbe; --blue2:#0c6aa4; --line:#d9e1e6; --paper:#f4f6f8; --white:#fff; --panel:#edf0f2; --ok:#168268; --amber:#a96b1a; }
     *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif} button,input{font:inherit} button{cursor:pointer}
@@ -35,6 +35,16 @@
     .legend .shole{width:11px;height:11px;border:2px solid #496f81;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#b4582f 2px 3.4px,transparent 3.4px)}.preview-pane svg:focus{outline:2px solid #2588c566;outline-offset:-2px}
     .calib{margin-bottom:17px;padding:20px 23px;border-color:#efd59c;background:#fffbf1}.calib .stepshead h2{font-size:18px}.calib .overline{color:#9a6a12}.calib .stepnum{background:#fbecc8;color:#8a5c08}.calib .step{background:#fff;border-color:#f1e2bd;min-height:0}.calib-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pick{margin-top:14px;padding:14px 16px;border:1px solid #f1e2bd;border-radius:10px;background:#fff}.pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pick-head strong{font-size:14px}.pick-head label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.pick-head select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #d9cfb4;border-radius:7px;background:#fffdf7;color:inherit}.pick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickbtn{font:inherit;cursor:pointer;border:1.5px solid #ecdcb4;background:#fffcf3;border-radius:9px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit}.pickbtn:hover{border-color:#c9973a}.pickbtn.active{border-color:#a3690d;background:#fbecc8;box-shadow:0 0 0 2px #a3690d33}.pips{display:flex;gap:3px;height:9px}.pips i{width:8px;height:8px;border-radius:50%;background:#8a5c08}.pickbtn b{font-size:15px;font-variant-numeric:tabular-nums}.pickbtn small{font-size:11px;color:var(--muted)}.pick-note{margin:10px 0 0;font-size:12.5px;color:#5d5340;line-height:1.55}.pick-note b{color:#7a4f06}.calib-actions .primary,.calib-actions .secondary{width:auto;padding:11px 16px}.calib-actions .primary{background:#a3690d}.calib-actions .primary:hover{background:#86560a}
     .mount-figure{margin:4px 0 16px;border:1px solid #e0e6eb;border-radius:10px;background:#fff;overflow:hidden}.mount-figure img{display:block;width:100%;height:auto}.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.methods .step{min-height:0}.methods .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:2px 8px;margin-bottom:7px;background:#e6f2f8;color:#147aaa}.methods .tag.quick{background:#e8f2ef;color:#23715e}.methods .tag.extra{background:#f0eef7;color:#5b4e8a}
+    .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:17px}.mode{display:flex;align-items:center;gap:13px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 15px;color:inherit;box-shadow:0 4px 14px #2040560a}.mode:hover{border-color:#9cc3da}.mode.on{border-color:var(--blue);background:#f0f8fc;box-shadow:0 0 0 3px #2588c51f}.mode b{display:block;font-size:15px}.mode small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+    .mico{flex:none;width:40px;height:40px;border-radius:9px;background:#1e607c;display:grid;grid-template-columns:repeat(2,11px);grid-template-rows:repeat(2,11px);align-content:center;justify-content:center;gap:5px}.mico i{display:block;background:#c2e7f6;border-radius:50%}.mico.holes{background:#8ea2ab}.mico.holes i{background:#fff;box-shadow:inset 0 1px 2px #0005}.mode:not(.on) .mico{opacity:.55}
+    body.mode-hole .only-stud,body:not(.mode-hole) .only-hole{display:none!important}
+    .seg{display:grid;grid-template-columns:1fr 1fr;background:#eef2f4;border-radius:8px;padding:3px;margin-bottom:14px}.seg button{border:0;background:none;border-radius:6px;padding:7px 4px;font-size:12px;font-weight:700;color:#5d7381}.seg button.on{background:#fff;color:#146d9d;box-shadow:0 1px 3px #20405622}
+    .fnote{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45}.fnote.bad{color:#9a5b06}.fnote b{color:#2b4a5e}
+    .tstep{display:flex;gap:4px}.tstep button{width:24px;height:22px;border:1px solid #d6e1e8;background:#fff;border-radius:5px;font-size:14px;line-height:1;color:#456174;padding:0}.tstep button:hover{background:#e6f3fb;border-color:#81b4d3}
+    .field.hl input,.field.hl select{border-color:#e8590c;box-shadow:0 0 0 3px #e8590c22}
+    .preview-pane #side{display:block;width:100%;height:auto;min-height:0;max-height:none;border-top:1px solid #d4dce1;background:#eef3f4}
+    .legend .ring.dashed{border-style:dashed;border-color:#8aa1ac}.legend .hlkey{width:16px;height:4px;border-radius:2px;background:#e8590c}
+    @media(max-width:600px){.modes{grid-template-columns:1fr}}
     @media(max-width:1220px){.layout{grid-template-columns:minmax(285px,340px) minmax(350px,1fr)}.fusion-panel{grid-column:1/-1}.fusion-panel>*{max-width:510px;margin-left:auto!important;margin-right:auto!important}.fusion-panel .orline{max-width:478px}.stepgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:790px){.shell{padding:18px 12px 30px}.layout{grid-template-columns:1fr}.fusion-panel{grid-column:auto}.stepgrid{grid-template-columns:1fr 1fr}.methods{grid-template-columns:1fr}.brand h1{font-size:21px}.offline{display:none}.preview-pane svg{min-height:260px}.info-footer{display:block}.topbar{align-items:flex-start}}
     @media(max-width:510px){.pick-row{gap:5px}.pickbtn b{font-size:13px}.pips i{width:6px;height:6px}.stepgrid{grid-template-columns:1fr}.steps,.calib{padding:18px}.brand p{font-size:11px}.panel-header{padding:16px 16px 0}.inputs{padding:16px}.first-card{padding:12px}.back{padding:7px 10px}}
@@ -43,18 +53,24 @@
 </head>
 <body>
 <div class="shell">
-  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO-ifier</h1><p>Printed plates that click any board onto Pip · 8 mm stud grid</p></div></div><div class="topright"><a class="back" href="index.html">← Pip the robot</a><div class="offline"><b></b> Works completely offline</div></div></header>
+  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO-ifier</h1><p>Printed stud plates and hole plates for Pip · 8 mm LEGO grid</p></div></div><div class="topright"><a class="back" href="index.html">← Pip the robot</a><div class="offline"><b></b> Works completely offline</div></div></header>
+
+  <nav class="modes" aria-label="What are you making?">
+    <button class="mode on" data-mode="stud" type="button" aria-pressed="true"><span class="mico" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Stud plate</b><small>Studs on top: clicks into Pip's grid and holds a board.</small></span></button>
+    <button class="mode" data-mode="hole" type="button" aria-pressed="false"><span class="mico holes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Hole plate</b><small>A grid of holes, like Pip's frame: stud parts click into it.</small></span></button>
+  </nav>
 
   <section class="panel steps calib" aria-labelledby="calib-title">
     <div class="stepshead"><div><div class="overline">First time? Calibrate before a big print</div><h2 id="calib-title">Print a small one first and make sure it fits</h2><p>Every printer, filament and frame is a little different. Five minutes of test printing saves a plate that will not go in, or falls out.</p></div></div>
     <div class="stepgrid">
-      <div class="step"><div class="stepnum">1</div><strong>Print the calibration strip</strong><p>Five snap-off tabs, each with one stud, from <b>4.80</b> to <b>5.20 mm</b>, 0.1 mm apart. The dots count the size, <b>1 dot</b> smallest to <b>5 dots</b> largest, and mean the same size on every strip. They sit on a handle below the face that touches the frame, so only the stud is tested.</p></div>
-      <div class="step"><div class="stepnum">2</div><strong>Press each tab into your frame</strong><p>Into a hole of the grid (or the underside of a LEGO brick). The right one goes in with a firm push and holds upside down, but comes out by hand.</p></div>
-      <div class="step"><div class="stepnum">3</div><strong>Tap the dots that fit</strong><p>Count the dots on the tab that fit and tap the same number below. <b>Stud diameter</b> is set for you, and remembered next time.</p></div>
-      <div class="step"><div class="stepnum">4</div><strong>Check with a 2 × 2 plate</strong><p>A 16 × 16 mm plate with four studs: it tests the spacing too. If it fits, every plate you make with these settings will.</p></div>
+      <div class="step"><div class="stepnum">1</div><strong>Print the calibration strip</strong><p class="only-hole">Five snap-off tabs, each one LEGO plate thick (3.2 mm) with one hole, from <b>4.95</b> to <b>5.35 mm</b>, 0.1 mm apart. The dots count the size, <b>1 dot</b> smallest to <b>5 dots</b> largest, the same on every strip. <b>3 dots = 5.15 mm</b>, the holes in the first Pip's frame.</p><p class="only-stud">Five snap-off tabs, each with one stud, from <b>4.80</b> to <b>5.20 mm</b>, 0.1 mm apart. The dots count the size, <b>1 dot</b> smallest to <b>5 dots</b> largest, and mean the same size on every strip. They sit on a handle below the face that touches the frame, so only the stud is tested.</p></div>
+      <div class="step only-stud"><div class="stepnum">2</div><strong>Press each tab into your frame</strong><p>Into a hole of the grid (or the underside of a LEGO brick). The right one goes in with a firm push and holds upside down, but comes out by hand.</p></div>
+      <div class="step only-hole"><div class="stepnum">2</div><strong>Press a stud into each hole</strong><p>Use a stud part you already fit into Pip, or the 2 × 2 test plate from <b>Stud plate</b>. The right hole takes it with a firm push, holds upside down, and lets go by hand.</p></div>
+      <div class="step"><div class="stepnum">3</div><strong>Tap the dots that fit</strong><p>Count the dots on the tab that fit and tap the same number below. <b><span class="only-stud">Stud</span><span class="only-hole">Hole</span> diameter</b> is set for you, and remembered next time.</p></div>
+      <div class="step"><div class="stepnum">4</div><strong>Check with a 2 × 2 plate</strong><p class="only-stud">A LEGO 2 × 2 plate (15.8 mm square, 3.2 mm thick) with four studs: it tests the spacing too. If it fits, every plate you make with these settings will.</p><p class="only-hole">A LEGO 2 × 2 plate (15.8 mm square, 3.2 mm thick) with four holes. Press a 2 × 2 stud plate into it: it tests the spacing too.</p></div>
     </div>
     <div class="pick" id="pick">
-      <div class="pick-head"><strong>Which tab fit? Tap its dots</strong><label for="calStrip">Strip I printed <select id="calStrip"><option value="std">Standard · 4.80–5.20 mm (no mark)</option><option value="big">Bigger · 5.30–5.70 mm (+ mark)</option><option value="small">Smaller · 4.30–4.70 mm (− mark)</option></select></label></div>
+      <div class="pick-head"><strong>Which tab fit? Tap its dots</strong><label for="calStrip">Strip I printed <select id="calStrip"></select></label></div>
       <div class="pick-row" id="pickRow"></div>
       <p class="pick-note" id="pickNote"></p>
     </div>
@@ -63,50 +79,66 @@
 
   <main class="layout">
     <section class="panel" aria-labelledby="size-title">
-      <div class="panel-header"><div class="overline">01 / Define the plate</div><h2 id="size-title">Enter your dimensions</h2><p class="sub">The outer size of the plate: usually the size of your board, or a little bigger. Everything updates automatically.</p></div>
+      <div class="panel-header"><div class="overline">01 / Define the plate</div><h2 id="size-title">Enter your dimensions</h2><p class="sub">LEGO sizes by default, so plates laid side by side keep one grid. Click a field and the drawing shows what it changes, in orange.</p></div>
       <div class="inputs">
-        <div class="field"><label for="plateWidth">Width <span class="hint">left to right ↔</span></label><div class="fieldrow"><input id="plateWidth" type="number" min="0.1" max="3000" step="0.1" inputmode="decimal" value="23"><span class="unit">mm</span></div></div>
-        <div class="field"><label for="plateLength">Length <span class="hint">top to bottom ↕</span></label><div class="fieldrow"><input id="plateLength" type="number" min="0.1" max="3000" step="0.1" inputmode="decimal" value="18"><span class="unit">mm</span></div></div>
-        <div class="field"><label for="studSize">Stud diameter <span class="hint">your calibrated size</span></label><div class="fieldrow"><input id="studSize" type="number" min="0.5" max="30" step="0.05" inputmode="decimal" value="5.00"><span class="unit">mm</span></div></div>
+        <div class="seg" role="group" aria-label="Size by"><button type="button" data-size="studs" class="on" aria-pressed="true">In studs (LEGO sizes)</button><button type="button" data-size="mm" aria-pressed="false">In millimetres</button></div>
+        <div id="byStuds">
+          <div class="pair">
+            <div class="field" data-hl="w"><label for="studsX">Width <span class="hint">↔ studs</span></label><div class="fieldrow"><input id="studsX" type="number" min="1" max="375" step="1" inputmode="numeric" value="3"><span class="unit">studs</span></div></div>
+            <div class="field" data-hl="l"><label for="studsY">Length <span class="hint">↕ studs</span></label><div class="fieldrow"><input id="studsY" type="number" min="1" max="375" step="1" inputmode="numeric" value="2"><span class="unit">studs</span></div></div>
+          </div>
+          <div class="field" data-hl="gap"><label for="edgeGap">Edge gap <span class="hint">taken off each side</span></label><div class="fieldrow"><input id="edgeGap" type="number" min="0" max="1" step="0.05" inputmode="decimal" value="0.10"><span class="unit">mm</span></div><small class="fnote" id="sizeOut"></small></div>
+        </div>
+        <div id="byMm" hidden>
+          <div class="field" data-hl="w"><label for="plateWidth">Width <span class="hint">left to right ↔</span></label><div class="fieldrow"><input id="plateWidth" type="number" min="0.1" max="3000" step="0.1" inputmode="decimal" value="23.8"><span class="unit">mm</span></div></div>
+          <div class="field" data-hl="l"><label for="plateLength">Length <span class="hint">top to bottom ↕</span></label><div class="fieldrow"><input id="plateLength" type="number" min="0.1" max="3000" step="0.1" inputmode="decimal" value="15.8"><span class="unit">mm</span></div><small class="fnote">Any size: the grid is centred on the plate. For LEGO sizes, use studs.</small></div>
+        </div>
+        <div class="field only-stud" data-hl="d"><label for="studSize">Stud diameter <span class="hint">your calibrated size</span></label><div class="fieldrow"><input id="studSize" type="number" min="0.5" max="30" step="0.05" inputmode="decimal" value="5.10"><span class="unit">mm</span></div></div>
+        <div class="field only-hole" data-hl="d"><label for="gridHole">Hole diameter <span class="hint">your calibrated size</span></label><div class="fieldrow"><input id="gridHole" type="number" min="0.5" max="30" step="0.05" inputmode="decimal" value="5.15"><span class="unit">mm</span></div></div>
         <div class="pair">
-          <div class="field"><label for="studHeight">Stud height</label><div class="fieldrow"><input id="studHeight" type="number" min="0.3" max="10" step="0.1" inputmode="decimal" value="1.8"><span class="unit">mm</span></div></div>
-          <div class="field"><label for="plateThick">Plate thickness</label><div class="fieldrow"><input id="plateThick" type="number" min="0.8" max="20" step="0.1" inputmode="decimal" value="3.0"><span class="unit">mm</span></div></div>
+          <div class="field" data-hl="t"><label for="plateThick">Plate thickness <span class="tstep"><button type="button" data-tstep="-1" aria-label="3.2 mm thinner" title="3.2 mm thinner">−</button><button type="button" data-tstep="1" aria-label="3.2 mm thicker" title="3.2 mm thicker">+</button></span></label><div class="fieldrow"><input id="plateThick" type="number" min="0" max="30" step="3.2" inputmode="decimal" value="3.2"><span class="unit">mm</span></div><small class="fnote" id="thickNote"></small></div>
+          <div class="field only-stud" data-hl="h"><label for="studHeight">Stud height <span class="hint">on top</span></label><div class="fieldrow"><input id="studHeight" type="number" min="0.3" max="10" step="0.1" inputmode="decimal" value="1.8"><span class="unit">mm</span></div><small class="fnote">Not counted in LEGO height: studs sink into the part above.</small></div>
         </div>
         <button class="swap" id="swap" type="button">⇄ &nbsp;Swap width / length (rotate the layout)</button>
         <div class="splitline"></div>
-        <div class="sechead"><strong>Screw holes</strong><small>Optional. Studs in the way of a hole are left out.</small></div>
+        <div class="sechead"><strong>Screw holes</strong><small>Optional. <span class="only-stud">Studs</span><span class="only-hole">Grid holes</span> in the way of a screw hole are left out.</small></div>
         <div class="holegroup">
           <div class="hg-title">Board mounting holes <span class="hint">for standoffs</span></div>
           <div class="hg-actions"><button class="mini" id="addHole" type="button">＋ Add a hole</button><button class="mini" id="add4" type="button">＋ 4 near the corners</button><button class="mini quiet" id="clearHoles" type="button" hidden>Clear all</button></div>
           <ol class="holelist" id="holeList"></ol>
           <div class="nudge" id="nudge" hidden><b id="nudgeName">Hole 1</b><button type="button" data-dx="-1" data-dy="0" title="Move left">←</button><button type="button" data-dx="0" data-dy="-1" title="Move up">↑</button><button type="button" data-dx="0" data-dy="1" title="Move down">↓</button><button type="button" data-dx="1" data-dy="0" title="Move right">→</button><select id="nudgeStep" aria-label="Step"><option value="0.1">0.1 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></div>
           <div class="pair">
-            <div class="field"><label for="bSize">Screw</label><select id="bSize"><option value="M2">M2</option><option value="M2.5">M2.5</option><option value="M3" selected>M3</option><option value="M4">M4</option><option value="custom">Custom</option></select></div>
-            <div class="field"><label for="bHead">Head</label><select id="bHead"><option value="button" selected>Button head</option><option value="socket">Socket cap</option><option value="pan">Pan head</option></select></div>
+            <div class="field" data-hl="bscrew"><label for="bSize">Screw</label><select id="bSize"><option value="M2">M2</option><option value="M2.5">M2.5</option><option value="M3" selected>M3</option><option value="M4">M4</option><option value="custom">Custom</option></select></div>
+            <div class="field" data-hl="bscrew"><label for="bHead">Head</label><select id="bHead"><option value="button" selected>Button head</option><option value="socket">Socket cap</option><option value="pan">Pan head</option></select></div>
           </div>
           <div class="trio">
-            <div class="field"><label for="bHoleD">Hole ⌀</label><div class="fieldrow"><input id="bHoleD" type="number" min="0.5" max="20" step="0.1" inputmode="decimal" value="3.2"><span class="unit">mm</span></div></div>
-            <div class="field"><label for="bRecD">Recess ⌀</label><div class="fieldrow"><input id="bRecD" type="number" min="0" max="30" step="0.1" inputmode="decimal" value="6.2"><span class="unit">mm</span></div></div>
-            <div class="field"><label for="bRecH">Depth</label><div class="fieldrow"><input id="bRecH" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="2.0"><span class="unit">mm</span></div></div>
+            <div class="field" data-hl="bhole"><label for="bHoleD">Hole ⌀</label><div class="fieldrow"><input id="bHoleD" type="number" min="0.5" max="20" step="0.1" inputmode="decimal" value="3.2"><span class="unit">mm</span></div></div>
+            <div class="field" data-hl="brec"><label for="bRecD">Recess ⌀</label><div class="fieldrow"><input id="bRecD" type="number" min="0" max="30" step="0.1" inputmode="decimal" value="6.2"><span class="unit">mm</span></div></div>
+            <div class="field" data-hl="bdepth"><label for="bRecH">Depth</label><div class="fieldrow"><input id="bRecH" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="2.0"><span class="unit">mm</span></div></div>
           </div>
-          <p class="helper">X and Y: the hole's centre from the plate's LEFT and TOP edges, looking at the top of your board. Drag holes in the preview or nudge them with the arrows (or arrow keys); double-click the plate to add one. The recess hides the screw head on the stud side, so the plate sits flat on Pip. Depth 0 = no recess.</p>
+          <p class="helper">X and Y: the hole's centre from the plate's LEFT and TOP edges, looking at the top of your board. Drag holes in the preview or nudge them with the arrows (or arrow keys); double-click the plate to add one. The recess hides the screw head on the side away from the board<span class="only-stud"> (the stud side), so the plate sits flat on Pip</span>. Depth 0 = no recess.</p>
         </div>
-        <div class="holegroup">
+        <div class="holegroup only-hole">
+          <div class="hg-title">Fill in grid holes <span class="hint">leave the plate solid</span></div>
+          <p class="helper"><b>Click holes in the preview</b> to fill them in, where something needs solid plate. <span id="filledCount">None filled.</span> <button class="linkbtn" id="clearFilled" type="button" hidden>Clear</button></p>
+        </div>
+        <div class="holegroup only-stud">
           <div class="hg-title">Screws through studs <span class="hint">bolt the plate to Pip</span></div>
           <p class="helper"><b>Click studs in the preview</b> to put a screw hole down their middle, for a screw and nut through Pip's frame. <span id="studHoleCount">None yet.</span> <button class="linkbtn" id="clearStudHoles" type="button" hidden>Clear</button></p>
           <div class="pair">
-            <div class="field"><label for="sSize">Screw</label><select id="sSize"><option value="M2" selected>M2</option><option value="M2.5">M2.5</option><option value="M3">M3</option><option value="custom">Custom</option></select></div>
-            <div class="field"><label for="sHoleD">Hole ⌀</label><div class="fieldrow"><input id="sHoleD" type="number" min="0.5" max="10" step="0.1" inputmode="decimal" value="2.2"><span class="unit">mm</span></div></div>
+            <div class="field" data-hl="shole"><label for="sSize">Screw</label><select id="sSize"><option value="M2" selected>M2</option><option value="M2.5">M2.5</option><option value="M3">M3</option><option value="custom">Custom</option></select></div>
+            <div class="field" data-hl="shole"><label for="sHoleD">Hole ⌀</label><div class="fieldrow"><input id="sHoleD" type="number" min="0.5" max="10" step="0.1" inputmode="decimal" value="2.2"><span class="unit">mm</span></div></div>
           </div>
         </div>
         <div class="splitline"></div>
-        <div class="overline">Recent designs</div>
+        <div class="overline">Common sizes (studs)</div>
         <div class="presets" id="presets">
-          <button class="preset" data-w="23" data-l="18" type="button">23 × 18</button>
-          <button class="preset" data-w="50" data-l="86" type="button">50 × 86</button>
-          <button class="preset" data-w="36.5" data-l="62" type="button">36.5 × 62</button>
-          <button class="preset" data-w="80" data-l="8" type="button">80 × 8</button>
-          <button class="preset" data-w="96" data-l="176" type="button">96 × 176</button>
+          <button class="preset" data-nx="2" data-ny="2" type="button">2 × 2</button>
+          <button class="preset" data-nx="2" data-ny="4" type="button">2 × 4</button>
+          <button class="preset" data-nx="4" data-ny="4" type="button">4 × 4</button>
+          <button class="preset" data-nx="6" data-ny="10" type="button">6 × 10</button>
+          <button class="preset" data-nx="10" data-ny="1" type="button">10 × 1</button>
+          <button class="preset" data-nx="12" data-ny="22" type="button">12 × 22 · Pip's frame</button>
         </div>
         <p class="helper">The grid always uses <b>8.00 mm center-to-center</b>, independent of stud diameter.</p>
       </div>
@@ -115,9 +147,9 @@
     </section>
 
     <section class="panel" aria-labelledby="preview-title">
-      <div class="canvas-header"><div class="canvas-title"><div class="overline">02 / Check the layout</div><h2 id="preview-title">Live plate preview</h2><p class="sub">Seen from the board side. Drag holes to place them; click a stud for a screw hole. Blue = the first stud (for Fusion).</p></div></div>
-      <div class="preview-pane"><svg id="preview" viewBox="0 0 700 540" tabindex="0" role="img" aria-label="Scaled plate rectangle with an 8 millimeter stud grid, the first stud highlighted, and screw holes if any. Select a hole, then move it with the arrow keys."></svg></div>
-      <div class="legend"><span><i class="dot"></i> First stud</span><span><i class="ring"></i> Pattern copies</span><span><i class="hole"></i> Board hole (drag it)</span><span><i class="shole"></i> Screw through a stud</span><span>↔ 8 mm center spacing</span></div>
+      <div class="canvas-header"><div class="canvas-title"><div class="overline">02 / Check the layout</div><h2 id="preview-title">Live plate preview</h2><p class="sub">Seen from the board side. Drag holes to place them; <span class="only-stud">click a stud for a screw hole. Blue = the first stud (for Fusion).</span><span class="only-hole">click a grid hole to fill it in. Blue = the first hole (for Fusion).</span></p></div></div>
+      <div class="preview-pane"><svg id="preview" viewBox="0 0 700 540" tabindex="0" role="img" aria-label="Scaled plate rectangle with an 8 millimeter grid, the first stud or hole highlighted, and screw holes if any. Select a hole, then move it with the arrow keys."></svg><svg id="side" viewBox="0 0 700 132" role="img" aria-label="Side view of the plate as printed: its thickness, the studs and any screw head recess."></svg></div>
+      <div class="legend"><span><i class="dot"></i> First <span class="only-stud">stud</span><span class="only-hole">hole</span></span><span><i class="ring"></i> Pattern copies</span><span><i class="hole"></i> Board hole (drag it)</span><span class="only-stud"><i class="shole"></i> Screw through a stud</span><span class="only-hole"><i class="ring dashed"></i> Filled in</span><span><i class="hlkey"></i> What you are editing</span></div>
       <div class="first-card">
         <strong>🎯 Place the CENTER of your first circle here</strong>
         <div class="first-grid"><div class="measure"><b id="firstX">3.50 mm</b><span>from the LEFT edge →</span></div><div class="measure"><b id="firstY">5.00 mm</b><span>from the TOP edge ↓</span></div></div>
@@ -129,7 +161,7 @@
       <div class="panel-header"><div class="overline">03 / Get the plate</div><h2 id="fusion-title">Download it, or draw it</h2><p class="sub">The STL is ready to slice. Fusion 360 users can rebuild it from the values below.</p></div>
       <div class="stl">
         <strong>Ready-to-print STL</strong>
-        <p>Studs, plate and screw holes in one file. It prints <b>studs up</b> (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG. Flip it over to fit it: studs go down into the frame.</p>
+        <p class="only-stud">Studs, plate and screw holes in one file. It prints <b>studs up</b> (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG. Flip it over to fit it: studs go down into the frame.</p><p class="only-hole">Plate, grid holes and screw holes in one file. It prints flat as it is: 0.2 mm layers, 3 walls, PLA or PETG. Calibrate first: most printers make holes a little small.</p>
         <button id="dlPlate" class="primary" type="button">Download plate STL</button>
         <small id="stlNote">23 × 18 mm, 6 studs</small>
       </div>
@@ -173,12 +205,12 @@
     <div class="stepshead"><div><div class="overline">Building it in Fusion 360 instead</div><h2 id="steps-title">Do exactly this in Fusion</h2></div></div>
     <div class="stepgrid">
       <div class="step"><div class="stepnum">1</div><strong>Sketch your plate</strong><p>Draw the rectangle at <b id="stepPlate">23 × 18 mm</b> and extrude it <b id="stepThick">3.00 mm</b>.</p></div>
-      <div class="step"><div class="stepnum">2</div><strong>Draw just one stud</strong><p>On the plate's face: circle diameter <b id="stepStud">5.00 mm</b>. Place its <b>center</b> <b id="stepFirst">3.50 mm right, 5.00 mm down</b> from the top-left corner.</p></div>
+      <div class="step"><div class="stepnum">2</div><strong>Draw just one <span class="only-stud">stud</span><span class="only-hole">hole</span></strong><p>On the plate's face: circle diameter <b id="stepStud">5.00 mm</b>. Place its <b>center</b> <b id="stepFirst">3.50 mm right, 5.00 mm down</b> from the top-left corner.</p></div>
       <div class="step"><div class="stepnum">3</div><strong>Sketch → Rectangular Pattern</strong><p>Select that circle. Choose the horizontal and vertical directions. Set <b>Distribution = Extent</b>. Enter the quantities and distances shown above; point the pattern into the plate.</p></div>
-      <div class="step"><div class="stepnum">4</div><strong>Finish Sketch → Extrude</strong><p>Click <b>OK</b>, finish the sketch, select all circular profiles, then <b>Extrude <span id="stepH">1.80</span> mm outward</b> using <b>Join</b> to make raised studs.</p></div>
+      <div class="step"><div class="stepnum">4</div><strong>Finish Sketch → Extrude</strong><p class="only-stud">Click <b>OK</b>, finish the sketch, select all circular profiles, then <b>Extrude <span id="stepH">1.80</span> mm outward</b> using <b>Join</b> to make raised studs.</p><p class="only-hole">Click <b>OK</b>, finish the sketch, select all circular profiles, then <b>Extrude</b> them as a <b>Cut</b>, <b>through all</b>, to make the holes.</p></div>
     </div>
   </section>
-  <footer class="info-footer"><span>Offline single-file tool: nothing is uploaded, the STL is made in your browser. Part of <a href="index.html">Pip the robot</a> (code MIT, this page CC BY 4.0).</span><span>Default diameter: the 5.00 mm that fits the first Pip's grid on its printer · Unaffiliated with LEGO or Autodesk.</span></footer>
+  <footer class="info-footer"><span>Offline single-file tool: nothing is uploaded, the STL is made in your browser. Part of <a href="index.html">Pip the robot</a> (code MIT, this page CC BY 4.0).</span><span>Defaults: 5.15 mm holes (the first Pip's frame) and 5.10 mm studs (what fits them on its printer) · Unaffiliated with LEGO or Autodesk.</span></footer>
 </div>
 <script>
 /* GEOMETRY START: triangle meshes and binary STL, no libraries (also tested on its own, see docs/MOUNTING_BOARDS.md) */
@@ -226,9 +258,16 @@ function holeSquares(W, L, holes) {   // half-sizes of the squares, or { error }
   const a = holes.map((h, i) => Math.min(need[i] + 1.0, h.x, W - h.x, h.y, L - h.y));
   for (let i = 0; i < holes.length; i++)
     if (a[i] < need[i] - eps) return { error: `${holes[i].label || 'A hole'} is too close to the edge of the plate. Move it in a little.` };
+  // Only holes nearer than both squares' widest size can touch: find those pairs once, sweeping along x.
+  const order = holes.map((_, i) => i).sort((p, q) => holes[p].x - holes[q].x), reach = 2 * Math.max(0, ...a), pairs = [];
+  for (let s = 0; s < order.length; s++) for (let t = s + 1; t < order.length && holes[order[t]].x - holes[order[s]].x < reach; t++) {
+    const i = Math.min(order[s], order[t]), j = Math.max(order[s], order[t]);
+    if (Math.abs(holes[i].y - holes[j].y) < reach) pairs.push([i, j]);
+  }
+  pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
   for (let pass = 0; pass < 30; pass++) {
     let changed = false;
-    for (let i = 0; i < holes.length; i++) for (let j = i + 1; j < holes.length; j++) {
+    for (const [i, j] of pairs) {
       const c = Math.max(Math.abs(holes[i].x - holes[j].x), Math.abs(holes[i].y - holes[j].y));
       if (c >= a[i] + a[j] - eps) continue;
       const slack = c - need[i] - need[j];
@@ -266,18 +305,27 @@ function addPlate(m, W, L, T, holes) {
   const uniq = v => v.sort((p, q) => p - q).filter((x, i, s) => i === 0 || x - s[i - 1] > eps);
   const xs = uniq([0, W, ...holes.flatMap((h, i) => [h.x - sq.a[i], h.x + sq.a[i]])]);
   const ys = uniq([0, L, ...holes.flatMap((h, i) => [h.y - sq.a[i], h.y + sq.a[i]])]);
-  const snap = (v, s) => s.reduce((b, x) => (Math.abs(x - v) < Math.abs(b - v) ? x : b), s[0]);
-  const boxes = holes.map((h, i) => ({ h, x0: snap(h.x - sq.a[i], xs), x1: snap(h.x + sq.a[i], xs), y0: snap(h.y - sq.a[i], ys), y1: snap(h.y + sq.a[i], ys) }));
+  const near = (v, s) => {   // index of the grid line nearest v (s is sorted)
+    let lo = 0, hi = s.length - 1;
+    while (hi - lo > 1) { const md = (lo + hi) >> 1; if (s[md] <= v) lo = md; else hi = md; }
+    return Math.abs(s[hi] - v) < Math.abs(s[lo] - v) ? hi : lo;
+  };
+  const NY = ys.length - 1, covered = new Uint8Array((xs.length - 1) * NY);
+  const boxes = holes.map((h, i) => {
+    const i0 = near(h.x - sq.a[i], xs), i1 = near(h.x + sq.a[i], xs), j0 = near(h.y - sq.a[i], ys), j1 = near(h.y + sq.a[i], ys);
+    for (let p = i0; p < i1; p++) for (let q = j0; q < j1; q++) covered[p * NY + q] = 1;
+    return { h, i0, i1, j0, j1, x0: xs[i0], x1: xs[i1], y0: ys[j0], y1: ys[j1] };
+  });
   const up = [0, 0, 1], down = [0, 0, -1];
   for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < ys.length; j++) {
-    const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    if (boxes.some(b => cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1)) continue;
+    if (covered[i * NY + j]) continue;
+    const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
     m.quad([x0,y0,T], [x1,y0,T], [x1,y1,T], [x0,y1,T], up); m.quad([x0,y0,0], [x1,y0,0], [x1,y1,0], [x0,y1,0], down);
   }
   for (const b of boxes) {
     const h = b.h, O = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]];
-    for (const x of xs) if (x > b.x0 + eps && x < b.x1 - eps) O.push([x, b.y0], [x, b.y1]);
-    for (const y of ys) if (y > b.y0 + eps && y < b.y1 - eps) O.push([b.x0, y], [b.x1, y]);
+    for (let p = b.i0 + 1; p < b.i1; p++) O.push([xs[p], b.y0], [xs[p], b.y1]);
+    for (let q = b.j0 + 1; q < b.j1; q++) O.push([b.x0, ys[q]], [b.x1, ys[q]]);
     const ang = p => { const t = Math.atan2(p[1] - h.y, p[0] - h.x); return t < 0 ? t + 2 * Math.PI : t; };
     O.sort((p, q) => ang(p) - ang(q));
     zipRing(m, O, h, h.pd > 0 && h.rp > h.r ? h.rp : h.r, T, up);
@@ -375,14 +423,48 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   }
   return m.T;
 }
+// A hole plate: the 8 mm grid as round holes (like Pip's frame), so stud parts click into it. A grid hole is left
+// solid if it was filled in by hand, or if a board hole's square would overlap its square.
+function layoutHolePlate(p) {
+  const boards = p.holes || [], ng = holeNeed(p.rg), kept = [], skipped = [], filled = [];
+  for (const c of p.cells) {
+    if (c.off) { filled.push(c); continue; }
+    const inWay = boards.some(b => Math.max(Math.abs(b.x - c.x), Math.abs(b.y - c.y)) < holeNeed(holeR(b)) + ng + 0.05);
+    (inWay ? skipped : kept).push(c);
+  }
+  const holes = boards.concat(kept.map(c => ({ x: c.x, y: c.y, r: p.rg, rp: 0, pd: 0, label: 'A grid hole' })));
+  return { kept, skipped, filled, holes };
+}
+function holePlateModel(p) {
+  const m = newMesh(), lay = layoutHolePlate(p);
+  addPlate(m, p.W, p.L, p.T, lay.holes);
+  return { T: m.T, holes: lay.kept.length, skipped: lay.skipped.length + lay.filled.length };
+}
+function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO plate (3.2 mm) with one hole: d-0.2 ... d+0.2
+  const m = newMesh();
+  addBox(m, 0, -2.0, 0, 4 * 14 + 12, 0.6, 1.0);
+  for (let i = 0; i < 5; i++) {
+    const x = i * 14, tab = newMesh();
+    addPlate(tab, 12, 12, 3.2, [{ x: 6, y: 6, r: (d + (i - 2) * 0.1) / 2, rp: 0, pd: 0 }]);
+    for (const p of tab.T) m.T.push([p[0] + x, p[1], p[2]]);
+    addBox(m, x + 1, 11.5, 0, x + 11, 16, 1.0);                                        // handle, 1 mm thick
+    for (let k = 0; k <= i; k++) addCylinder(m, x + 2 + k * 2.0, 13.8, 0.8, 1.4, 0.65);  // dots, far below the top face
+  }
+  if (mark) {
+    addBox(m, -9, -2, 0, 0.5, 6, 1.0);
+    addBox(m, -7.5, 1.4, 0.8, -1.5, 2.6, 1.6);
+    if (mark > 0) addBox(m, -5.1, -1, 0.8, -3.9, 5, 1.6);
+  }
+  return m.T;
+}
 /* GEOMETRY END */
 
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
-  const W=$('plateWidth'),L=$('plateLength'),D=$('studSize'),H=$('studHeight'),TH=$('plateThick');
-  const BS=$('bSize'),BH=$('bHead'),BD=$('bHoleD'),BRD=$('bRecD'),BRH=$('bRecH'),SS=$('sSize'),SD=$('sHoleD'),svg=$('preview');
-  const PITCH=8, MIN_CENTER_EDGE=3.5;
+  const W=$('plateWidth'),L=$('plateLength'),NX=$('studsX'),NY=$('studsY'),GAP=$('edgeGap'),D=$('studSize'),GD=$('gridHole'),H=$('studHeight'),TH=$('plateThick');
+  const BS=$('bSize'),BH=$('bHead'),BD=$('bHoleD'),BRD=$('bRecD'),BRH=$('bRecH'),SS=$('sSize'),SD=$('sHoleD'),svg=$('preview'),side=$('side');
+  const PITCH=8, LAYER=3.2, MIN_CENTER_EDGE=3.5, MAX_HOLES=20000, HL='#e8590c';
   const fmt=(v)=>Number(v).toFixed(2);
   const short=v=>String(Number(Number(v).toFixed(2)));
   const read=el=>Number(el.value);
@@ -392,148 +474,272 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   // Printed sizes: the hole is the screw + 0.2 mm; the recess is the head + 0.5 mm wide and 0.3 mm deeper than the head.
   const SCREWS={'M2':{hole:2.2,button:[3.5,1.3],socket:[3.8,2.0],pan:[4.0,1.6]},'M2.5':{hole:2.7,button:[4.7,1.5],socket:[4.5,2.5],pan:[5.0,2.1]},
     'M3':{hole:3.2,button:[5.7,1.65],socket:[5.5,3.0],pan:[5.6,2.4]},'M4':{hole:4.3,button:[7.6,2.2],socket:[7.0,4.0],pan:[8.0,3.1]}};
-  let current=null, view=null, drag=null, sel=-1, bHoles=[], studHoles=new Set();
+  let mode='stud', sizeMode='studs', current=null, view=null, drag=null, sel=-1, bHoles=[], studHoles=new Set(), filled=new Set(), hlFocus=null, hlHover=null;
+  const isHole=()=>mode==='hole', DIA=()=>isHole()?GD:D;
   function axisInfo(dim,diameter){
     if(!Number.isFinite(dim)||dim<=0||dim<diameter) return {count:0,inset:0,extent:0};
     const minInset=minEdge(diameter);
-    // This allows the user's tested examples: 23x18 -> 3x2, 50x86 -> 6x10, 36.5x62 -> 4x7.
-    // Require >= 3.5 mm from each end to the CENTER where possible.
+    // Millimetre sizes: as many 8 mm cells as fit with >= 3.5 mm from each end to a CENTER, centred on the plate.
     let count=dim>=2*minInset ? Math.max(1,Math.floor((dim-2*minInset+1e-7)/PITCH)+1) : 1;
     let extent=PITCH*(count-1), inset=(dim-extent)/2;
     return {count,inset,extent};
   }
-  function fitThickness(){if(bHoles.length&&read(BRH)>0&&read(TH)<read(BRH)+1.2)TH.value=(Math.ceil((read(BRH)+1.2)*10-1e-6)/10).toFixed(1);}
+  // LEGO sizes: n studs take n x 8 mm, minus the gap on each side so plates side by side do not rub.
+  const legoAxis=(n,g)=>({count:n,inset:PITCH/2-g,extent:PITCH*(n-1)});
+  const onLayer=t=>Math.abs(t/LAYER-Math.round(t/LAYER))<0.002;
+  function fitThickness(){   // room under the head recess, in whole LEGO plates (3.2 mm)
+    if(!bHoles.length||!(read(BRH)>0))return;
+    const need=read(BRH)+1.2;if(read(TH)<need-1e-6)TH.value=(Math.ceil(need/LAYER-1e-6)*LAYER).toFixed(1);
+  }
   function applyBoardScrew(){
     const s=SCREWS[BS.value];if(!s)return;
     const hd=(s[BH.value]||s.button)[0],hh=(s[BH.value]||s.button)[1];
     BD.value=s.hole.toFixed(1);BRD.value=(hd+0.5).toFixed(1);BRH.value=(Math.round((hh+0.3)*10)/10).toFixed(1);
     fitThickness();
   }
+  function plateSize(){
+    if(sizeMode==='studs'){
+      const nx=read(NX),ny=read(NY),g=read(GAP);
+      if(!(Number.isInteger(nx)&&Number.isInteger(ny)&&nx>=1&&ny>=1&&nx<=375&&ny<=375)||!(g>=0&&g<=1))return null;
+      return {w:r2(nx*PITCH-2*g),l:r2(ny*PITCH-2*g),g,nx,ny};
+    }
+    return {w:read(W),l:read(L),g:null};
+  }
   function calc(){
-    const w=read(W),l=read(L),d=read(D),h=read(H),t=read(TH);
-    if(![w,l,d,h,t].every(Number.isFinite)||w<=0||l<=0||d<=0||h<=0||t<=0||w>3000||l>3000||d>30){return {valid:false,message:'Enter valid, positive dimensions (plate sides up to 3000 mm, stud up to 30 mm).'};}
-    if(w<d||l<d){return {valid:false,message:'The stud diameter is larger than one of your plate dimensions. Enlarge the plate or reduce the stud diameter.'};}
-    const x=axisInfo(w,d),y=axisInfo(l,d);
+    const hole=isHole(),d=read(DIA()),h=hole?1:read(H),t=read(TH),sz=plateSize(),thing=hole?'hole':'stud';
+    if(!sz)return {valid:false,message:'Enter whole numbers of studs (1 to 375) and an edge gap from 0 to 1 mm.'};
+    const {w,l}=sz;
+    if(![w,l,d,h,t].every(Number.isFinite)||w<=0||l<=0||d<=0||h<=0||t<=0||w>3000||l>3000||d>30){return {valid:false,message:`Enter valid, positive dimensions (plate sides up to 3000 mm, ${thing}s up to 30 mm).`};}
+    if(w<d||l<d){return {valid:false,message:`The ${thing} diameter is larger than one of your plate dimensions. Enlarge the plate or reduce the ${thing} diameter.`};}
+    const x=sz.g!=null?legoAxis(sz.nx,sz.g):axisInfo(w,d),y=sz.g!=null?legoAxis(sz.ny,sz.g):axisInfo(l,d);
     const issues=[],blockers=[];
-    if(d>=PITCH)issues.push('Stud diameter is 8 mm or larger; neighboring studs will touch or overlap.');
-    if(x.inset<minEdge(d)-.0001||y.inset<minEdge(d)-.0001)issues.push('This plate is very narrow; the first stud is close to an edge. Check the remaining material.');
-    if(w>400||l>400)issues.push('Large design: the diagram may simplify some studs for display, but all computed quantities remain exact.');
+    if(d>=PITCH)issues.push(hole?'Hole diameter is 8 mm or more: neighboring holes run into each other.':'Stud diameter is 8 mm or larger; neighboring studs will touch or overlap.');
+    if(!hole&&(x.inset<minEdge(d)-.0001||y.inset<minEdge(d)-.0001))issues.push('This plate is very narrow; the first stud is close to an edge. Check the remaining material.');
+    if(hole&&(x.inset<d/2+0.4||y.inset<d/2+0.4))issues.push('The outer holes leave less than 0.4 mm of wall at the edge.');
+    if(w>400||l>400)issues.push('Large design: the diagram may simplify some '+thing+'s for display, but all computed quantities remain exact.');
     const r=read(BD)/2,rp=read(BRD)/2,pd=read(BRH),rs=read(SD)/2;
     const holes=bHoles.map((hh,i)=>({x:hh.x,y:hh.y,r,rp,pd,label:'Hole '+(i+1)}));
     if(holes.length){
       if(!(r>0)||!(rp>=0)||!(pd>=0)) blockers.push('Check the board hole numbers.');
       else{
         if(pd>0&&rp<=r) issues.push('The head recess must be wider than the hole: no recess will be made.');
-        if(pd>0&&rp>r&&pd>t-0.6) blockers.push(`The recess is as deep as the plate: make the plate at least ${fmt(pd+1.2)} mm thick, or the recess shallower.`);
+        if(pd>0&&rp>r&&pd>t-0.6) blockers.push(`The recess is as deep as the plate: make the plate at least ${fmt(Math.ceil((pd+1.2)/LAYER-1e-6)*LAYER)} mm thick (the + button), or the recess shallower.`);
       }
     }
-    const studs=[];
-    for(let j=0;j<y.count;j++)for(let i=0;i<x.count;i++)studs.push({x:x.inset+PITCH*i,y:y.inset+PITCH*j,i,j,hole:studHoles.has(key(i,j))});
-    const holed=studs.filter(s=>s.hole).length;
-    if(holed){
-      if(!(rs>0)) blockers.push('Check the stud screw hole size.');
-      else if(d/2-rs<0.3) blockers.push('The stud screw hole is as wide as the stud: use a smaller screw.');
-      else if(d/2-rs<0.8) issues.push(`The screw hole leaves only ${fmt(d/2-rs)} mm of wall around it in each stud: use a smaller screw if you can.`);
+    const cells=[];
+    for(let j=0;j<y.count;j++)for(let i=0;i<x.count;i++){const k=key(i,j);cells.push({x:x.inset+PITCH*i,y:y.inset+PITCH*j,i,j,hole:!hole&&studHoles.has(k),off:hole&&filled.has(k)});}
+    let lay;
+    if(hole){
+      if(cells.length>MAX_HOLES){blockers.push(`That is ${cells.length} holes: this page builds up to ${MAX_HOLES}. Make the plate smaller, or print it in parts.`);lay={kept:[],skipped:[],filled:[],holes:[]};}
+      else lay=layoutHolePlate({cells,rg:d/2,holes:blockers.length?[]:holes});
+    }else{
+      const holed=cells.filter(s=>s.hole).length;
+      if(holed){
+        if(!(rs>0)) blockers.push('Check the stud screw hole size.');
+        else if(d/2-rs<0.3) blockers.push('The stud screw hole is as wide as the stud: use a smaller screw.');
+        else if(d/2-rs<0.8) issues.push(`The screw hole leaves only ${fmt(d/2-rs)} mm of wall around it in each stud: use a smaller screw if you can.`);
+      }
+      lay=layoutPlate({d,studs:cells,holes:blockers.length?[]:holes,rs:holed?rs:0});
     }
-    const lay=layoutPlate({d,studs,holes:blockers.length?[]:holes,rs:holed?rs:0});
     if(!blockers.length){const sq=holeSquares(w,l,lay.holes);if(sq.error)blockers.push(sq.error);}
     const skipped=lay.skipped.length;
-    if(skipped&&studs.length-skipped<2) issues.push('Almost every stud is in the way of a hole: the plate will barely hold. Make it bigger than the board.');
-    return {valid:true,w,l,d,h,t,x,y,total:studs.length,issues,blockers,holes,studs,lay,r,rp,pd:(pd>0&&rp>r)?pd:0,rs,skipped};
+    if(!hole&&skipped&&cells.length-skipped<2) issues.push('Almost every stud is in the way of a hole: the plate will barely hold. Make it bigger than the board.');
+    return {valid:true,hole,w,l,g:sz.g,d,h,t,x,y,total:cells.length,issues,blockers,holes,cells,lay,r,rp,pd:(pd>0&&rp>r)?pd:0,rs,skipped};
+  }
+  function syncSizeUI(){
+    const studs=sizeMode==='studs';
+    $('byStuds').hidden=!studs;$('byMm').hidden=studs;
+    document.querySelectorAll('[data-size]').forEach(b=>{const on=b.dataset.size===sizeMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    const c=current,so=$('sizeOut');
+    so.innerHTML=c&&c.valid&&c.g!=null?`Plate <b>${fmt(c.w)} × ${fmt(c.l)} mm</b>: ${c.x.count*PITCH} × ${c.y.count*PITCH} mm of grid, ${short(c.g)} mm off each side so plates side by side keep the grid and never rub.`:'';
+    const t=read(TH),tn=$('thickNote');
+    if(t>0&&onLayer(t)){const n=Math.round(t/LAYER);tn.textContent=(n===1?'1 LEGO plate':n%3===0?`${n} LEGO plates = ${n/3} brick${n>3?'s':''}`:`${n} LEGO plates`)+(isHole()?'':' (studs go on top)');tn.classList.remove('bad');}
+    else{tn.textContent='Not a LEGO height: use steps of 3.2 mm (the − + buttons).';tn.classList.add('bad');}
   }
   function refresh(){
     current=calc();
     renderPick();
     syncHoleList();
+    syncSizeUI();
     const good=current.valid;
     const warning=$('warning');
     $('dlPlate').disabled=!good||current.blockers.length>0;
     svg.style.touchAction=bHoles.length?'none':'manipulation';
-    if(!good){warning.textContent=current.message;warning.classList.add('show');$('headline').textContent='Check inputs';$('count').textContent='';$('stlNote').textContent='';view=null;svg.innerHTML='<text x="350" y="265" text-anchor="middle" fill="#9b3b2c" font-size="18">Enter valid measurements to see your grid.</text>';['axis1Quantity','axis2Quantity','axis1Distance','axis2Distance','firstX','firstY'].forEach(k=>$(k).textContent='—');return;}
-    const {w,l,d,h,t,x,y,total,issues,blockers,holes,lay,skipped}=current;
+    if(!good){warning.textContent=current.message;warning.classList.add('show');$('headline').textContent='Check inputs';$('count').textContent='';$('stlNote').textContent='';view=null;svg.innerHTML='<text x="350" y="265" text-anchor="middle" fill="#9b3b2c" font-size="18">Enter valid measurements to see your grid.</text>';side.innerHTML='';['axis1Quantity','axis2Quantity','axis1Distance','axis2Distance','firstX','firstY'].forEach(k=>$(k).textContent='—');return;}
+    const {hole,w,l,d,h,t,x,y,total,issues,blockers,holes,lay,skipped}=current;
     const msgs=blockers.concat(issues);
     warning.textContent=msgs.join(' ');warning.classList.toggle('show',msgs.length>0);
-    $('headline').textContent=x.count+' × '+y.count;$('count').textContent=total+' total stud'+(total===1?'':'s')+(skipped?` (${skipped} left out for holes)`:'');
+    $('headline').textContent=x.count+' × '+y.count;
+    if(hole){const nf=lay.filled.length,extra=[skipped?`${skipped} solid for screws`:'',nf?`${nf} filled in`:''].filter(Boolean);$('count').textContent=lay.kept.length+' hole'+(lay.kept.length===1?'':'s')+(extra.length?` (${extra.join(', ')})`:'');}
+    else $('count').textContent=total+' total stud'+(total===1?'':'s')+(skipped?` (${skipped} left out for holes)`:'');
     $('axis1Quantity').textContent=x.count;$('axis2Quantity').textContent=y.count;
     $('axis1Distance').textContent=fmt(x.extent)+' mm';$('axis2Distance').textContent=fmt(y.extent)+' mm';
     $('firstX').textContent=fmt(x.inset)+' mm';$('firstY').textContent=fmt(y.inset)+' mm';
     $('stepPlate').textContent=fmt(w)+' × '+fmt(l)+' mm';$('stepStud').textContent=fmt(d)+' mm';$('stepThick').textContent=fmt(t)+' mm';$('stepH').textContent=fmt(h);
     $('stepFirst').textContent=fmt(x.inset)+' mm right, '+fmt(y.inset)+' mm down';
-    const sh=lay.kept.filter(s=>s.hole).length;
-    $('stlNote').textContent=`${fmt(w)} × ${fmt(l)} × ${fmt(t)} mm, ${total-skipped} studs`+(holes.length?`, ${holes.length} board hole${holes.length>1?'s':''} Ø${fmt(current.r*2)}`:'')+(sh?`, ${sh} stud screw hole${sh>1?'s':''} Ø${fmt(current.rs*2)}`:'');
-    document.querySelectorAll('.preset').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.w)===w&&Number(btn.dataset.l)===l));
-    draw(current);
-    try{localStorage.setItem('legoifier-last',JSON.stringify({w,l,d,h,t,bholes:bHoles,bsize:BS.value,bhead:BH.value,bhd:BD.value,brd:BRD.value,brh:BRH.value,shole:[...studHoles],ssize:SS.value,shd:SD.value}));}catch(e){}
+    const bh=holes.length?`, ${holes.length} board hole${holes.length>1?'s':''} Ø${fmt(current.r*2)}`:'';
+    if(hole)$('stlNote').textContent=`${fmt(w)} × ${fmt(l)} × ${fmt(t)} mm, ${lay.kept.length} holes Ø${fmt(d)}`+bh;
+    else{const sh=lay.kept.filter(s=>s.hole).length;$('stlNote').textContent=`${fmt(w)} × ${fmt(l)} × ${fmt(t)} mm, ${total-skipped} studs`+bh+(sh?`, ${sh} stud screw hole${sh>1?'s':''} Ø${fmt(current.rs*2)}`:'');}
+    document.querySelectorAll('.preset').forEach(btn=>btn.classList.toggle('active',sizeMode==='studs'&&Number(btn.dataset.nx)===x.count&&Number(btn.dataset.ny)===y.count));
+    redraw();
+    try{localStorage.setItem('legoifier-last',JSON.stringify({v:2,mode,size:sizeMode,nx:NX.value,ny:NY.value,gap:GAP.value,w:W.value,l:L.value,d:D.value,gd:GD.value,h:H.value,t:TH.value,bholes:bHoles,bsize:BS.value,bhead:BH.value,bhd:BD.value,brd:BRD.value,brh:BRH.value,shole:[...studHoles],filled:[...filled],ssize:SS.value,shd:SD.value}));}catch(e){}
+  }
+  function redraw(){
+    document.querySelectorAll('.field[data-hl]').forEach(f=>f.classList.toggle('hl',f.dataset.hl===(hlFocus||hlHover)));
+    if(current&&current.valid){draw(current);drawSide(current);}
+  }
+  // What the field being edited changes, in a few words for the caption under the drawing.
+  function caption(m,hk,hi){
+    const {w,l,d,g,x,y,hole}=m,thing=hole?'hole':'stud';
+    return ({
+      w:g!=null?`Width: ${x.count} stud${x.count>1?'s':''} = ${fmt(w)} mm, left to right`:`Width: ${fmt(w)} mm, left to right`,
+      l:g!=null?`Length: ${y.count} stud${y.count>1?'s':''} = ${fmt(l)} mm, top to bottom`:`Length: ${fmt(l)} mm, top to bottom`,
+      gap:g!=null?`Edge gap: ${short(g)} mm off every side, so ${x.count*PITCH} × ${y.count*PITCH} mm of grid makes a ${fmt(w)} × ${fmt(l)} mm plate`:'',
+      d:`${hole?'Hole':'Stud'} diameter: every ${thing} is Ø${fmt(d)} mm`,
+      t:'Plate thickness: see the side view below',h:'Stud height: see the side view below',bdepth:'Recess depth: see the side view below',
+      bscrew:'Screw: sets the board hole, the head recess and its depth',
+      bhole:`Board hole: Ø${fmt(m.r*2)} mm, the screw goes through`,brec:`Head recess: Ø${fmt(m.rp*2)} mm, room for the screw head`,
+      shole:`Screw hole down the middle of each clicked stud: Ø${fmt(m.rs*2)} mm`,
+      hx:bHoles[hi]?`Hole ${Number(hi)+1}: ${short(bHoles[hi].x)} mm from the LEFT edge`:'',hy:bHoles[hi]?`Hole ${Number(hi)+1}: ${short(bHoles[hi].y)} mm from the TOP edge`:''
+    })[hk]||'';
   }
   function draw(m){
-    const {w,l,d,x,y,total,holes,lay,rs,pd}=m;
+    const {w,l,d,x,y,total,holes,lay,rs,pd,hole,g}=m;
+    const [hk,hiS]=(hlFocus||hlHover||'').split(':'),hi=hiS==null?sel:Number(hiS);
+    const fw=g!=null?w+2*g:w,fl=g!=null?l+2*g:l;
     const plotW=552,plotH=410;
-    const scale=Math.min(plotW/w,plotH/l),pxW=w*scale,pxL=l*scale;
+    const scale=Math.min(plotW/fw,plotH/fl),pxW=w*scale,pxL=l*scale;
     const left=(700-pxW)/2,top=(540-pxL)/2;
     view={left,top,scale};
     const p1x=left+x.inset*scale,p1y=top+y.inset*scale;
     let elements=[];
     const f=n=>Number(n).toFixed(2);
-    const skipKeys=new Set(lay.skipped.map(s=>key(s.i,s.j)));
-    const screwMark=(cx,cy,dashed)=>'<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(1.6,rs*scale))+'" fill="#fff" stroke="#b4582f" stroke-width="1.6"'+(dashed?' stroke-dasharray="2 2" fill-opacity="0.4"':'')+'/>';
+    const circ=(cx,cy,rr,attrs)=>'<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(rr)+'" '+attrs+'/>';
+    const glow=(cx,cy,rr)=>circ(cx,cy,rr,'fill="none" stroke="'+HL+'" stroke-opacity=".28" stroke-width="7"')+circ(cx,cy,rr,'fill="none" stroke="'+HL+'" stroke-width="2.2"');
+    const skipKeys=new Set(lay.skipped.map(s=>key(s.i,s.j))),offKeys=new Set((lay.filled||[]).map(s=>key(s.i,s.j)));
+    const screwMark=(cx,cy,dashed)=>circ(cx,cy,Math.max(1.6,rs*scale),'fill="#fff" stroke="'+(hk==='shole'?HL:'#b4582f')+'" stroke-width="'+(hk==='shole'?2.4:1.6)+'"'+(dashed?' stroke-dasharray="2 2" fill-opacity="0.4"':''));
     elements.push('<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="none" stroke="#447d9b" stroke-width="1.2"/></marker><clipPath id="plateClip"><rect x="'+f(left)+'" y="'+f(top)+'" width="'+f(pxW)+'" height="'+f(pxL)+'"/></clipPath></defs>');
-    elements.push('<rect x="'+f(left)+'" y="'+f(top)+'" width="'+f(pxW)+'" height="'+f(pxL)+'" rx="2" fill="#849ba4" fill-opacity="0.36" stroke="#617d8b" stroke-width="1.8"/>');
-    const rad=d*scale/2;
+    if(g!=null){   // the LEGO footprint: n x 8 mm; the plate is the gap smaller on every side
+      const gx=left-g*scale,gy=top-g*scale,on=hk==='gap';
+      elements.push('<rect x="'+f(gx)+'" y="'+f(gy)+'" width="'+f(fw*scale)+'" height="'+f(fl*scale)+'" fill="'+(on?HL:'none')+'" fill-opacity=".3" stroke="'+(on?HL:'#9fb2bb')+'" stroke-width="'+(on?2:1)+'" stroke-dasharray="4 3"/>');
+    }
+    elements.push('<rect x="'+f(left)+'" y="'+f(top)+'" width="'+f(pxW)+'" height="'+f(pxL)+'" rx="2" fill="#849ba4" fill-opacity="'+(hole?'0.62':'0.36')+'" stroke="#617d8b" stroke-width="1.8"/>');
+    const rad=d*scale/2,dOn=hk==='d';
     const skip=Math.max(1,Math.ceil(Math.sqrt(total/1400)));
     elements.push('<g clip-path="url(#plateClip)">');
     for(let j=0;j<y.count;j+=skip){for(let i=0;i<x.count;i+=skip){
       const sx=x.inset+PITCH*i,sy=y.inset+PITCH*j,cx=left+sx*scale,cy=top+sy*scale,k=key(i,j),holed=studHoles.has(k);
       if(i===0&&j===0)continue;
-      if(skipKeys.has(k)){elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(0.6,rad))+'" stroke="#8aa1ac" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>');if(holed)elements.push(screwMark(cx,cy,true));continue;}
-      elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(0.6,rad))+'" stroke="#496f81" stroke-width="'+(scale<1.3?'.7':'1.8')+'" fill="#bed2da" fill-opacity="0.53"/>');
-      if(holed)elements.push(screwMark(cx,cy,false));
-      else if(rad>3)elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="1.6" fill="#5d8290"/>');
+      const rr=Math.max(0.6,rad);
+      if(skipKeys.has(k)||offKeys.has(k)){elements.push(circ(cx,cy,rr,'stroke="#8aa1ac" stroke-width="1.2" stroke-dasharray="3 3" fill="none"'));if(holed)elements.push(screwMark(cx,cy,true));continue;}
+      if(hole)elements.push(circ(cx,cy,rr,'stroke="'+(dOn?HL:'#3c5361')+'" stroke-width="'+(dOn?2.4:scale<1.3?'.7':'1.5')+'" fill="#fff"'));
+      else{
+        elements.push(circ(cx,cy,rr,'stroke="'+(dOn?HL:'#496f81')+'" stroke-width="'+(dOn?2.4:scale<1.3?'.7':'1.8')+'" fill="#bed2da" fill-opacity="0.53"'));
+        if(holed)elements.push(screwMark(cx,cy,false));
+        else if(rad>3)elements.push(circ(cx,cy,1.6,'fill="#5d8290"'));
+      }
     }}
     holes.forEach((hh,i)=>{
-      const hx=left+hh.x*scale,hy=top+hh.y*scale,on=i===sel;
-      if(pd>0)elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(hh.rp*scale)+'" fill="#f3d9c9" fill-opacity="0.55" stroke="#b4582f" stroke-width="1.3" stroke-dasharray="4 3"/>');
-      elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(Math.max(1.5,hh.r*scale))+'" fill="#fff" stroke="#b4582f" stroke-width="'+(on?3:2.2)+'"/>');
-      if(on)elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(holeR(hh)*scale+6)+'" fill="none" stroke="#d9772f" stroke-width="1.6" stroke-dasharray="3 3"/>');
+      const hx=left+hh.x*scale,hy=top+hh.y*scale,on=i===sel,hr=Math.max(1.5,hh.r*scale);
+      if(pd>0)elements.push(circ(hx,hy,hh.rp*scale,'fill="#f3d9c9" fill-opacity="0.55" stroke="#b4582f" stroke-width="1.3" stroke-dasharray="4 3"'));
+      elements.push(circ(hx,hy,hr,'fill="#fff" stroke="#b4582f" stroke-width="'+(on?3:2.2)+'"'));
+      if(hk==='bhole'||hk==='bscrew')elements.push(glow(hx,hy,hr));
+      if((hk==='brec'||hk==='bscrew')&&pd>0)elements.push(glow(hx,hy,hh.rp*scale));
+      if(on)elements.push(circ(hx,hy,holeR(hh)*scale+6,'fill="none" stroke="#d9772f" stroke-width="1.6" stroke-dasharray="3 3"'));
     });
     elements.push('</g>');
-    const firstKey=key(0,0),firstBlocked=skipKeys.has(firstKey);
+    const firstKey=key(0,0),firstBlocked=skipKeys.has(firstKey)||offKeys.has(firstKey);
     elements.push('<path d="M'+f(left)+' '+f(p1y)+' H'+f(p1x)+' V'+f(top)+'" stroke="#187fbe" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>');
-    elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="'+f(Math.max(2,rad))+'" fill="#2f9ad1" fill-opacity="'+(firstBlocked?'.12':'.34')+'" stroke="#006eaf" stroke-width="3.4"'+(firstBlocked?' stroke-dasharray="5 4"':'')+'/>');
-    if(studHoles.has(firstKey))elements.push(screwMark(p1x,p1y,firstBlocked));
-    else elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="3" fill="#084f7e"/>');
-    elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="'+f(Math.max(9,rad+7))+'" fill="none" stroke="#1389ca" stroke-dasharray="4 5" stroke-width="1.6"/>');
-    const lab=(tx,ty,txt,anchor)=>'<text x="'+f(tx)+'" y="'+f(ty)+'" text-anchor="'+(anchor||'middle')+'" font-size="12.5" font-weight="800" fill="#a34a22" paint-order="stroke" stroke="#f4f7f8" stroke-width="4">'+txt+'</text>';
+    elements.push(circ(p1x,p1y,Math.max(2,rad),(hole&&!firstBlocked?'fill="#fff"':'fill="#2f9ad1" fill-opacity="'+(firstBlocked?'.12':'.34')+'"')+' stroke="'+(dOn?HL:'#006eaf')+'" stroke-width="3.4"'+(firstBlocked?' stroke-dasharray="5 4"':'')));
+    if(studHoles.has(firstKey)&&!hole)elements.push(screwMark(p1x,p1y,firstBlocked));
+    else elements.push(circ(p1x,p1y,3,'fill="#084f7e"'));
+    elements.push(circ(p1x,p1y,Math.max(9,rad+7),'fill="none" stroke="#1389ca" stroke-dasharray="4 5" stroke-width="1.6"'));
+    const lab=(tx,ty,txt,anchor,col)=>'<text x="'+f(tx)+'" y="'+f(ty)+'" text-anchor="'+(anchor||'middle')+'" font-size="12.5" font-weight="800" fill="'+(col||'#a34a22')+'" paint-order="stroke" stroke="#f4f7f8" stroke-width="4">'+txt+'</text>';
+    if(dOn)elements.push('<path d="M'+f(p1x-rad)+' '+f(p1y+Math.max(14,rad+10))+' H'+f(p1x+rad)+'" stroke="'+HL+'" stroke-width="2"/>',lab(p1x+rad+6,p1y+Math.max(14,rad+10)+4,'Ø'+fmt(d)+' mm','start',HL));
     holes.forEach((hh,i)=>{const R=holeR(hh)*scale,hx=left+hh.x*scale,hy=top+hh.y*scale;elements.push(lab(hx+R*0.72+5,hy-R*0.72-3,String(i+1),'start'));});
-    if(sel>=0&&holes[sel]){
-      const hh=holes[sel],hx=left+hh.x*scale,hy=top+hh.y*scale;
-      elements.push('<path d="M'+f(left)+' '+f(hy)+' H'+f(hx)+' M'+f(hx)+' '+f(top)+' V'+f(hy)+'" stroke="#c4652f" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>');
-      elements.push(lab(left+(hx-left)/2,hy-6,short(hh.x)+' mm'));
-      elements.push(lab(hx-6,top+(hy-top)/2+4,short(hh.y)+' mm','end'));
+    if(hi>=0&&holes[hi]&&(hi===sel||hk==='hx'||hk==='hy')){
+      const hh=holes[hi],hx=left+hh.x*scale,hy=top+hh.y*scale,xo=hk==='hx',yo=hk==='hy';
+      elements.push('<path d="M'+f(left)+' '+f(hy)+' H'+f(hx)+'" stroke="'+(xo?HL:'#c4652f')+'" stroke-width="'+(xo?3:1.4)+'" fill="none" stroke-dasharray="'+(xo?'none':'4 3')+'"/>');
+      elements.push('<path d="M'+f(hx)+' '+f(top)+' V'+f(hy)+'" stroke="'+(yo?HL:'#c4652f')+'" stroke-width="'+(yo?3:1.4)+'" fill="none" stroke-dasharray="'+(yo?'none':'4 3')+'"/>');
+      elements.push(lab(left+(hx-left)/2,hy-6,short(hh.x)+' mm',null,xo?HL:null));
+      elements.push(lab(hx-6,top+(hy-top)/2+4,short(hh.y)+' mm','end',yo?HL:null));
     }
+    const wOn=hk==='w',lOn=hk==='l',edge=(x1,y1,x2,y2)=>'<path d="M'+f(x1)+' '+f(y1)+' L'+f(x2)+' '+f(y2)+'" stroke="'+HL+'" stroke-width="3.5"/>';
+    if(wOn)elements.push(edge(left,top,left,top+pxL),edge(left+pxW,top,left+pxW,top+pxL));
+    if(lOn)elements.push(edge(left,top,left+pxW,top),edge(left,top+pxL,left+pxW,top+pxL));
+    const dimCol=on=>on?HL:'#758e99',txtCol=on=>on?HL:'#304c5c';
+    const wLabel=g!=null?`${fmt(w)} mm wide · ${x.count} stud${x.count>1?'s':''}`:fmt(w)+' mm wide',lLabel=g!=null?`${fmt(l)} mm long · ${y.count} stud${y.count>1?'s':''}`:fmt(l)+' mm long';
     const topGuide=top-24;
-    elements.push('<path d="M'+f(left)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left+pxW)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left)+' '+f(topGuide+6)+' H'+f(left+pxW)+'" stroke="#758e99" stroke-width="1.25" fill="none"/>');
-    elements.push('<text x="'+f(left+pxW/2)+'" y="'+f(topGuide-5)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#304c5c" paint-order="stroke" stroke="#e5ecee" stroke-width="5">'+fmt(w)+' mm wide</text>');
-    const side=left-19;
-    elements.push('<path d="M'+f(side)+' '+f(top)+' H'+f(left-9)+' M'+f(side)+' '+f(top+pxL)+' H'+f(left-9)+' M'+f(side+6)+' '+f(top)+' V'+f(top+pxL)+'" stroke="#758e99" stroke-width="1.25" fill="none"/>');
-    elements.push('<text x="'+f(side-9)+'" y="'+f(top+pxL/2)+'" transform="rotate(-90 '+f(side-9)+' '+f(top+pxL/2)+')" text-anchor="middle" font-size="15" font-weight="700" fill="#304c5c" paint-order="stroke" stroke="#e5ecee" stroke-width="5">'+fmt(l)+' mm long</text>');
+    elements.push('<path d="M'+f(left)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left+pxW)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left)+' '+f(topGuide+6)+' H'+f(left+pxW)+'" stroke="'+dimCol(wOn)+'" stroke-width="'+(wOn?2.4:1.25)+'" fill="none"/>');
+    elements.push('<text x="'+f(left+pxW/2)+'" y="'+f(topGuide-5)+'" text-anchor="middle" font-size="15" font-weight="700" fill="'+txtCol(wOn)+'" paint-order="stroke" stroke="#e5ecee" stroke-width="5">'+wLabel+'</text>');
+    const sideX=left-19;
+    elements.push('<path d="M'+f(sideX)+' '+f(top)+' H'+f(left-9)+' M'+f(sideX)+' '+f(top+pxL)+' H'+f(left-9)+' M'+f(sideX+6)+' '+f(top)+' V'+f(top+pxL)+'" stroke="'+dimCol(lOn)+'" stroke-width="'+(lOn?2.4:1.25)+'" fill="none"/>');
+    elements.push('<text x="'+f(sideX-9)+'" y="'+f(top+pxL/2)+'" transform="rotate(-90 '+f(sideX-9)+' '+f(top+pxL/2)+')" text-anchor="middle" font-size="15" font-weight="700" fill="'+txtCol(lOn)+'" paint-order="stroke" stroke="#e5ecee" stroke-width="5">'+lLabel+'</text>');
     if(x.count>1&&x.extent*scale>80&&y.count>0){
-      const endX=p1x+x.extent*scale,yy=Math.min(top+pxL+20,523);
+      const endX=p1x+x.extent*scale,yy=Math.min(top+pxL+20,505);
       elements.push('<path d="M'+f(p1x)+' '+f(yy)+' H'+f(endX)+'" stroke="#247fb3" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>');
-      elements.push('<text x="'+f((p1x+endX)/2)+'" y="'+f(yy+18)+'" font-size="13" text-anchor="middle" fill="#326f94">Extent '+fmt(x.extent)+' mm</text>');
+      elements.push('<text x="'+f((p1x+endX)/2)+'" y="'+f(yy+16)+'" font-size="13" text-anchor="middle" fill="#326f94">Extent '+fmt(x.extent)+' mm</text>');
     }
     if(y.count>1&&y.extent*scale>90&&pxW<440){
       const xx=left+pxW+17,endY=p1y+y.extent*scale;
       elements.push('<path d="M'+f(xx)+' '+f(p1y)+' V'+f(endY)+'" stroke="#247fb3" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>');
       elements.push('<text x="'+f(xx+8)+'" y="'+f((p1y+endY)/2)+'" transform="rotate(90 '+f(xx+8)+' '+f((p1y+endY)/2)+')" text-anchor="middle" font-size="13" fill="#326f94">Extent '+fmt(y.extent)+' mm</text>');
     }
-    elements.push('<text x="350" y="528" text-anchor="middle" font-size="11" fill="#6c8491">Centers 8 mm apart · layout centered automatically · diagram drawn to scale'+(lay.skipped.length?' · dashed studs are left out':'')+'</text>');
+    let cap=hk?caption(m,hk,hi):'';
+    if((hk==='bhole'||hk==='brec'||hk==='bscrew')&&!holes.length)cap='No board holes yet: add one to see it here';
+    if(hk==='shole'&&!lay.kept.some(s=>s.hole))cap='Click a stud to give it a screw hole';
+    if(cap)elements.push('<text x="350" y="530" text-anchor="middle" font-size="13" font-weight="800" fill="'+HL+'" paint-order="stroke" stroke="#e5ecee" stroke-width="4">'+cap+'</text>');
+    else elements.push('<text x="350" y="530" text-anchor="middle" font-size="11" fill="#6c8491">Centers 8 mm apart · '+(g!=null?'LEGO size: dashed line = the grid, the plate is '+short(g)+' mm in from it':'layout centered automatically')+' · drawn to scale'+(lay.skipped.length||(lay.filled||[]).length?' · dashed = left out':'')+'</text>');
     svg.innerHTML=elements.join('');
+  }
+  // Side view, as printed (board side down on the bed), cut through the first row; plus a cut through one board hole.
+  function drawSide(m){
+    const {w,t,h,d,x,hole,lay,holes,r,rp,pd}=m,hk=(hlFocus||hlHover||'').split(':')[0];
+    const f=n=>Number(n).toFixed(2),el=[],detail=holes.length>0||['bhole','brec','bdepth','bscrew'].includes(hk);
+    const cols=Math.min(x.count,4),cut=cols<x.count,secW=cut?x.inset+PITCH*(cols-1)+PITCH/2:w;
+    const zTop=t+(hole?0:h),avail=detail?340:560,s=Math.min(avail/secW,84/zTop),x0=118,base=116;
+    const X=v=>x0+v*s,Z=z=>base-z*s;
+    const tOn=hk==='t',hOn=hk==='h',plateFill=tOn?'#f6c7a8':'#b9c8ce',stroke=tOn?HL:'#617d8b';
+    const row=new Set((hole?lay.kept:[]).filter(c=>c.j===0).map(c=>c.i));
+    el.push('<text x="10" y="16" font-size="11" font-weight="800" fill="#6b8493" letter-spacing=".08em">SIDE VIEW, AS PRINTED</text>');
+    // plate section: solid between holes (hole plates), one block (stud plates)
+    let segs=[[0,secW]];
+    if(hole){segs=[];let a=0;for(let i=0;i<cols;i++){if(!row.has(i))continue;const c=x.inset+PITCH*i;segs.push([a,c-d/2]);a=c+d/2;}segs.push([a,secW]);}
+    for(const [a,b] of segs)if(b>a)el.push('<rect x="'+f(X(a))+'" y="'+f(Z(t))+'" width="'+f((b-a)*s)+'" height="'+f(t*s)+'" fill="'+plateFill+'" stroke="'+stroke+'" stroke-width="'+(tOn?2:1.2)+'"/>');
+    for(let n=1;n*LAYER<t-0.01;n++)el.push('<path d="M'+f(X(0))+' '+f(Z(n*LAYER))+' H'+f(X(secW))+'" stroke="#617d8b" stroke-width=".8" stroke-dasharray="3 3" opacity=".7"/>');
+    if(!hole)for(let i=0;i<cols;i++){
+      const c=x.inset+PITCH*i,st=lay.kept.find(q=>q.i===i&&q.j===0);if(!st)continue;
+      el.push('<rect x="'+f(X(c-d/2))+'" y="'+f(Z(t+h))+'" width="'+f(d*s)+'" height="'+f(h*s)+'" fill="'+(hOn?'#f6c7a8':'#bed2da')+'" stroke="'+(hOn?HL:'#496f81')+'" stroke-width="'+(hOn?2:1.2)+'"/>');
+    }
+    if(cut)el.push('<path d="M'+f(X(secW))+' '+f(Z(t)-4)+' l-5 '+f(t*s/3+2)+' l9 '+f(t*s/3)+' l-5 '+f(t*s/3+2)+'" fill="none" stroke="#6c8491" stroke-width="1.2"/>');
+    // dimensions on the left
+    const vdim=(z0,z1,txt,on,dx)=>{const xx=x0-12-(dx||0);el.push('<path d="M'+f(xx-4)+' '+f(Z(z0))+' H'+f(xx+4)+' M'+f(xx-4)+' '+f(Z(z1))+' H'+f(xx+4)+' M'+f(xx)+' '+f(Z(z0))+' V'+f(Z(z1))+'" stroke="'+(on?HL:'#758e99')+'" stroke-width="'+(on?2.2:1.2)+'"/>');
+      el.push('<text x="'+f(xx-8)+'" y="'+f((Z(z0)+Z(z1))/2+4)+'" text-anchor="end" font-size="12" font-weight="800" fill="'+(on?HL:'#304c5c')+'">'+txt+'</text>');};
+    vdim(0,t,'plate '+fmt(t),tOn);
+    if(!hole)vdim(t,t+h,'stud '+fmt(h),hOn);
+    el.push('<text x="'+f(X(0))+'" y="130" font-size="10.5" fill="#6c8491">board side ↓ on the bed'+(t>LAYER+0.01?' · dashed = every 3.2 mm (one LEGO plate)':'')+'</text>');
+    if(detail){   // one board hole, cut through its middle: the screw hole, and the head recess opening upwards
+      const cw=Math.max(2*rp,2*r)+5,cx=560,sd=Math.min(s,110/cw),XD=v=>cx+v*sd,ZD=z=>base-z*sd,rec=pd>0&&rp>r;
+      const half=sg=>{const o=v=>XD(sg*v);let pth='M'+f(o(cw/2))+' '+f(ZD(0))+' L'+f(o(r))+' '+f(ZD(0));
+        if(rec)pth+=' L'+f(o(r))+' '+f(ZD(t-pd))+' L'+f(o(rp))+' '+f(ZD(t-pd))+' L'+f(o(rp))+' '+f(ZD(t));else pth+=' L'+f(o(r))+' '+f(ZD(t));
+        return pth+' L'+f(o(cw/2))+' '+f(ZD(t))+' Z';};
+      el.push('<path d="'+half(-1)+' '+half(1)+'" fill="'+plateFill+'" stroke="'+stroke+'" stroke-width="1.2"/>');
+      const hb=hk==='bhole'||hk==='bscrew',hr=hk==='brec'||hk==='bscrew',hd=hk==='bdepth'||hk==='bscrew';
+      const dimh=(a,b,z,txt,on,up)=>{el.push('<path d="M'+f(XD(a))+' '+f(ZD(z))+' H'+f(XD(b))+'" stroke="'+(on?HL:'#758e99')+'" stroke-width="'+(on?2.2:1.2)+'"/>');el.push('<text x="'+f((XD(a)+XD(b))/2)+'" y="'+f(ZD(z)+(up?-5:13))+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="'+(on?HL:'#304c5c')+'">'+txt+'</text>');};
+      dimh(-r,r,0,'hole Ø'+fmt(2*r),hb,false);
+      if(rec){dimh(-rp,rp,t+0.15*zTop,'recess Ø'+fmt(2*rp),hr,true);
+        const xx=XD(cw/2)+10;el.push('<path d="M'+f(xx-4)+' '+f(ZD(t))+' H'+f(xx+4)+' M'+f(xx-4)+' '+f(ZD(t-pd))+' H'+f(xx+4)+' M'+f(xx)+' '+f(ZD(t))+' V'+f(ZD(t-pd))+'" stroke="'+(hd?HL:'#758e99')+'" stroke-width="'+(hd?2.2:1.2)+'"/>');
+        el.push('<text x="'+f(xx+7)+'" y="'+f((ZD(t)+ZD(t-pd))/2+4)+'" font-size="11.5" font-weight="800" fill="'+(hd?HL:'#304c5c')+'">'+fmt(pd)+' deep</text>');}
+      else el.push('<text x="'+f(XD(cw/2)+8)+'" y="'+f(ZD(t/2)+4)+'" font-size="11" fill="#6c8491">no recess</text>');
+      el.push('<text x="'+f(cx)+'" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#6b8493" letter-spacing=".08em">BOARD HOLE, CUT</text>');
+    }
+    side.innerHTML=el.join('');
   }
   // ---- board holes: the list, the arrows, and dragging in the preview
   function syncHoleList(){
     const list=$('holeList');
     if(list.children.length!==bHoles.length){
-      list.innerHTML=bHoles.map((h,i)=>`<li class="hrow" data-i="${i}"><button class="hnum" type="button" title="Select hole ${i+1}">${i+1}</button><label>X<input type="number" step="0.1" inputmode="decimal" data-k="x" aria-label="Hole ${i+1}: mm from the left edge"></label><label>Y<input type="number" step="0.1" inputmode="decimal" data-k="y" aria-label="Hole ${i+1}: mm from the top edge"></label><button class="hdel" type="button" title="Remove hole ${i+1}" aria-label="Remove hole ${i+1}">×</button></li>`).join('');
+      list.innerHTML=bHoles.map((h,i)=>`<li class="hrow" data-i="${i}"><button class="hnum" type="button" title="Select hole ${i+1}">${i+1}</button><label data-hl="hx:${i}">X<input type="number" step="0.1" inputmode="decimal" data-k="x" aria-label="Hole ${i+1}: mm from the left edge"></label><label data-hl="hy:${i}">Y<input type="number" step="0.1" inputmode="decimal" data-k="y" aria-label="Hole ${i+1}: mm from the top edge"></label><button class="hdel" type="button" title="Remove hole ${i+1}" aria-label="Remove hole ${i+1}">×</button></li>`).join('');
     }
     [...list.children].forEach((li,i)=>{li.classList.toggle('on',i===sel);li.querySelectorAll('input').forEach(inp=>{if(document.activeElement!==inp)inp.value=short(bHoles[i][inp.dataset.k]);});});
     const has=sel>=0&&sel<bHoles.length;
@@ -542,22 +748,27 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
     const n=studHoles.size;
     $('studHoleCount').textContent=n?`${n} stud${n>1?'s have':' has'} a screw hole.`:'None yet.';
     $('clearStudHoles').hidden=!n;
+    const nf=filled.size;
+    $('filledCount').textContent=nf?`${nf} hole${nf>1?'s':''} filled in.`:'None filled.';
+    $('clearFilled').hidden=!nf;
   }
   function addHoleAt(x,y){bHoles.push({x:r2(x),y:r2(y)});sel=bHoles.length-1;fitThickness();refresh();}
   function removeHole(i){bHoles.splice(i,1);sel=-1;refresh();}
   function nudge(dx,dy,step){const h=bHoles[sel];if(!h)return;h.x=r2(h.x+dx*step);h.y=r2(h.y+dy*step);refresh();}
+  const plateW=()=>current&&current.valid?current.w:read(W),plateL=()=>current&&current.valid?current.l:read(L);
   $('addHole').addEventListener('click',()=>{
-    const w=read(W),l=read(L);let x=w/2,y=l/2;
+    const w=plateW(),l=plateL();let x=w/2,y=l/2;
     for(let n=0;n<12&&bHoles.some(h=>Math.hypot(h.x-x,h.y-y)<3);n++){x=Math.min(w-2,x+4);y=Math.min(l-2,y+4);}
     addHoleAt(Math.round(x*2)/2,Math.round(y*2)/2);
   });
   $('add4').addEventListener('click',()=>{
-    const w=read(W),l=read(L),e=3.5;if(!(w>2*e&&l>2*e))return;
+    const w=plateW(),l=plateL(),e=3.5;if(!(w>2*e&&l>2*e))return;
     [[e,e],[w-e,e],[e,l-e],[w-e,l-e]].forEach(([x,y])=>bHoles.push({x:r2(x),y:r2(y)}));
     sel=bHoles.length-4;fitThickness();refresh();
   });
   $('clearHoles').addEventListener('click',()=>{bHoles=[];sel=-1;refresh();});
   $('clearStudHoles').addEventListener('click',()=>{studHoles.clear();refresh();});
+  $('clearFilled').addEventListener('click',()=>{filled.clear();refresh();});
   $('holeList').addEventListener('input',e=>{
     const inp=e.target.closest('input');if(!inp)return;
     const i=Number(inp.closest('.hrow').dataset.i),v=Number(inp.value);
@@ -600,7 +811,7 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   svg.addEventListener('pointerup',e=>{
     const dd=drag;drag=null;
     if(!dd||dd.i!=null||!ready()||Math.hypot(e.clientX-dd.cx,e.clientY-dd.cy)>6)return;
-    if(dd.stud){const k=key(dd.stud.i,dd.stud.j);if(studHoles.has(k))studHoles.delete(k);else studHoles.add(k);}else sel=-1;
+    if(dd.stud){const k=key(dd.stud.i,dd.stud.j),set=isHole()?filled:studHoles;if(set.has(k))set.delete(k);else set.add(k);}else sel=-1;
     refresh();
   });
   svg.addEventListener('pointercancel',()=>{drag=null;});
@@ -621,39 +832,56 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   [BD,BRD,BRH].forEach(inp=>inp.addEventListener('input',()=>{BS.value='custom';}));
   SS.addEventListener('change',()=>{const s=SCREWS[SS.value];if(s)SD.value=s.hole.toFixed(1);refresh();});
   SD.addEventListener('input',()=>{SS.value='custom';});
-  // Calibration strips have fixed sizes, so a tab's dots always mean the same diameter, whenever it was printed.
-  const STRIPS={std:{c:5.00,mark:0,name:'standard'},big:{c:5.50,mark:1,name:'bigger (+)'},small:{c:4.50,mark:-1,name:'smaller (−)'}};
-  const CS=$('calStrip');
+  // ---- the orange highlight: what the field being edited (or pointed at) changes in the drawing
+  const hlOf=el=>{const f=el&&el.closest?el.closest('[data-hl]'):null;return f?f.dataset.hl:null;};
+  document.addEventListener('focusin',e=>{const k=hlOf(e.target);if(k!==hlFocus){hlFocus=k;redraw();}});
+  document.addEventListener('focusout',()=>{setTimeout(()=>{const k=hlOf(document.activeElement);if(k!==hlFocus){hlFocus=k;redraw();}},0);});
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const k=hlOf(e.target);if(k!==hlHover){hlHover=k;redraw();}});
+  // ---- calibration. Strips have fixed sizes, so a tab's dots always mean the same diameter, whenever it was printed.
+  const CAL={
+    stud:{strips:{std:{c:5.00,mark:0},big:{c:5.50,mark:1},small:{c:4.50,mark:-1}},store:'legoifier-strip',what:'Stud',example:'5.05'},
+    hole:{strips:{std:{c:5.15,mark:0},big:{c:5.65,mark:1},small:{c:4.65,mark:-1}},store:'legoifier-hstrip',what:'Hole',example:'5.20'}};
+  const NAMES={std:['Standard','standard'],big:['Bigger','bigger (+)'],small:['Smaller','smaller (−)']};
+  const CS=$('calStrip'),stripOf={stud:'std',hole:'std'};
+  for(const m of ['stud','hole'])try{const v=localStorage.getItem(CAL[m].store);if(v&&CAL[m].strips[v])stripOf[m]=v;}catch(e){}
   const tabSize=(st,n)=>Math.round((st.c+(n-3)*0.1)*100)/100;
+  const strip=()=>CAL[mode].strips[stripOf[mode]];
+  function fillStrips(){
+    CS.innerHTML=Object.entries(CAL[mode].strips).map(([k,s])=>`<option value="${k}">${NAMES[k][0]} · ${fmt(s.c-0.2)}–${fmt(s.c+0.2)} mm (${s.mark>0?'+ mark':s.mark<0?'− mark':'no mark'})</option>`).join('');
+    CS.value=stripOf[mode];
+  }
   function renderPick(){
-    const st=STRIPS[CS.value]||STRIPS.std,d=read(D);let hit=0;
+    const cal=CAL[mode],st=strip(),d=read(DIA());let hit=0;
     $('pickRow').innerHTML=[1,2,3,4,5].map(n=>{const v=tabSize(st,n),on=Math.abs(v-d)<0.001;if(on)hit=n;
       return `<button class="pickbtn${on?' active':''}" type="button" data-dots="${n}" aria-pressed="${on}"><span class="pips">${'<i></i>'.repeat(n)}</span><b>${fmt(v)}</b><small>${n} dot${n>1?'s':''}</small></button>`;}).join('');
-    $('pickNote').innerHTML=(hit?`Stud diameter is <b>${fmt(d)} mm</b> (${hit} dot${hit>1?'s':''} on the ${st.name} strip). Next: print the 2 × 2 test plate to check the spacing. `:'')+
-      'All too tight? Print the <b>bigger</b> strip. All too loose? The <b>smaller</b> one. Between two tabs? Type the size in between (like 5.05) in Stud diameter.';
+    $('pickNote').innerHTML=(hit?`${cal.what} diameter is <b>${fmt(d)} mm</b> (${hit} dot${hit>1?'s':''} on the ${NAMES[stripOf[mode]][1]} strip). Next: print the 2 × 2 test plate to check the spacing. `:'')+
+      `All too tight? Print the <b>bigger</b> strip. All too loose? The <b>smaller</b> one. Between two tabs? Type the size in between (like ${cal.example}) in ${cal.what} diameter.`;
   }
-  $('pickRow').addEventListener('click',e=>{const b=e.target.closest('.pickbtn');if(!b)return;D.value=fmt(tabSize(STRIPS[CS.value]||STRIPS.std,Number(b.dataset.dots)));refresh();});
-  CS.addEventListener('change',()=>{try{localStorage.setItem('legoifier-strip',CS.value);}catch(e){}renderPick();});
-  try{const v=localStorage.getItem('legoifier-strip');if(v&&STRIPS[v])CS.value=v;}catch(e){}
+  $('pickRow').addEventListener('click',e=>{const b=e.target.closest('.pickbtn');if(!b)return;DIA().value=fmt(tabSize(strip(),Number(b.dataset.dots)));refresh();});
+  CS.addEventListener('change',()=>{stripOf[mode]=CS.value;try{localStorage.setItem(CAL[mode].store,CS.value);}catch(e){}renderPick();});
   function save(T,name){
     const blob=new Blob([toSTL(T,name)],{type:'model/stl'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }
-  function studsOf(c){const s=[];for(let j=0;j<c.y.count;j++)for(let i=0;i<c.x.count;i++)s.push({x:c.x.inset+PITCH*i,y:c.y.inset+PITCH*j});return s;}
   $('dlPlate').addEventListener('click',()=>{
     if(!current||!current.valid)return;
     const c=current;
     try{
       if(c.blockers.length)return;
-      const res=plateModel({W:c.w,L:c.l,T:c.t,d:c.d,h:c.h,studs:c.studs,holes:c.holes,rs:c.rs});
-      save(res.T,`pip-plate-${c.w}x${c.l}mm-${c.x.count}x${c.y.count}.stl`);
+      const res=c.hole?holePlateModel({W:c.w,L:c.l,T:c.t,cells:c.cells,rg:c.d/2,holes:c.holes}):plateModel({W:c.w,L:c.l,T:c.t,d:c.d,h:c.h,studs:c.cells,holes:c.holes,rs:c.rs});
+      save(res.T,`pip-${c.hole?'hole':'stud'}-plate-${c.x.count}x${c.y.count}-${short(c.w)}x${short(c.l)}mm.stl`);
     }catch(e){const w=$('warning');w.textContent=e.message;w.classList.add('show');}
   });
-  $('dlCal').addEventListener('click',()=>{const st=STRIPS[CS.value],h=read(H);if(h>0)save(calibrationModel(st.c,h,st.mark),`pip-stud-calibration-${fmt(st.c-0.2)}-to-${fmt(st.c+0.2)}mm.stl`);});
-  $('dlTest').addEventListener('click',()=>{
-    const d=read(D),h=read(H);if(!(d>0&&d<8&&h>0))return;
-    const x=axisInfo(16,d),y=axisInfo(16,d);
-    save(plateModel({W:16,L:16,T:2.4,d,h,studs:studsOf({x,y}),holes:[]}).T,`pip-test-2x2-stud-${fmt(d)}mm.stl`);
+  $('dlCal').addEventListener('click',()=>{
+    const st=strip(),name=`pip-${mode}-calibration-${fmt(st.c-0.2)}-to-${fmt(st.c+0.2)}mm.stl`;
+    if(isHole())save(holeCalibrationModel(st.c,st.mark),name);
+    else{const h=read(H);if(h>0)save(calibrationModel(st.c,h,st.mark),name);}
+  });
+  $('dlTest').addEventListener('click',()=>{   // a LEGO 2 x 2 plate: 16 mm minus the edge gap, one plate thick
+    const d=read(DIA()),h=read(H),g=read(GAP)>=0&&read(GAP)<=1?read(GAP):0.1,s=16-2*g;if(!(d>0&&d<8))return;
+    const cells=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++)cells.push({x:4-g+8*i,y:4-g+8*j,i,j});
+    if(isHole())save(holePlateModel({W:s,L:s,T:LAYER,cells,rg:d/2,holes:[]}).T,`pip-test-2x2-hole-${fmt(d)}mm.stl`);
+    else if(h>0)save(plateModel({W:s,L:s,T:LAYER,d,h,studs:cells,holes:[]}).T,`pip-test-2x2-stud-${fmt(d)}mm.stl`);
   });
   async function clipboardCopy(s){
     let copied=false;
@@ -667,42 +895,73 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const s=$(btn.dataset.copy).textContent;btnFeedback(btn,await clipboardCopy(s));}));
   $('copyRecipe').addEventListener('click',async()=>{
     if(!current||!current.valid)return;
-    const {w,l,d,h,t,x,y,total,holes,lay,r,rp,pd,rs,skipped}=current;
-    let recipe=`LEGO-ifier — Fusion 360 Sketch Rectangular Pattern\nPlate: ${fmt(w)} mm wide × ${fmt(l)} mm long × ${fmt(t)} mm thick\nFirst circle: Ø${fmt(d)} mm\nFirst center: ${fmt(x.inset)} mm from LEFT, ${fmt(y.inset)} mm from TOP\nObjects: select first circle\nDistribution: Extent\nDirection 1 / Horizontal: Quantity ${x.count}, Distance ${fmt(x.extent)} mm\nDirection 2 / Vertical: Quantity ${y.count}, Distance ${fmt(y.extent)} mm\nDirection: One Direction for both; arrows must point right and down from the first circle. Reverse distance sign if preview goes outside.\nResult: ${x.count} × ${y.count} = ${total} studs; 8.00 mm center spacing\nThen Finish Sketch → Extrude circle profiles outward ${fmt(h)} mm using Join.`;
+    const {hole,w,l,g,d,h,t,x,y,total,holes,lay,r,rp,pd,rs,skipped}=current;
+    let recipe=`LEGO-ifier — Fusion 360 Sketch Rectangular Pattern (${hole?'hole':'stud'} plate)\nPlate: ${fmt(w)} mm wide × ${fmt(l)} mm long × ${fmt(t)} mm thick`+(g!=null?` (LEGO ${x.count} × ${y.count}: ${x.count*PITCH} × ${y.count*PITCH} mm of grid, ${short(g)} mm off each side)`:'')+`\nFirst circle: Ø${fmt(d)} mm\nFirst center: ${fmt(x.inset)} mm from LEFT, ${fmt(y.inset)} mm from TOP\nObjects: select first circle\nDistribution: Extent\nDirection 1 / Horizontal: Quantity ${x.count}, Distance ${fmt(x.extent)} mm\nDirection 2 / Vertical: Quantity ${y.count}, Distance ${fmt(y.extent)} mm\nDirection: One Direction for both; arrows must point right and down from the first circle. Reverse distance sign if preview goes outside.\nResult: ${x.count} × ${y.count} = ${total} ${hole?'holes':'studs'}; 8.00 mm center spacing\n`+(hole?'Then Finish Sketch → Extrude the circle profiles as a Cut, through all.':`Then Finish Sketch → Extrude circle profiles outward ${fmt(h)} mm using Join.`);
     if(holes.length){
-      recipe+=`\nBoard holes (as seen from the board side; sketching on the stud face, measure from the RIGHT edge instead of the left): Ø${fmt(r*2)} mm through, centers at `+holes.map(hh=>`(${fmt(hh.x)} from LEFT, ${fmt(hh.y)} from TOP)`).join(', ');
-      if(pd>0)recipe+=`\nScrew head recesses on the stud side: Ø${fmt(rp*2)} mm, ${fmt(pd)} mm deep.`;
+      recipe+=`\nBoard holes (as seen from the board side; sketching on the other face, measure from the RIGHT edge instead of the left): Ø${fmt(r*2)} mm through, centers at `+holes.map(hh=>`(${fmt(hh.x)} from LEFT, ${fmt(hh.y)} from TOP)`).join(', ');
+      if(pd>0)recipe+=`\nScrew head recesses on the side away from the board: Ø${fmt(rp*2)} mm, ${fmt(pd)} mm deep.`;
     }
-    const sh=lay.kept.filter(s=>s.hole);
-    if(sh.length)recipe+=`\nScrew holes through studs: Ø${fmt(rs*2)} mm through stud and plate, at `+sh.map(s=>`(${fmt(s.x)} from LEFT, ${fmt(s.y)} from TOP)`).join(', ');
-    if(skipped)recipe+=`\nLeave out the ${skipped} stud${skipped>1?'s':''} in the way of a hole (dashed in the preview): `+lay.skipped.map(s=>`(${fmt(s.x)}, ${fmt(s.y)})`).join(', ');
+    if(!hole){const sh=lay.kept.filter(s=>s.hole);if(sh.length)recipe+=`\nScrew holes through studs: Ø${fmt(rs*2)} mm through stud and plate, at `+sh.map(s=>`(${fmt(s.x)} from LEFT, ${fmt(s.y)} from TOP)`).join(', ');}
+    const left=hole?lay.skipped.concat(lay.filled):lay.skipped;
+    if(left.length)recipe+=`\nLeave out the ${left.length} ${hole?'hole':'stud'}${left.length>1?'s':''} dashed in the preview: `+left.map(s=>`(${fmt(s.x)}, ${fmt(s.y)})`).join(', ');
     const btn=$('copyRecipe'),old=btn.textContent;btn.textContent=(await clipboardCopy(recipe))?'Copied to clipboard ✓':'Copy unavailable — use the values above';setTimeout(()=>btn.textContent=old,2000);
   });
   $('swap').addEventListener('click',()=>{   // a quarter turn clockwise: the holes turn with the plate
-    const l=read(L),yc=current&&current.valid?current.y.count:0;let s=W.value;W.value=L.value;L.value=s;
+    if(!current||!current.valid)return;
+    const l=current.l,yc=current.y.count;
+    if(sizeMode==='studs'){const s=NX.value;NX.value=NY.value;NY.value=s;}else{const s=W.value;W.value=L.value;L.value=s;}
     bHoles=bHoles.map(h=>({x:r2(l-h.y),y:h.x}));
-    studHoles=new Set([...studHoles].map(k=>{const [i,j]=k.split(',').map(Number);return key(yc-1-j,i);}));refresh();});
+    const turn=set=>new Set([...set].map(k=>{const [i,j]=k.split(',').map(Number);return key(yc-1-j,i);}));
+    studHoles=turn(studHoles);filled=turn(filled);refresh();});
   $('printPage').addEventListener('click',()=>window.print());
-  [W,L,D,H,TH,BD,BRD,BRH,SD].forEach(inp=>inp.addEventListener('input',refresh));
-  document.querySelectorAll('.preset').forEach(btn=>btn.addEventListener('click',()=>{W.value=btn.dataset.w;L.value=btn.dataset.l;refresh();}));
+  function setMode(m){
+    mode=m==='hole'?'hole':'stud';document.body.classList.toggle('mode-hole',isHole());
+    document.querySelectorAll('.mode').forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    fillStrips();refresh();
+  }
+  document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);try{history.replaceState(null,'',isHole()?'#holes':location.pathname+location.search);}catch(e){}}));
+  function setSizeMode(sm){
+    if(sm===sizeMode)return;
+    if(sm==='mm'){if(current&&current.valid){W.value=short(current.w);L.value=short(current.l);}}
+    else{const g=read(GAP)>=0&&read(GAP)<=1?read(GAP):0.1;NX.value=Math.max(1,Math.round((read(W)+2*g)/PITCH));NY.value=Math.max(1,Math.round((read(L)+2*g)/PITCH));}
+    sizeMode=sm;refresh();
+  }
+  document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>setSizeMode(b.dataset.size)));
+  document.querySelectorAll('[data-tstep]').forEach(b=>b.addEventListener('click',()=>{
+    const t=read(TH)||0,up=Number(b.dataset.tstep)>0;
+    const n=Math.max(1,up?Math.floor(t/LAYER+1e-6)+1:Math.ceil(t/LAYER-1e-6)-1);
+    TH.value=(n*LAYER).toFixed(1);refresh();
+  }));
+  [W,L,NX,NY,GAP,D,GD,H,TH,BD,BRD,BRH,SD].forEach(inp=>inp.addEventListener('input',refresh));
+  document.querySelectorAll('.preset').forEach(btn=>btn.addEventListener('click',()=>{sizeMode='studs';NX.value=btn.dataset.nx;NY.value=btn.dataset.ny;refresh();}));
   try{
-    const s=JSON.parse(localStorage.getItem('legoifier-last')||'null'),has=(el,v)=>[...el.options].some(o=>o.value===v);
-    if(s&&Number(s.w)>0&&Number(s.l)>0&&Number(s.d)>0){
-      W.value=s.w;L.value=s.l;D.value=s.d;if(Number(s.h)>0)H.value=s.h;if(Number(s.t)>0)TH.value=s.t;
+    const s=JSON.parse(localStorage.getItem('legoifier-last')||'null'),has=(el,v)=>[...el.options].some(o=>o.value===v),pos=v=>Number(v)>0;
+    if(s&&s.v>=2){
+      if(s.mode==='hole')mode='hole';if(s.size==='mm')sizeMode='mm';
+      if(pos(s.nx))NX.value=s.nx;if(pos(s.ny))NY.value=s.ny;if(Number(s.gap)>=0&&s.gap!=='')GAP.value=s.gap;
+      if(pos(s.w))W.value=s.w;if(pos(s.l))L.value=s.l;if(pos(s.d))D.value=s.d;if(pos(s.gd))GD.value=s.gd;if(pos(s.h))H.value=s.h;if(pos(s.t))TH.value=s.t;
+    }else if(s&&pos(s.w)&&pos(s.l)&&pos(s.d)){   // saved by the older page: millimetre sizes, 3.0 mm plates
+      W.value=s.w;L.value=s.l;D.value=s.d;if(pos(s.h))H.value=s.h;if(pos(s.t)&&Number(s.t)!==3)TH.value=s.t;
+      const fit=v=>{const n=Math.round((Number(v)+0.2)/PITCH),gg=r2((n*PITCH-Number(v))/2);return n>=1&&(gg===0||gg===0.1)?{n,gg}:null;},a=fit(s.w),b=fit(s.l);
+      if(a&&b&&a.gg===b.gg){NX.value=a.n;NY.value=b.n;GAP.value=a.gg.toFixed(2);}else sizeMode='mm';
+    }
+    if(s&&pos(s.w)){
       if(Array.isArray(s.bholes)){
         bHoles=s.bholes.filter(h=>h&&Number.isFinite(+h.x)&&Number.isFinite(+h.y)).map(h=>({x:+h.x,y:+h.y}));
         if(has(BS,s.bsize))BS.value=s.bsize;if(has(BH,s.bhead))BH.value=s.bhead;
         if(s.bhd!=null)BD.value=s.bhd;if(s.brd!=null)BRD.value=s.brd;if(s.brh!=null)BRH.value=s.brh;
-      }else if(s.holes&&s.hx!=null){   // saved by the older page: four holes in a centred rectangle
+      }else if(s.holes&&s.hx!=null){   // saved by an even older page: four holes in a centred rectangle
         const sx=+s.hx,sy=+s.hy;
         for(const dx of (sx>0?[-sx/2,sx/2]:[0]))for(const dy of (sy>0?[-sy/2,sy/2]:[0]))bHoles.push({x:r2(+s.w/2+dx),y:r2(+s.l/2+dy)});
         BS.value='custom';BD.value=s.hd;BRD.value=s.pdia;BRH.value=s.ph;
       }
-      if(Array.isArray(s.shole))studHoles=new Set(s.shole.filter(k=>/^\d+,\d+$/.test(k)));
+      const keys=a=>Array.isArray(a)?a.filter(k=>/^\d+,\d+$/.test(k)):[];
+      studHoles=new Set(keys(s.shole));filled=new Set(keys(s.filled));
       if(has(SS,s.ssize))SS.value=s.ssize;if(s.shd!=null)SD.value=s.shd;
     }
   }catch(e){}
-  refresh();
+  if(location.hash==='#holes')mode='hole';else if(location.hash==='#studs')mode='stud';
+  setMode(mode);
 })();
 </script>
 </body>
