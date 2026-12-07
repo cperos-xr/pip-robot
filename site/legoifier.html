@@ -15,13 +15,24 @@
     .layout{display:grid;grid-template-columns:minmax(300px,342px) minmax(380px,1fr) minmax(315px,350px);gap:17px;align-items:start}.panel{border:1px solid var(--line);border-radius:13px;background:var(--white);box-shadow:0 7px 24px #20405609;overflow:hidden}.panel-header{padding:18px 19px 0}.overline{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#6b8493;font-weight:800}.panel h2{font-size:18px;letter-spacing:-.3px;line-height:1.25;margin:4px 0 6px}.sub{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}.inputs{padding:20px 19px 18px}.field{margin-bottom:15px}.field label{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:650;font-size:13px}.field .hint{color:var(--muted);font-weight:450;font-size:11px}.fieldrow{display:flex;align-items:center;position:relative}.field input{width:100%;appearance:textfield;height:43px;border:1px solid #cdd8df;border-radius:7px;background:#fff;padding:7px 52px 7px 12px;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;color:#243747;outline:0}.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{appearance:none;margin:0}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2588c51f}.unit{position:absolute;right:12px;color:#85939c;font-size:12px;font-weight:700;pointer-events:none}.splitline{height:1px;background:#ebeff2;margin:18px 0}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.preset{padding:6px 9px;border:1px solid #d6e1e8;background:#f7f9fa;border-radius:6px;font-size:12px;font-weight:650;color:#456174}.preset:hover,.preset.active{background:#e6f3fb;border-color:#81b4d3;color:#146d9d}.helper{font-size:12px;color:var(--muted);margin-top:10px}.swap{width:100%;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:8px;height:37px;background:#fff;border:1px solid #d7e1e7;border-radius:7px;color:#456174;font-size:12px;font-weight:650}.swap:hover{background:#f5fafc}
     .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair .field input{font-size:16px;padding-right:40px}
     .check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:650;margin:2px 0 12px;cursor:pointer}.check input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--blue)}.check small{display:block;font-weight:450;color:var(--muted);font-size:11.5px;margin-top:2px}
-    .holes[hidden]{display:none}
+    .holes[hidden],.nudge[hidden],[hidden]{display:none}
     .result{margin:0 19px 19px;border:1px solid #d5e4e9;background:#f4f9fb;border-radius:9px;padding:14px 15px}.result .total{display:flex;justify-content:space-between;align-items:baseline;gap:5px}.total strong{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-1.1px}.total span{font-size:12px;color:var(--muted)}.result small{display:block;color:#536d79;font-size:12px;margin-top:6px}.warn{font-size:12px;color:#82530c;background:#fff7e6;border:1px solid #f2d9a3;border-radius:8px;padding:10px 12px;margin:0 19px 19px;display:none}.warn.show{display:block}
     .canvas-header{padding:18px 20px 14px;display:flex;align-items:start;justify-content:space-between;gap:10px}.canvas-title h2{margin:3px 0 1px;font-size:17px}.preview-pane{margin:0 14px 14px;border:1px solid #d4dce1;border-radius:9px;position:relative;overflow:hidden;background-color:#e5ecee;background-image:linear-gradient(to right,#7c9aac17 1px, transparent 1px),linear-gradient(to bottom,#7c9aac17 1px,transparent 1px);background-size:17px 17px}.preview-pane svg{width:100%;height:auto;display:block;min-height:290px;max-height:550px}.legend{display:flex;flex-wrap:wrap;gap:16px;padding:4px 21px 17px;font-size:12px;color:#5e7381}.legend span{display:flex;align-items:center;gap:7px}.dot{width:10px;height:10px;background:#187fbe;border-radius:50%}.ring{width:11px;height:11px;border:2px solid #698d9a;border-radius:50%}.hole{width:11px;height:11px;border:2px solid #b4582f;background:#fff;border-radius:50%}.visual-note{font-size:11px;color:#6c808d;padding:0 20px 18px}.first-card{margin:0 14px 15px;border:1px solid #b5dbee;background:#f0f8fc;border-radius:10px;padding:14px}.first-card strong{display:block;color:#1b6488;font-size:13px}.first-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}.measure{border-radius:7px;background:#fff;border:1px solid #d5e9f2;padding:11px 9px}.measure b{font-size:22px;font-variant-numeric:tabular-nums;display:block;line-height:1.2;letter-spacing:-.5px}.measure span{font-size:11px;color:#66808e}.center-note{margin-top:9px;font-size:12px;color:#506879;line-height:1.55}
     .stl{margin:16px;border:1px solid #b5dbee;background:#f0f8fc;border-radius:10px;padding:14px}.stl strong{display:block;font-size:14px;color:#1b6488;margin-bottom:4px}.stl p{margin:0 0 11px;font-size:12px;color:#506879;line-height:1.55}.stl .primary{margin-bottom:0}.stl small{display:block;margin-top:8px;font-size:11.5px;color:#637985}
     .orline{display:flex;align-items:center;gap:10px;margin:4px 16px 0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7c919d}.orline:before,.orline:after{content:"";height:1px;background:#e1e7eb;flex:1}
     .fusion-wrap{background:#f9fafb;border:1px solid #d9e0e4;border-radius:10px;margin:16px;overflow:hidden;box-shadow:0 1px 2px #00000008}.fusion-top{display:flex;align-items:center;justify-content:space-between;background:#e8ecf0;border-bottom:1px solid #d0d7dc;height:38px;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#4f5d68}.fusion-x{font-size:16px;color:#8f9ba3}.fbody{padding:12px}.frow{display:grid;grid-template-columns:93px 1fr;gap:7px;align-items:center;font-size:12px;margin-bottom:9px}.frow label{color:#4c5d69}.fbox{height:30px;display:flex;align-items:center;padding:0 9px;border:1px solid #ccd6dc;background:#fff;border-radius:3px;gap:8px;color:#405867;font-size:12px}.fbox.blue{border-color:#7ab4d7;background:#f0f7fc;color:#146a9a}.selectedicon{display:grid;place-items:center;background:#d5edf8;border-radius:3px;width:18px;height:18px;color:#1778b1}.section{border-top:1px solid #dde3e7;margin-top:12px;padding-top:10px}.secthead{display:flex;align-items:center;gap:7px;font-weight:800;color:#485b66;font-size:12px;margin-bottom:9px}.triangle{font-size:10px;color:#7a929f}.fright{text-align:right}.frow.tight{margin-bottom:7px}.valuebox{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #d1dadf;border-radius:3px;min-height:30px;padding:0 5px 0 10px;font-variant-numeric:tabular-nums;font-size:12px}.valuebox output{font-weight:700;color:#263d4e;white-space:nowrap}.tinycopy{font-size:11px;min-width:30px;height:24px;color:#54849d;background:#f1f6f9;border:1px solid transparent;border-radius:3px;padding:0 5px}.tinycopy:hover{border-color:#9ac4d8;background:#e4f1f8}.fdir{font-size:12px;color:#60717c;display:flex;align-items:center;gap:5px}.glypharrow{color:#bd763c;font-size:15px}.fusion-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#edf0f2;border-top:1px solid #d6dfe3;font-size:11px;color:#6a7a84}.fusion-footer b{background:#fff;border:1px solid #cbd6da;color:#344953;padding:5px 17px;font-size:11px;font-weight:600;border-radius:3px}.f-actions{margin:0 16px 16px;display:grid;gap:8px}.primary{border:0;border-radius:8px;color:white;background:#166e9f;padding:12px 14px;font-weight:800;font-size:13px;width:100%}.primary:hover{background:#095c89}.primary:disabled{background:#9db4c2;cursor:not-allowed}.secondary{border:1px solid #cfdce3;background:#fff;border-radius:8px;padding:10px;color:#395c71;font-size:12px;font-weight:700;width:100%}.secondary:hover{background:#f4f9fc}.tip{font-size:11px;color:#637985;line-height:1.5;margin:0 17px 16px}
     .steps{margin-top:17px;padding:22px 23px}.stepshead{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:12px}.stepshead h2{margin:0;font-size:18px}.stepshead p{margin:4px 0 0;font-size:13px;color:var(--muted);max-width:760px}.stepgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.step{padding:14px 14px 16px;border:1px solid #e0e6eb;border-radius:10px;background:#fbfcfd;min-height:145px}.stepnum{border-radius:7px;width:26px;height:26px;display:grid;place-items:center;background:#e6f2f8;color:#147aaa;font-weight:800;font-size:12px;margin-bottom:9px}.step strong{display:block;font-size:13px;margin-bottom:5px}.step p{margin:0;color:#5c7280;font-size:12px;line-height:1.55}.step b{color:#28485d}.info-footer{display:flex;justify-content:space-between;gap:14px;color:#7c8f9a;font-size:11px;margin-top:15px;line-height:1.5}.info-footer a{color:#4d7c97}.error{font-weight:800;color:#9b3b2c}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .sechead{margin-bottom:10px}.sechead strong{display:block;font-size:14px}.sechead small{font-size:11.5px;color:var(--muted)}
+    .holegroup{border:1px solid #e3e9ed;border-radius:9px;padding:12px;margin-bottom:12px;background:#fbfcfd}.holegroup .helper{margin:4px 0 10px}.hg-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:13px;margin-bottom:8px}.hg-title .hint{font-size:11px;font-weight:450;color:var(--muted)}
+    .hg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.mini{font:inherit;font-size:12px;font-weight:650;padding:6px 9px;border:1px solid #d6e1e8;background:#fff;border-radius:6px;color:#456174;cursor:pointer}.mini:hover{background:#e6f3fb;border-color:#81b4d3;color:#146d9d}.mini.quiet{border-color:transparent;background:none;color:#8a6a5a}
+    .holelist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}.hrow{display:grid;grid-template-columns:28px 1fr 1fr 24px;gap:6px;align-items:center;padding:3px 4px;border-radius:7px;border:1px solid transparent}.hrow.on{border-color:#e9b48f;background:#fff5ee}
+    .hnum{width:26px;height:26px;border-radius:50%;border:2px solid #b4582f;background:#fff;color:#b4582f;font:inherit;font-weight:800;font-size:12px;cursor:pointer;padding:0}.hrow.on .hnum{background:#b4582f;color:#fff}
+    .hrow label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#6b8493}.hrow input{width:100%;min-width:0;height:30px;border:1px solid #cdd8df;border-radius:6px;padding:3px 7px;font:inherit;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#243747}.hrow input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #2588c51f}
+    .hdel{border:0;background:none;color:#9b6a55;font-size:18px;cursor:pointer;line-height:1;padding:0}
+    .nudge{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:var(--muted)}.nudge b{color:#b4582f;margin-right:3px}.nudge button{width:30px;height:30px;border:1px solid #d6e1e8;background:#fff;border-radius:6px;font-size:14px;cursor:pointer;color:#456174}.nudge button:hover{background:#e6f3fb}.nudge select{height:30px;border:1px solid #d6e1e8;border-radius:6px;background:#fff;font:inherit;font-size:12px;margin-left:4px}
+    .field select{width:100%;height:38px;border:1px solid #cdd8df;border-radius:7px;background:#fff;padding:0 8px;font:inherit;font-size:14px;font-weight:650;color:#243747}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio .field{margin-bottom:6px}.trio .field input{font-size:15px;padding:5px 30px 5px 9px;height:38px}.trio .unit{right:8px}.holegroup .pair .field{margin-bottom:8px}
+    .linkbtn{border:0;background:none;color:var(--blue);font:inherit;font-size:12px;font-weight:650;cursor:pointer;padding:0;text-decoration:underline}
+    .legend .shole{width:11px;height:11px;border:2px solid #496f81;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#b4582f 2px 3.4px,transparent 3.4px)}.preview-pane svg:focus{outline:2px solid #2588c566;outline-offset:-2px}
     .calib{margin-bottom:17px;padding:20px 23px;border-color:#efd59c;background:#fffbf1}.calib .stepshead h2{font-size:18px}.calib .overline{color:#9a6a12}.calib .stepnum{background:#fbecc8;color:#8a5c08}.calib .step{background:#fff;border-color:#f1e2bd;min-height:0}.calib-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pick{margin-top:14px;padding:14px 16px;border:1px solid #f1e2bd;border-radius:10px;background:#fff}.pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pick-head strong{font-size:14px}.pick-head label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.pick-head select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #d9cfb4;border-radius:7px;background:#fffdf7;color:inherit}.pick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickbtn{font:inherit;cursor:pointer;border:1.5px solid #ecdcb4;background:#fffcf3;border-radius:9px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit}.pickbtn:hover{border-color:#c9973a}.pickbtn.active{border-color:#a3690d;background:#fbecc8;box-shadow:0 0 0 2px #a3690d33}.pips{display:flex;gap:3px;height:9px}.pips i{width:8px;height:8px;border-radius:50%;background:#8a5c08}.pickbtn b{font-size:15px;font-variant-numeric:tabular-nums}.pickbtn small{font-size:11px;color:var(--muted)}.pick-note{margin:10px 0 0;font-size:12.5px;color:#5d5340;line-height:1.55}.pick-note b{color:#7a4f06}.calib-actions .primary,.calib-actions .secondary{width:auto;padding:11px 16px}.calib-actions .primary{background:#a3690d}.calib-actions .primary:hover{background:#86560a}
     .mount-figure{margin:4px 0 16px;border:1px solid #e0e6eb;border-radius:10px;background:#fff;overflow:hidden}.mount-figure img{display:block;width:100%;height:auto}.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.methods .step{min-height:0}.methods .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:2px 8px;margin-bottom:7px;background:#e6f2f8;color:#147aaa}.methods .tag.quick{background:#e8f2ef;color:#23715e}.methods .tag.extra{background:#f0eef7;color:#5b4e8a}
     @media(max-width:1220px){.layout{grid-template-columns:minmax(285px,340px) minmax(350px,1fr)}.fusion-panel{grid-column:1/-1}.fusion-panel>*{max-width:510px;margin-left:auto!important;margin-right:auto!important}.fusion-panel .orline{max-width:478px}.stepgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -63,18 +74,30 @@
         </div>
         <button class="swap" id="swap" type="button">⇄ &nbsp;Swap width / length (rotate the layout)</button>
         <div class="splitline"></div>
-        <label class="check"><input type="checkbox" id="useHoles"><span>Bolt holes for the board's mounting holes<small>Four holes in a rectangle, centred on the plate. Studs too close to a hole are left out.</small></span></label>
-        <div class="holes" id="holeFields" hidden>
+        <div class="sechead"><strong>Screw holes</strong><small>Optional. Studs in the way of a hole are left out.</small></div>
+        <div class="holegroup">
+          <div class="hg-title">Board mounting holes <span class="hint">for standoffs</span></div>
+          <div class="hg-actions"><button class="mini" id="addHole" type="button">＋ Add a hole</button><button class="mini" id="add4" type="button">＋ 4 near the corners</button><button class="mini quiet" id="clearHoles" type="button" hidden>Clear all</button></div>
+          <ol class="holelist" id="holeList"></ol>
+          <div class="nudge" id="nudge" hidden><b id="nudgeName">Hole 1</b><button type="button" data-dx="-1" data-dy="0" title="Move left">←</button><button type="button" data-dx="0" data-dy="-1" title="Move up">↑</button><button type="button" data-dx="0" data-dy="1" title="Move down">↓</button><button type="button" data-dx="1" data-dy="0" title="Move right">→</button><select id="nudgeStep" aria-label="Step"><option value="0.1">0.1 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></div>
           <div class="pair">
-            <div class="field"><label for="holeX">Hole spacing ↔</label><div class="fieldrow"><input id="holeX" type="number" min="0" max="3000" step="0.1" inputmode="decimal" value="15"><span class="unit">mm</span></div></div>
-            <div class="field"><label for="holeY">Hole spacing ↕</label><div class="fieldrow"><input id="holeY" type="number" min="0" max="3000" step="0.1" inputmode="decimal" value="10"><span class="unit">mm</span></div></div>
+            <div class="field"><label for="bSize">Screw</label><select id="bSize"><option value="M2">M2</option><option value="M2.5">M2.5</option><option value="M3" selected>M3</option><option value="M4">M4</option><option value="custom">Custom</option></select></div>
+            <div class="field"><label for="bHead">Head</label><select id="bHead"><option value="button" selected>Button head</option><option value="socket">Socket cap</option><option value="pan">Pan head</option></select></div>
           </div>
-          <div class="field"><label for="holeD">Hole diameter <span class="hint">M2 2.2 · M2.5 2.7 · M3 3.2</span></label><div class="fieldrow"><input id="holeD" type="number" min="0.5" max="20" step="0.1" inputmode="decimal" value="3.2"><span class="unit">mm</span></div></div>
+          <div class="trio">
+            <div class="field"><label for="bHoleD">Hole ⌀</label><div class="fieldrow"><input id="bHoleD" type="number" min="0.5" max="20" step="0.1" inputmode="decimal" value="3.2"><span class="unit">mm</span></div></div>
+            <div class="field"><label for="bRecD">Recess ⌀</label><div class="fieldrow"><input id="bRecD" type="number" min="0" max="30" step="0.1" inputmode="decimal" value="6.2"><span class="unit">mm</span></div></div>
+            <div class="field"><label for="bRecH">Depth</label><div class="fieldrow"><input id="bRecH" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="2.0"><span class="unit">mm</span></div></div>
+          </div>
+          <p class="helper">X and Y: the hole's centre from the plate's LEFT and TOP edges, looking at the top of your board. Drag holes in the preview or nudge them with the arrows (or arrow keys); double-click the plate to add one. The recess hides the screw head on the stud side, so the plate sits flat on Pip. Depth 0 = no recess.</p>
+        </div>
+        <div class="holegroup">
+          <div class="hg-title">Screws through studs <span class="hint">bolt the plate to Pip</span></div>
+          <p class="helper"><b>Click studs in the preview</b> to put a screw hole down their middle, for a screw and nut through Pip's frame. <span id="studHoleCount">None yet.</span> <button class="linkbtn" id="clearStudHoles" type="button" hidden>Clear</button></p>
           <div class="pair">
-            <div class="field"><label for="pocketD">Head pocket ⌀</label><div class="fieldrow"><input id="pocketD" type="number" min="0" max="30" step="0.1" inputmode="decimal" value="6.2"><span class="unit">mm</span></div></div>
-            <div class="field"><label for="pocketH">Pocket depth</label><div class="fieldrow"><input id="pocketH" type="number" min="0" max="20" step="0.1" inputmode="decimal" value="2.2"><span class="unit">mm</span></div></div>
+            <div class="field"><label for="sSize">Screw</label><select id="sSize"><option value="M2" selected>M2</option><option value="M2.5">M2.5</option><option value="M3">M3</option><option value="custom">Custom</option></select></div>
+            <div class="field"><label for="sHoleD">Hole ⌀</label><div class="fieldrow"><input id="sHoleD" type="number" min="0.5" max="10" step="0.1" inputmode="decimal" value="2.2"><span class="unit">mm</span></div></div>
           </div>
-          <p class="helper" style="margin-top:0">Hole spacing is centre to centre, from your board's drawing or a ruler. The pocket on the stud side holds the bolt head, so the plate still sits flat on the frame. Depth 0 = no pocket.</p>
         </div>
         <div class="splitline"></div>
         <div class="overline">Recent designs</div>
@@ -92,9 +115,9 @@
     </section>
 
     <section class="panel" aria-labelledby="preview-title">
-      <div class="canvas-header"><div class="canvas-title"><div class="overline">02 / Check the layout</div><h2 id="preview-title">Live plate preview</h2><p class="sub">Seen through the plate from the board side. Blue = the first stud (for Fusion).</p></div></div>
-      <div class="preview-pane"><svg id="preview" viewBox="0 0 700 540" role="img" aria-label="Scaled plate rectangle with an 8 millimeter stud grid, the first stud highlighted, and bolt holes if any"></svg></div>
-      <div class="legend"><span><i class="dot"></i> First stud</span><span><i class="ring"></i> Pattern copies</span><span><i class="hole"></i> Bolt hole</span><span>↔ 8 mm center spacing</span></div>
+      <div class="canvas-header"><div class="canvas-title"><div class="overline">02 / Check the layout</div><h2 id="preview-title">Live plate preview</h2><p class="sub">Seen from the board side. Drag holes to place them; click a stud for a screw hole. Blue = the first stud (for Fusion).</p></div></div>
+      <div class="preview-pane"><svg id="preview" viewBox="0 0 700 540" tabindex="0" role="img" aria-label="Scaled plate rectangle with an 8 millimeter stud grid, the first stud highlighted, and screw holes if any. Select a hole, then move it with the arrow keys."></svg></div>
+      <div class="legend"><span><i class="dot"></i> First stud</span><span><i class="ring"></i> Pattern copies</span><span><i class="hole"></i> Board hole (drag it)</span><span><i class="shole"></i> Screw through a stud</span><span>↔ 8 mm center spacing</span></div>
       <div class="first-card">
         <strong>🎯 Place the CENTER of your first circle here</strong>
         <div class="first-grid"><div class="measure"><b id="firstX">3.50 mm</b><span>from the LEFT edge →</span></div><div class="measure"><b id="firstY">5.00 mm</b><span>from the TOP edge ↓</span></div></div>
@@ -106,7 +129,7 @@
       <div class="panel-header"><div class="overline">03 / Get the plate</div><h2 id="fusion-title">Download it, or draw it</h2><p class="sub">The STL is ready to slice. Fusion 360 users can rebuild it from the values below.</p></div>
       <div class="stl">
         <strong>Ready-to-print STL</strong>
-        <p>Studs, plate and bolt holes in one file. It prints <b>studs up</b> (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG. Flip it over to fit it: studs go down into the frame.</p>
+        <p>Studs, plate and screw holes in one file. It prints <b>studs up</b> (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG. Flip it over to fit it: studs go down into the frame.</p>
         <button id="dlPlate" class="primary" type="button">Download plate STL</button>
         <small id="stlNote">23 × 18 mm, 6 studs</small>
       </div>
@@ -132,7 +155,7 @@
         <div class="fusion-footer"><span>ⓘ&nbsp; Preview before committing</span><b>OK</b></div>
       </div>
       <div class="f-actions"><button id="copyRecipe" class="secondary" type="button">Copy all Fusion values</button><button id="printPage" class="secondary" type="button">Print / save reference sheet</button></div>
-      <p class="tip"><b>Sign rule:</b> These distances are absolute extents. If Fusion's preview goes <em>outside</em> your rectangle, put a minus sign in front of that distance. The correct direction is always <b>from the first stud toward the inside</b>. Bolt holes are not in the pattern: add them after the studs (the copied values include where).</p>
+      <p class="tip"><b>Sign rule:</b> These distances are absolute extents. If Fusion's preview goes <em>outside</em> your rectangle, put a minus sign in front of that distance. The correct direction is always <b>from the first stud toward the inside</b>. Screw holes are not in the pattern: add them after the studs (the copied values include where).</p>
     </section>
   </main>
 
@@ -140,8 +163,8 @@
     <div class="stepshead"><div><div class="overline">04 / Mount your board</div><h2 id="mount-title">The plate clicks into the grid. The board goes on top.</h2><p>Use whatever is in the drawer. These are the three ways the first Pip's boards are held on.</p></div></div>
     <figure class="mount-figure"><img src="img/mounting.svg" width="900" height="470" alt="Exploded side view: the frame grid at the bottom; the printed stud plate above it with studs pressing down into the grid and four bolts pointing up through the plate like prongs, their heads trapped between plate and frame; a spacer on each prong for room under the board; the board on the spacers; a nut on each prong."></figure>
     <div class="methods">
-      <div class="step"><span class="tag">Board has screw holes</span><strong>Bolts as prongs</strong><p>Push four bolts up through the plate from underneath, heads in the pockets. They stick up like prongs. Slide a <b>spacer</b> (or a stack of nuts, or a cut piece of straw) onto each one so the solder joints under the board have room, drop the board on, and finish with a nut. It is the same idea as the standoffs in a computer case.</p></div>
-      <div class="step"><span class="tag quick">In a hurry, or no holes</span><strong>Hot glue</strong><p>Turn off the bolt holes, print the plate, and glue the board straight onto it. Put the glue on the parts of the board with nothing underneath, or add a few blobs as feet if there are solder joints in the way. It holds well and peels off with a little rubbing alcohol.</p></div>
+      <div class="step"><span class="tag">Board has screw holes</span><strong>Bolts as prongs</strong><p>Push the bolts up through the plate from underneath, heads in the recesses. They stick up like prongs. Slide a <b>spacer</b> (or a stack of nuts, or a cut piece of straw) onto each one so the solder joints under the board have room, drop the board on, and finish with a nut. It is the same idea as the standoffs in a computer case.</p></div>
+      <div class="step"><span class="tag quick">In a hurry, or no holes</span><strong>Hot glue</strong><p>Leave out the board holes, print the plate, and glue the board straight onto it. Put the glue on the parts of the board with nothing underneath, or add a few blobs as feet if there are solder joints in the way. It holds well and peels off with a little rubbing alcohol.</p></div>
       <div class="step"><span class="tag extra">Optional</span><strong>Squishy TPU pads</strong><p>If you are not in a rush, print small washers in TPU and put them between the plate and the board. They take up a little vibration and stop a bolt from cracking a board. Honestly, they do not add much: bolts and spacers are plenty.</p></div>
     </div>
   </section>
@@ -193,45 +216,85 @@ function addCylinder(m, cx, cy, z0, z1, r) {
     m.tri([cx, cy, z0], lo[k], lo[j], [0, 0, -1]);
   }
 }
-// A W x L x T plate (z = 0..T) with round through-holes (radius r) and, if pd > 0, a pocket of radius rp and depth pd
-// opening on the top face (the stud side). One closed, watertight shell: the faces are cut on a grid so every hole
-// sits alone in a square cell whose only edge points are its four corners (no T-junctions anywhere).
-function addPlate(m, W, L, T, holes, r, rp, pd) {
-  const R = pd > 0 ? Math.max(r, rp) : r, eps = 1e-6;
-  let a = R + 1.0;
-  for (const h of holes) a = Math.min(a, h.x, W - h.x, h.y, L - h.y);
-  for (const h of holes) for (const g of holes) {
-    const dx = Math.abs(h.x - g.x), dy = Math.abs(h.y - g.y);
-    if (dx > eps && dx < 2 * a) a = dx / 2;
-    if (dy > eps && dy < 2 * a) a = dy / 2;
+// Every hole sits alone in its own square of the plate's faces (half-size a, at least holeNeed(R)). The squares never
+// overlap, so holes can go anywhere: the faces are cut on the grid of all square edges, and each square is filled by
+// zipping its outline to the hole's circle. One closed, watertight shell with no T-junctions.
+const holeR = h => (h.pd > 0 && h.rp > h.r ? h.rp : h.r);  // the widest part of a hole: the head recess if there is one
+const holeNeed = R => R + 0.1;
+function holeSquares(W, L, holes) {   // half-sizes of the squares, or { error } naming the hole that does not fit
+  const eps = 1e-6, need = holes.map(h => holeNeed(holeR(h)));
+  const a = holes.map((h, i) => Math.min(need[i] + 1.0, h.x, W - h.x, h.y, L - h.y));
+  for (let i = 0; i < holes.length; i++)
+    if (a[i] < need[i] - eps) return { error: `${holes[i].label || 'A hole'} is too close to the edge of the plate. Move it in a little.` };
+  for (let pass = 0; pass < 30; pass++) {
+    let changed = false;
+    for (let i = 0; i < holes.length; i++) for (let j = i + 1; j < holes.length; j++) {
+      const c = Math.max(Math.abs(holes[i].x - holes[j].x), Math.abs(holes[i].y - holes[j].y));
+      if (c >= a[i] + a[j] - eps) continue;
+      const slack = c - need[i] - need[j];
+      if (slack < -eps) return { error: `${holes[i].label || 'A hole'} and ${holes[j].label || 'another hole'} are too close together. Move one a little.` };
+      const ei = a[i] - need[i], ej = a[j] - need[j], f = Math.max(0, slack) / (ei + ej || 1);
+      a[i] = need[i] + ei * f; a[j] = need[j] + ej * f; changed = true;
+    }
+    if (!changed) break;
   }
-  if (holes.length && a < R + 0.3) throw new Error('A bolt hole is too close to the edge of the plate or to another hole.');
+  return { a };
+}
+// The face between a convex outline O (points sorted by angle around the hole c) and the hole's circle of radius r.
+// Each circle point joins an outline point that can see it past the circle, so no triangle crosses the hole.
+function zipRing(m, O, c, r, z, n) {
+  const TAU = 2 * Math.PI, N = O.length, C = circlePts(c.x, c.y, r, z), P = O.map(p => [p[0], p[1], z]);
+  const ang = p => { const t = Math.atan2(p[1] - c.y, p[0] - c.x); return t < 0 ? t + TAU : t; };
+  const th = O.map(ang), see = O.map(p => Math.acos(Math.min(1, r / Math.hypot(p[0] - c.x, p[1] - c.y))));
+  const vis = (i, k) => Math.abs(((TAU * k / SEG - th[i]) % TAU + TAU + Math.PI) % TAU - Math.PI) / see[i];  // <= 1: seen
+  let i = 0, k = 0, dO = 0, dC = 0;
+  for (let q = 1; q < N; q++) if (vis(q, 0) < vis(i, 0)) i = q;
+  const check = () => { if (vis(i, k) > 1 + 1e-9) throw new Error('Two holes are too close together to make this plate. Move one a little.'); };
+  check();
+  while (dO < N || dC < SEG) {      // step whichever way gives the better-seen new edge
+    const kn = (k + 1) % SEG, inx = (i + 1) % N;
+    if (dC < SEG && (dO === N || vis(i, kn) <= vis(inx, k))) { m.tri(P[i], C[k], C[kn], n); k = kn; dC++; }
+    else { m.tri(P[i], P[inx], C[k], n); i = inx; dO++; }
+    check();
+  }
+}
+// A W x L x T plate (z = 0..T) with round through-holes. Each hole: { x, y, r } and, if pd > 0 and rp > r, a recess of
+// radius rp and depth pd opening on the top face (the stud side), where the screw head goes.
+function addPlate(m, W, L, T, holes) {
+  const eps = 1e-6, sq = holeSquares(W, L, holes);
+  if (sq.error) throw new Error(sq.error);
   const uniq = v => v.sort((p, q) => p - q).filter((x, i, s) => i === 0 || x - s[i - 1] > eps);
-  const xs = uniq([0, W, ...holes.flatMap(h => [h.x - a, h.x + a])]);
-  const ys = uniq([0, L, ...holes.flatMap(h => [h.y - a, h.y + a])]);
-  const zTop = T, zStep = pd > 0 ? T - pd : T, up = [0, 0, 1], down = [0, 0, -1];
-  function ring(x0, y0, x1, y1, h, rad, z, n) {            // a square face with a round hole in its middle
-    const P = circlePts(h.x, h.y, rad, z), C = [[x1, y1, z], [x0, y1, z], [x0, y0, z], [x1, y0, z]];
-    for (let k = 0; k < SEG; k++) m.tri(P[k], P[(k + 1) % SEG], C[Math.floor((k + 0.5) * 4 / SEG)], n);
-    for (let q = 0; q < 4; q++) m.tri(C[(q + 3) % 4], C[q], P[q * SEG / 4], n);
-  }
+  const xs = uniq([0, W, ...holes.flatMap((h, i) => [h.x - sq.a[i], h.x + sq.a[i]])]);
+  const ys = uniq([0, L, ...holes.flatMap((h, i) => [h.y - sq.a[i], h.y + sq.a[i]])]);
+  const snap = (v, s) => s.reduce((b, x) => (Math.abs(x - v) < Math.abs(b - v) ? x : b), s[0]);
+  const boxes = holes.map((h, i) => ({ h, x0: snap(h.x - sq.a[i], xs), x1: snap(h.x + sq.a[i], xs), y0: snap(h.y - sq.a[i], ys), y1: snap(h.y + sq.a[i], ys) }));
+  const up = [0, 0, 1], down = [0, 0, -1];
   for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < ys.length; j++) {
-    const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
-    const h = holes.find(h => Math.abs(h.x - a - x0) < eps && Math.abs(h.x + a - x1) < eps && Math.abs(h.y - a - y0) < eps && Math.abs(h.y + a - y1) < eps);
-    if (h) { ring(x0, y0, x1, y1, h, pd > 0 ? rp : r, zTop, up); ring(x0, y0, x1, y1, h, r, 0, down); }
-    else { m.quad([x0,y0,zTop], [x1,y0,zTop], [x1,y1,zTop], [x0,y1,zTop], up); m.quad([x0,y0,0], [x1,y0,0], [x1,y1,0], [x0,y1,0], down); }
+    const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (boxes.some(b => cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1)) continue;
+    m.quad([x0,y0,T], [x1,y0,T], [x1,y1,T], [x0,y1,T], up); m.quad([x0,y0,0], [x1,y0,0], [x1,y1,0], [x0,y1,0], down);
+  }
+  for (const b of boxes) {
+    const h = b.h, O = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]];
+    for (const x of xs) if (x > b.x0 + eps && x < b.x1 - eps) O.push([x, b.y0], [x, b.y1]);
+    for (const y of ys) if (y > b.y0 + eps && y < b.y1 - eps) O.push([b.x0, y], [b.x1, y]);
+    const ang = p => { const t = Math.atan2(p[1] - h.y, p[0] - h.x); return t < 0 ? t + 2 * Math.PI : t; };
+    O.sort((p, q) => ang(p) - ang(q));
+    zipRing(m, O, h, h.pd > 0 && h.rp > h.r ? h.rp : h.r, T, up);
+    zipRing(m, O, h, h.r, 0, down);
   }
   for (const h of holes) {
-    const b0 = circlePts(h.x, h.y, r, 0), b1 = circlePts(h.x, h.y, r, zStep);
+    const pocket = h.pd > 0 && h.rp > h.r, zStep = pocket ? T - h.pd : T;
+    const b0 = circlePts(h.x, h.y, h.r, 0), b1 = circlePts(h.x, h.y, h.r, zStep);
     for (let k = 0; k < SEG; k++) {
       const j = (k + 1) % SEG, t = 2 * Math.PI * (k + 0.5) / SEG, inward = [-Math.cos(t), -Math.sin(t), 0];
       m.quad(b0[k], b0[j], b1[j], b1[k], inward);
     }
-    if (pd > 0) {
-      const p0 = circlePts(h.x, h.y, rp, zStep), p1 = circlePts(h.x, h.y, rp, zTop);
+    if (pocket) {
+      const p0 = circlePts(h.x, h.y, h.rp, zStep), p1 = circlePts(h.x, h.y, h.rp, T);
       for (let k = 0; k < SEG; k++) {
         const j = (k + 1) % SEG, t = 2 * Math.PI * (k + 0.5) / SEG;
-        m.quad(b1[k], b1[j], p0[j], p0[k], up);                       // the pocket's floor, where the head rests
+        m.quad(b1[k], b1[j], p0[j], p0[k], up);                       // the recess floor, where the head rests
         m.quad(p0[k], p0[j], p1[j], p1[k], [-Math.cos(t), -Math.sin(t), 0]);
       }
     }
@@ -243,6 +306,16 @@ function addPlate(m, W, L, T, holes, r, rp, pd) {
   for (let j = 0; j + 1 < ys.length; j++) {
     m.quad([0,ys[j],0], [0,ys[j+1],0], [0,ys[j+1],T], [0,ys[j],T], [-1,0,0]);
     m.quad([W,ys[j],0], [W,ys[j+1],0], [W,ys[j+1],T], [W,ys[j],T], [1,0,0]);
+  }
+}
+function addTube(m, cx, cy, z0, z1, ro, ri) {   // a stud with a screw hole down its middle
+  const o0 = circlePts(cx, cy, ro, z0), o1 = circlePts(cx, cy, ro, z1), i0 = circlePts(cx, cy, ri, z0), i1 = circlePts(cx, cy, ri, z1);
+  for (let k = 0; k < SEG; k++) {
+    const j = (k + 1) % SEG, t = 2 * Math.PI * (k + 0.5) / SEG, out = [Math.cos(t), Math.sin(t), 0];
+    m.quad(o0[k], o0[j], o1[j], o1[k], out);
+    m.quad(i0[k], i0[j], i1[j], i1[k], [-out[0], -out[1], 0]);
+    m.quad(o1[k], o1[j], i1[j], i1[k], [0, 0, 1]);
+    m.quad(o0[k], o0[j], i0[j], i0[k], [0, 0, -1]);
   }
 }
 function toSTL(T, name) {
@@ -261,17 +334,27 @@ function toSTL(T, name) {
   }
   return buf;
 }
-// The whole plate: studs (8 mm grid, centred) on top of the plate, bolt holes centred, studs that would hit a hole left out.
-function plateModel(p) {
-  const m = newMesh(), holes = p.holes || [], R = p.pd > 0 ? Math.max(p.r, p.rp) : p.r;
-  addPlate(m, p.W, p.L, p.T, holes, p.r, p.rp, p.pd);
-  let studs = 0, skipped = 0;
+// Which studs stay: a stud is left out if a board hole (or its head recess) is in its way, or if it has a screw hole
+// whose square would overlap a board hole's. Returns the studs kept and left out, and every hole the plate needs.
+function layoutPlate(p) {
+  const boards = p.holes || [], rs = p.rs || 0, kept = [], skipped = [];
   for (const s of p.studs) {
-    if (holes.some(h => Math.hypot(h.x - s.x, h.y - s.y) < p.d / 2 + R + 0.4)) { skipped++; continue; }
-    addCylinder(m, s.x, s.y, p.T - 0.2, p.T + p.h, p.d / 2);         // sunk 0.2 mm into the plate so the slicer joins them
-    studs++;
+    const inWay = boards.some(b => Math.hypot(b.x - s.x, b.y - s.y) < p.d / 2 + holeR(b) + 0.4) ||
+      (s.hole && boards.some(b => Math.max(Math.abs(b.x - s.x), Math.abs(b.y - s.y)) < holeNeed(holeR(b)) + holeNeed(rs) + 0.05));
+    (inWay ? skipped : kept).push(s);
   }
-  return { T: m.T, studs, skipped };
+  const holes = boards.concat(kept.filter(s => s.hole).map(s => ({ x: s.x, y: s.y, r: rs, rp: 0, pd: 0, label: 'A stud\'s screw hole' })));
+  return { kept, skipped, holes };
+}
+// The whole plate: studs (8 mm grid, centred) on top, board holes where the user put them, screw holes through studs.
+function plateModel(p) {
+  const m = newMesh(), lay = layoutPlate(p);
+  addPlate(m, p.W, p.L, p.T, lay.holes);
+  for (const s of lay.kept) {                                       // sunk 0.2 mm into the plate so the slicer joins them
+    if (s.hole) addTube(m, s.x, s.y, p.T - 0.2, p.T + p.h, p.d / 2, p.rs);
+    else addCylinder(m, s.x, s.y, p.T - 0.2, p.T + p.h, p.d / 2);
+  }
+  return { T: m.T, studs: lay.kept.length, skipped: lay.skipped.length };
 }
 function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d+0.2, with 1..5 dots to tell them apart
   // The dots sit on a thin handle beside each tab, below the tab's top face (z = 2.0), so nothing but the stud
@@ -298,12 +381,18 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   'use strict';
   const $=id=>document.getElementById(id);
   const W=$('plateWidth'),L=$('plateLength'),D=$('studSize'),H=$('studHeight'),TH=$('plateThick');
-  const HO=$('useHoles'),HX=$('holeX'),HY=$('holeY'),HD=$('holeD'),PD=$('pocketD'),PH=$('pocketH');
+  const BS=$('bSize'),BH=$('bHead'),BD=$('bHoleD'),BRD=$('bRecD'),BRH=$('bRecH'),SS=$('sSize'),SD=$('sHoleD'),svg=$('preview');
   const PITCH=8, MIN_CENTER_EDGE=3.5;
   const fmt=(v)=>Number(v).toFixed(2);
+  const short=v=>String(Number(Number(v).toFixed(2)));
   const read=el=>Number(el.value);
   const minEdge=diameter=>Math.max(MIN_CENTER_EDGE,diameter/2+0.35);
-  let current=null;
+  const key=(i,j)=>i+','+j, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), r2=v=>Math.round(v*100)/100;
+  // Common maker-kit screws. Head [diameter, height] in mm: ISO 7380 button head, ISO 4762 socket cap, ISO 7045 pan head.
+  // Printed sizes: the hole is the screw + 0.2 mm; the recess is the head + 0.5 mm wide and 0.3 mm deeper than the head.
+  const SCREWS={'M2':{hole:2.2,button:[3.5,1.3],socket:[3.8,2.0],pan:[4.0,1.6]},'M2.5':{hole:2.7,button:[4.7,1.5],socket:[4.5,2.5],pan:[5.0,2.1]},
+    'M3':{hole:3.2,button:[5.7,1.65],socket:[5.5,3.0],pan:[5.6,2.4]},'M4':{hole:4.3,button:[7.6,2.2],socket:[7.0,4.0],pan:[8.0,3.1]}};
+  let current=null, view=null, drag=null, sel=-1, bHoles=[], studHoles=new Set();
   function axisInfo(dim,diameter){
     if(!Number.isFinite(dim)||dim<=0||dim<diameter) return {count:0,inset:0,extent:0};
     const minInset=minEdge(diameter);
@@ -313,88 +402,114 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
     let extent=PITCH*(count-1), inset=(dim-extent)/2;
     return {count,inset,extent};
   }
-  function holeList(w,l){
-    if(!HO.checked) return [];
-    const sx=read(HX),sy=read(HY),out=[];
-    for(const dx of (sx>0?[-sx/2,sx/2]:[0])) for(const dy of (sy>0?[-sy/2,sy/2]:[0])) out.push({x:w/2+dx,y:l/2+dy});
-    return out;
+  function fitThickness(){if(bHoles.length&&read(BRH)>0&&read(TH)<read(BRH)+1.2)TH.value=(Math.ceil((read(BRH)+1.2)*10-1e-6)/10).toFixed(1);}
+  function applyBoardScrew(){
+    const s=SCREWS[BS.value];if(!s)return;
+    const hd=(s[BH.value]||s.button)[0],hh=(s[BH.value]||s.button)[1];
+    BD.value=s.hole.toFixed(1);BRD.value=(hd+0.5).toFixed(1);BRH.value=(Math.round((hh+0.3)*10)/10).toFixed(1);
+    fitThickness();
   }
   function calc(){
     const w=read(W),l=read(L),d=read(D),h=read(H),t=read(TH);
     if(![w,l,d,h,t].every(Number.isFinite)||w<=0||l<=0||d<=0||h<=0||t<=0||w>3000||l>3000||d>30){return {valid:false,message:'Enter valid, positive dimensions (plate sides up to 3000 mm, stud up to 30 mm).'};}
     if(w<d||l<d){return {valid:false,message:'The stud diameter is larger than one of your plate dimensions. Enlarge the plate or reduce the stud diameter.'};}
     const x=axisInfo(w,d),y=axisInfo(l,d);
-    const issues=[];
+    const issues=[],blockers=[];
     if(d>=PITCH)issues.push('Stud diameter is 8 mm or larger; neighboring studs will touch or overlap.');
     if(x.inset<minEdge(d)-.0001||y.inset<minEdge(d)-.0001)issues.push('This plate is very narrow; the first stud is close to an edge. Check the remaining material.');
     if(w>400||l>400)issues.push('Large design: the diagram may simplify some studs for display, but all computed quantities remain exact.');
-    const holes=holeList(w,l), r=read(HD)/2, rp=read(PD)/2, pd=read(PH);
-    let skipped=0;
+    const r=read(BD)/2,rp=read(BRD)/2,pd=read(BRH),rs=read(SD)/2;
+    const holes=bHoles.map((hh,i)=>({x:hh.x,y:hh.y,r,rp,pd,label:'Hole '+(i+1)}));
     if(holes.length){
-      if(!(r>0)||rp<0||pd<0||!Number.isFinite(rp)||!Number.isFinite(pd)) return {valid:false,message:'Check the bolt hole numbers.'};
-      if(pd>0&&rp<=r) issues.push('The head pocket must be wider than the hole; no pocket will be made.');
-      if(pd>0&&pd>t-0.8) issues.push(`The pocket is almost as deep as the plate: make the plate at least ${fmt(pd+1.6)} mm thick.`);
-      const R=(pd>0&&rp>r)?rp:r;
-      if(holes.some(hh=>hh.x-R<0.3||hh.x+R>w-0.3||hh.y-R<0.3||hh.y+R>l-0.3)) return {valid:false,message:'A bolt hole is outside the plate or touches its edge. Make the plate bigger or the hole spacing smaller.'};
-      for(let j=0;j<y.count;j++)for(let i=0;i<x.count;i++){const sx=x.inset+PITCH*i,sy=y.inset+PITCH*j;if(holes.some(hh=>Math.hypot(hh.x-sx,hh.y-sy)<d/2+R+0.4))skipped++;}
-      if(skipped&&x.count*y.count-skipped<2) issues.push('Almost every stud is in the way of a bolt hole: the plate will barely hold. Make it bigger than the board.');
+      if(!(r>0)||!(rp>=0)||!(pd>=0)) blockers.push('Check the board hole numbers.');
+      else{
+        if(pd>0&&rp<=r) issues.push('The head recess must be wider than the hole: no recess will be made.');
+        if(pd>0&&rp>r&&pd>t-0.6) blockers.push(`The recess is as deep as the plate: make the plate at least ${fmt(pd+1.2)} mm thick, or the recess shallower.`);
+      }
     }
-    return {valid:true,w,l,d,h,t,x,y,total:x.count*y.count,issues,holes,r,rp,pd:(pd>0&&rp>r)?pd:0,skipped};
+    const studs=[];
+    for(let j=0;j<y.count;j++)for(let i=0;i<x.count;i++)studs.push({x:x.inset+PITCH*i,y:y.inset+PITCH*j,i,j,hole:studHoles.has(key(i,j))});
+    const holed=studs.filter(s=>s.hole).length;
+    if(holed){
+      if(!(rs>0)) blockers.push('Check the stud screw hole size.');
+      else if(d/2-rs<0.3) blockers.push('The stud screw hole is as wide as the stud: use a smaller screw.');
+      else if(d/2-rs<0.8) issues.push(`The screw hole leaves only ${fmt(d/2-rs)} mm of wall around it in each stud: use a smaller screw if you can.`);
+    }
+    const lay=layoutPlate({d,studs,holes:blockers.length?[]:holes,rs:holed?rs:0});
+    if(!blockers.length){const sq=holeSquares(w,l,lay.holes);if(sq.error)blockers.push(sq.error);}
+    const skipped=lay.skipped.length;
+    if(skipped&&studs.length-skipped<2) issues.push('Almost every stud is in the way of a hole: the plate will barely hold. Make it bigger than the board.');
+    return {valid:true,w,l,d,h,t,x,y,total:studs.length,issues,blockers,holes,studs,lay,r,rp,pd:(pd>0&&rp>r)?pd:0,rs,skipped};
   }
   function refresh(){
     current=calc();
     renderPick();
+    syncHoleList();
     const good=current.valid;
     const warning=$('warning');
-    $('dlPlate').disabled=!good;
-    if(!good){warning.textContent=current.message;warning.classList.add('show');$('headline').textContent='Check inputs';$('count').textContent='';$('stlNote').textContent='';$('preview').innerHTML='<text x="350" y="265" text-anchor="middle" fill="#9b3b2c" font-size="18">Enter valid measurements to see your grid.</text>';['axis1Quantity','axis2Quantity','axis1Distance','axis2Distance','firstX','firstY'].forEach(k=>$(k).textContent='—');return;}
-    const {w,l,d,h,t,x,y,total,issues,holes,skipped}=current;
-    warning.textContent=issues.join(' ');warning.classList.toggle('show',issues.length>0);
+    $('dlPlate').disabled=!good||current.blockers.length>0;
+    svg.style.touchAction=bHoles.length?'none':'manipulation';
+    if(!good){warning.textContent=current.message;warning.classList.add('show');$('headline').textContent='Check inputs';$('count').textContent='';$('stlNote').textContent='';view=null;svg.innerHTML='<text x="350" y="265" text-anchor="middle" fill="#9b3b2c" font-size="18">Enter valid measurements to see your grid.</text>';['axis1Quantity','axis2Quantity','axis1Distance','axis2Distance','firstX','firstY'].forEach(k=>$(k).textContent='—');return;}
+    const {w,l,d,h,t,x,y,total,issues,blockers,holes,lay,skipped}=current;
+    const msgs=blockers.concat(issues);
+    warning.textContent=msgs.join(' ');warning.classList.toggle('show',msgs.length>0);
     $('headline').textContent=x.count+' × '+y.count;$('count').textContent=total+' total stud'+(total===1?'':'s')+(skipped?` (${skipped} left out for holes)`:'');
     $('axis1Quantity').textContent=x.count;$('axis2Quantity').textContent=y.count;
     $('axis1Distance').textContent=fmt(x.extent)+' mm';$('axis2Distance').textContent=fmt(y.extent)+' mm';
     $('firstX').textContent=fmt(x.inset)+' mm';$('firstY').textContent=fmt(y.inset)+' mm';
     $('stepPlate').textContent=fmt(w)+' × '+fmt(l)+' mm';$('stepStud').textContent=fmt(d)+' mm';$('stepThick').textContent=fmt(t)+' mm';$('stepH').textContent=fmt(h);
     $('stepFirst').textContent=fmt(x.inset)+' mm right, '+fmt(y.inset)+' mm down';
-    $('stlNote').textContent=`${fmt(w)} × ${fmt(l)} × ${fmt(t)} mm, ${total-skipped} studs`+(holes.length?`, ${holes.length} bolt holes Ø${fmt(current.r*2)}`:'');
+    const sh=lay.kept.filter(s=>s.hole).length;
+    $('stlNote').textContent=`${fmt(w)} × ${fmt(l)} × ${fmt(t)} mm, ${total-skipped} studs`+(holes.length?`, ${holes.length} board hole${holes.length>1?'s':''} Ø${fmt(current.r*2)}`:'')+(sh?`, ${sh} stud screw hole${sh>1?'s':''} Ø${fmt(current.rs*2)}`:'');
     document.querySelectorAll('.preset').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.w)===w&&Number(btn.dataset.l)===l));
     draw(current);
-    try{localStorage.setItem('legoifier-last',JSON.stringify({w,l,d,h,t,holes:HO.checked,hx:HX.value,hy:HY.value,hd:HD.value,pdia:PD.value,ph:PH.value}));}catch(e){}
+    try{localStorage.setItem('legoifier-last',JSON.stringify({w,l,d,h,t,bholes:bHoles,bsize:BS.value,bhead:BH.value,bhd:BD.value,brd:BRD.value,brh:BRH.value,shole:[...studHoles],ssize:SS.value,shd:SD.value}));}catch(e){}
   }
   function draw(m){
-    const {w,l,d,x,y,total,holes,r,rp,pd}=m;
-    const R=pd>0?rp:r;
-    const svg=$('preview');
+    const {w,l,d,x,y,total,holes,lay,rs,pd}=m;
     const plotW=552,plotH=410;
     const scale=Math.min(plotW/w,plotH/l),pxW=w*scale,pxL=l*scale;
     const left=(700-pxW)/2,top=(540-pxL)/2;
+    view={left,top,scale};
     const p1x=left+x.inset*scale,p1y=top+y.inset*scale;
     let elements=[];
     const f=n=>Number(n).toFixed(2);
-    const blocked=(sx,sy)=>holes.some(hh=>Math.hypot(hh.x-sx,hh.y-sy)<d/2+R+0.4);
+    const skipKeys=new Set(lay.skipped.map(s=>key(s.i,s.j)));
+    const screwMark=(cx,cy,dashed)=>'<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(1.6,rs*scale))+'" fill="#fff" stroke="#b4582f" stroke-width="1.6"'+(dashed?' stroke-dasharray="2 2" fill-opacity="0.4"':'')+'/>';
     elements.push('<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="none" stroke="#447d9b" stroke-width="1.2"/></marker><clipPath id="plateClip"><rect x="'+f(left)+'" y="'+f(top)+'" width="'+f(pxW)+'" height="'+f(pxL)+'"/></clipPath></defs>');
     elements.push('<rect x="'+f(left)+'" y="'+f(top)+'" width="'+f(pxW)+'" height="'+f(pxL)+'" rx="2" fill="#849ba4" fill-opacity="0.36" stroke="#617d8b" stroke-width="1.8"/>');
     const rad=d*scale/2;
     const skip=Math.max(1,Math.ceil(Math.sqrt(total/1400)));
     elements.push('<g clip-path="url(#plateClip)">');
     for(let j=0;j<y.count;j+=skip){for(let i=0;i<x.count;i+=skip){
-      const sx=x.inset+PITCH*i,sy=y.inset+PITCH*j,cx=left+sx*scale,cy=top+sy*scale;
+      const sx=x.inset+PITCH*i,sy=y.inset+PITCH*j,cx=left+sx*scale,cy=top+sy*scale,k=key(i,j),holed=studHoles.has(k);
       if(i===0&&j===0)continue;
-      if(blocked(sx,sy)){elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(0.6,rad))+'" stroke="#8aa1ac" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>');continue;}
+      if(skipKeys.has(k)){elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(0.6,rad))+'" stroke="#8aa1ac" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>');if(holed)elements.push(screwMark(cx,cy,true));continue;}
       elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(Math.max(0.6,rad))+'" stroke="#496f81" stroke-width="'+(scale<1.3?'.7':'1.8')+'" fill="#bed2da" fill-opacity="0.53"/>');
-      if(rad>3)elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="1.6" fill="#5d8290"/>');
+      if(holed)elements.push(screwMark(cx,cy,false));
+      else if(rad>3)elements.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="1.6" fill="#5d8290"/>');
     }}
-    for(const hh of holes){
-      const hx=left+hh.x*scale,hy=top+hh.y*scale;
-      if(pd>0)elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(rp*scale)+'" fill="none" stroke="#b4582f" stroke-width="1.3" stroke-dasharray="4 3"/>');
-      elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(Math.max(1.5,r*scale))+'" fill="#fff" stroke="#b4582f" stroke-width="2.2"/>');
-    }
+    holes.forEach((hh,i)=>{
+      const hx=left+hh.x*scale,hy=top+hh.y*scale,on=i===sel;
+      if(pd>0)elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(hh.rp*scale)+'" fill="#f3d9c9" fill-opacity="0.55" stroke="#b4582f" stroke-width="1.3" stroke-dasharray="4 3"/>');
+      elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(Math.max(1.5,hh.r*scale))+'" fill="#fff" stroke="#b4582f" stroke-width="'+(on?3:2.2)+'"/>');
+      if(on)elements.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(holeR(hh)*scale+6)+'" fill="none" stroke="#d9772f" stroke-width="1.6" stroke-dasharray="3 3"/>');
+    });
     elements.push('</g>');
-    const firstBlocked=blocked(x.inset,y.inset);
+    const firstKey=key(0,0),firstBlocked=skipKeys.has(firstKey);
     elements.push('<path d="M'+f(left)+' '+f(p1y)+' H'+f(p1x)+' V'+f(top)+'" stroke="#187fbe" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>');
     elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="'+f(Math.max(2,rad))+'" fill="#2f9ad1" fill-opacity="'+(firstBlocked?'.12':'.34')+'" stroke="#006eaf" stroke-width="3.4"'+(firstBlocked?' stroke-dasharray="5 4"':'')+'/>');
-    elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="3" fill="#084f7e"/>');
+    if(studHoles.has(firstKey))elements.push(screwMark(p1x,p1y,firstBlocked));
+    else elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="3" fill="#084f7e"/>');
     elements.push('<circle cx="'+f(p1x)+'" cy="'+f(p1y)+'" r="'+f(Math.max(9,rad+7))+'" fill="none" stroke="#1389ca" stroke-dasharray="4 5" stroke-width="1.6"/>');
+    const lab=(tx,ty,txt,anchor)=>'<text x="'+f(tx)+'" y="'+f(ty)+'" text-anchor="'+(anchor||'middle')+'" font-size="12.5" font-weight="800" fill="#a34a22" paint-order="stroke" stroke="#f4f7f8" stroke-width="4">'+txt+'</text>';
+    holes.forEach((hh,i)=>{const R=holeR(hh)*scale,hx=left+hh.x*scale,hy=top+hh.y*scale;elements.push(lab(hx+R*0.72+5,hy-R*0.72-3,String(i+1),'start'));});
+    if(sel>=0&&holes[sel]){
+      const hh=holes[sel],hx=left+hh.x*scale,hy=top+hh.y*scale;
+      elements.push('<path d="M'+f(left)+' '+f(hy)+' H'+f(hx)+' M'+f(hx)+' '+f(top)+' V'+f(hy)+'" stroke="#c4652f" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>');
+      elements.push(lab(left+(hx-left)/2,hy-6,short(hh.x)+' mm'));
+      elements.push(lab(hx-6,top+(hy-top)/2+4,short(hh.y)+' mm','end'));
+    }
     const topGuide=top-24;
     elements.push('<path d="M'+f(left)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left+pxW)+' '+f(topGuide)+' V'+f(top-12)+' M'+f(left)+' '+f(topGuide+6)+' H'+f(left+pxW)+'" stroke="#758e99" stroke-width="1.25" fill="none"/>');
     elements.push('<text x="'+f(left+pxW/2)+'" y="'+f(topGuide-5)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#304c5c" paint-order="stroke" stroke="#e5ecee" stroke-width="5">'+fmt(w)+' mm wide</text>');
@@ -411,9 +526,101 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
       elements.push('<path d="M'+f(xx)+' '+f(p1y)+' V'+f(endY)+'" stroke="#247fb3" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>');
       elements.push('<text x="'+f(xx+8)+'" y="'+f((p1y+endY)/2)+'" transform="rotate(90 '+f(xx+8)+' '+f((p1y+endY)/2)+')" text-anchor="middle" font-size="13" fill="#326f94">Extent '+fmt(y.extent)+' mm</text>');
     }
-    elements.push('<text x="350" y="528" text-anchor="middle" font-size="11" fill="#6c8491">Centers 8 mm apart · layout centered automatically · diagram drawn to scale'+(holes.length?' · dashed studs are left out':'')+'</text>');
+    elements.push('<text x="350" y="528" text-anchor="middle" font-size="11" fill="#6c8491">Centers 8 mm apart · layout centered automatically · diagram drawn to scale'+(lay.skipped.length?' · dashed studs are left out':'')+'</text>');
     svg.innerHTML=elements.join('');
   }
+  // ---- board holes: the list, the arrows, and dragging in the preview
+  function syncHoleList(){
+    const list=$('holeList');
+    if(list.children.length!==bHoles.length){
+      list.innerHTML=bHoles.map((h,i)=>`<li class="hrow" data-i="${i}"><button class="hnum" type="button" title="Select hole ${i+1}">${i+1}</button><label>X<input type="number" step="0.1" inputmode="decimal" data-k="x" aria-label="Hole ${i+1}: mm from the left edge"></label><label>Y<input type="number" step="0.1" inputmode="decimal" data-k="y" aria-label="Hole ${i+1}: mm from the top edge"></label><button class="hdel" type="button" title="Remove hole ${i+1}" aria-label="Remove hole ${i+1}">×</button></li>`).join('');
+    }
+    [...list.children].forEach((li,i)=>{li.classList.toggle('on',i===sel);li.querySelectorAll('input').forEach(inp=>{if(document.activeElement!==inp)inp.value=short(bHoles[i][inp.dataset.k]);});});
+    const has=sel>=0&&sel<bHoles.length;
+    $('nudge').hidden=!has;if(has)$('nudgeName').textContent='Hole '+(sel+1);
+    $('clearHoles').hidden=!bHoles.length;
+    const n=studHoles.size;
+    $('studHoleCount').textContent=n?`${n} stud${n>1?'s have':' has'} a screw hole.`:'None yet.';
+    $('clearStudHoles').hidden=!n;
+  }
+  function addHoleAt(x,y){bHoles.push({x:r2(x),y:r2(y)});sel=bHoles.length-1;fitThickness();refresh();}
+  function removeHole(i){bHoles.splice(i,1);sel=-1;refresh();}
+  function nudge(dx,dy,step){const h=bHoles[sel];if(!h)return;h.x=r2(h.x+dx*step);h.y=r2(h.y+dy*step);refresh();}
+  $('addHole').addEventListener('click',()=>{
+    const w=read(W),l=read(L);let x=w/2,y=l/2;
+    for(let n=0;n<12&&bHoles.some(h=>Math.hypot(h.x-x,h.y-y)<3);n++){x=Math.min(w-2,x+4);y=Math.min(l-2,y+4);}
+    addHoleAt(Math.round(x*2)/2,Math.round(y*2)/2);
+  });
+  $('add4').addEventListener('click',()=>{
+    const w=read(W),l=read(L),e=3.5;if(!(w>2*e&&l>2*e))return;
+    [[e,e],[w-e,e],[e,l-e],[w-e,l-e]].forEach(([x,y])=>bHoles.push({x:r2(x),y:r2(y)}));
+    sel=bHoles.length-4;fitThickness();refresh();
+  });
+  $('clearHoles').addEventListener('click',()=>{bHoles=[];sel=-1;refresh();});
+  $('clearStudHoles').addEventListener('click',()=>{studHoles.clear();refresh();});
+  $('holeList').addEventListener('input',e=>{
+    const inp=e.target.closest('input');if(!inp)return;
+    const i=Number(inp.closest('.hrow').dataset.i),v=Number(inp.value);
+    if(inp.value!==''&&Number.isFinite(v)){bHoles[i][inp.dataset.k]=v;sel=i;refresh();}
+  });
+  $('holeList').addEventListener('focusin',e=>{const li=e.target.closest('.hrow');if(li&&sel!==Number(li.dataset.i)){sel=Number(li.dataset.i);refresh();}});
+  $('holeList').addEventListener('click',e=>{
+    const li=e.target.closest('.hrow');if(!li)return;const i=Number(li.dataset.i);
+    if(e.target.closest('.hdel'))removeHole(i);else if(e.target.closest('.hnum')){sel=i;refresh();}
+  });
+  $('nudge').addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(b)nudge(Number(b.dataset.dx),Number(b.dataset.dy),Number($('nudgeStep').value));});
+  function toMM(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return {x:(q.x-view.left)/view.scale,y:(q.y-view.top)/view.scale};}
+  function hitHole(p){
+    let best=-1,bd=Infinity;
+    (current.holes||[]).forEach((hh,i)=>{const dd=Math.hypot(hh.x-p.x,hh.y-p.y);if(dd<=Math.max(holeR(hh),10/view.scale)&&dd<bd){bd=dd;best=i;}});
+    return best;
+  }
+  function hitStud(p){
+    const c=current,i=Math.round((p.x-c.x.inset)/PITCH),j=Math.round((p.y-c.y.inset)/PITCH);
+    if(i<0||j<0||i>=c.x.count||j>=c.y.count)return null;
+    return Math.hypot(c.x.inset+PITCH*i-p.x,c.y.inset+PITCH*j-p.y)<=Math.max(c.d/2,6/view.scale)?{i,j}:null;
+  }
+  const ready=()=>view&&current&&current.valid;
+  svg.addEventListener('pointerdown',e=>{
+    if(!ready()||e.button>0)return;
+    const p=toMM(e),hi=hitHole(p);
+    if(hi>=0){sel=hi;drag={i:hi,dx:bHoles[hi].x-p.x,dy:bHoles[hi].y-p.y};try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.focus({preventScroll:true});e.preventDefault();refresh();return;}
+    drag={stud:hitStud(p),cx:e.clientX,cy:e.clientY};
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!ready())return;
+    const p=toMM(e);
+    if(drag&&drag.i!=null){
+      const h=bHoles[drag.i],st=e.altKey?0.01:0.1;
+      h.x=r2(clamp(Math.round((p.x+drag.dx)/st)*st,0,current.w));h.y=r2(clamp(Math.round((p.y+drag.dy)/st)*st,0,current.l));
+      refresh();return;
+    }
+    if(e.pointerType==='mouse')svg.style.cursor=hitHole(p)>=0?'grab':(hitStud(p)?'pointer':'');
+  });
+  svg.addEventListener('pointerup',e=>{
+    const dd=drag;drag=null;
+    if(!dd||dd.i!=null||!ready()||Math.hypot(e.clientX-dd.cx,e.clientY-dd.cy)>6)return;
+    if(dd.stud){const k=key(dd.stud.i,dd.stud.j);if(studHoles.has(k))studHoles.delete(k);else studHoles.add(k);}else sel=-1;
+    refresh();
+  });
+  svg.addEventListener('pointercancel',()=>{drag=null;});
+  svg.addEventListener('dblclick',e=>{
+    if(!ready())return;const p=toMM(e);
+    if(hitHole(p)>=0||p.x<0||p.y<0||p.x>current.w||p.y>current.l)return;
+    addHoleAt(Math.round(p.x*2)/2,Math.round(p.y*2)/2);
+  });
+  svg.addEventListener('keydown',e=>{
+    if(sel<0)return;
+    const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(mv){e.preventDefault();nudge(mv[0],mv[1],e.shiftKey?1:Number($('nudgeStep').value));}
+    else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeHole(sel);}
+    else if(e.key==='Escape'){sel=-1;refresh();}
+  });
+  BS.addEventListener('change',()=>{applyBoardScrew();refresh();});
+  BH.addEventListener('change',()=>{if(BS.value==='custom')BS.value='M3';applyBoardScrew();refresh();});
+  [BD,BRD,BRH].forEach(inp=>inp.addEventListener('input',()=>{BS.value='custom';}));
+  SS.addEventListener('change',()=>{const s=SCREWS[SS.value];if(s)SD.value=s.hole.toFixed(1);refresh();});
+  SD.addEventListener('input',()=>{SS.value='custom';});
   // Calibration strips have fixed sizes, so a tab's dots always mean the same diameter, whenever it was printed.
   const STRIPS={std:{c:5.00,mark:0,name:'standard'},big:{c:5.50,mark:1,name:'bigger (+)'},small:{c:4.50,mark:-1,name:'smaller (−)'}};
   const CS=$('calStrip');
@@ -437,7 +644,8 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
     if(!current||!current.valid)return;
     const c=current;
     try{
-      const res=plateModel({W:c.w,L:c.l,T:c.t,d:c.d,h:c.h,studs:studsOf(c),holes:c.holes,r:c.r,rp:c.rp,pd:c.pd});
+      if(c.blockers.length)return;
+      const res=plateModel({W:c.w,L:c.l,T:c.t,d:c.d,h:c.h,studs:c.studs,holes:c.holes,rs:c.rs});
       save(res.T,`pip-plate-${c.w}x${c.l}mm-${c.x.count}x${c.y.count}.stl`);
     }catch(e){const w=$('warning');w.textContent=e.message;w.classList.add('show');}
   });
@@ -445,7 +653,7 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   $('dlTest').addEventListener('click',()=>{
     const d=read(D),h=read(H);if(!(d>0&&d<8&&h>0))return;
     const x=axisInfo(16,d),y=axisInfo(16,d);
-    save(plateModel({W:16,L:16,T:2.4,d,h,studs:studsOf({x,y}),holes:[],r:0,rp:0,pd:0}).T,`pip-test-2x2-stud-${fmt(d)}mm.stl`);
+    save(plateModel({W:16,L:16,T:2.4,d,h,studs:studsOf({x,y}),holes:[]}).T,`pip-test-2x2-stud-${fmt(d)}mm.stl`);
   });
   async function clipboardCopy(s){
     let copied=false;
@@ -459,29 +667,41 @@ function calibrationModel(d, h, mark) {  // five snap-off tabs: stud d-0.2 ... d
   document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const s=$(btn.dataset.copy).textContent;btnFeedback(btn,await clipboardCopy(s));}));
   $('copyRecipe').addEventListener('click',async()=>{
     if(!current||!current.valid)return;
-    const {w,l,d,h,t,x,y,total,holes,r,rp,pd,skipped}=current;
+    const {w,l,d,h,t,x,y,total,holes,lay,r,rp,pd,rs,skipped}=current;
     let recipe=`LEGO-ifier — Fusion 360 Sketch Rectangular Pattern\nPlate: ${fmt(w)} mm wide × ${fmt(l)} mm long × ${fmt(t)} mm thick\nFirst circle: Ø${fmt(d)} mm\nFirst center: ${fmt(x.inset)} mm from LEFT, ${fmt(y.inset)} mm from TOP\nObjects: select first circle\nDistribution: Extent\nDirection 1 / Horizontal: Quantity ${x.count}, Distance ${fmt(x.extent)} mm\nDirection 2 / Vertical: Quantity ${y.count}, Distance ${fmt(y.extent)} mm\nDirection: One Direction for both; arrows must point right and down from the first circle. Reverse distance sign if preview goes outside.\nResult: ${x.count} × ${y.count} = ${total} studs; 8.00 mm center spacing\nThen Finish Sketch → Extrude circle profiles outward ${fmt(h)} mm using Join.`;
     if(holes.length){
-      recipe+=`\nBolt holes: Ø${fmt(r*2)} mm through, centers at `+holes.map(hh=>`(${fmt(hh.x)} from LEFT, ${fmt(hh.y)} from TOP)`).join(', ');
-      if(pd>0)recipe+=`\nHead pockets on the stud side: Ø${fmt(rp*2)} mm, ${fmt(pd)} mm deep.`;
-      if(skipped)recipe+=`\nRemove the ${skipped} studs that overlap a hole or pocket (within ${fmt(d/2+(pd>0?rp:r)+0.4)} mm of its center).`;
+      recipe+=`\nBoard holes (as seen from the board side; sketching on the stud face, measure from the RIGHT edge instead of the left): Ø${fmt(r*2)} mm through, centers at `+holes.map(hh=>`(${fmt(hh.x)} from LEFT, ${fmt(hh.y)} from TOP)`).join(', ');
+      if(pd>0)recipe+=`\nScrew head recesses on the stud side: Ø${fmt(rp*2)} mm, ${fmt(pd)} mm deep.`;
     }
+    const sh=lay.kept.filter(s=>s.hole);
+    if(sh.length)recipe+=`\nScrew holes through studs: Ø${fmt(rs*2)} mm through stud and plate, at `+sh.map(s=>`(${fmt(s.x)} from LEFT, ${fmt(s.y)} from TOP)`).join(', ');
+    if(skipped)recipe+=`\nLeave out the ${skipped} stud${skipped>1?'s':''} in the way of a hole (dashed in the preview): `+lay.skipped.map(s=>`(${fmt(s.x)}, ${fmt(s.y)})`).join(', ');
     const btn=$('copyRecipe'),old=btn.textContent;btn.textContent=(await clipboardCopy(recipe))?'Copied to clipboard ✓':'Copy unavailable — use the values above';setTimeout(()=>btn.textContent=old,2000);
   });
-  $('swap').addEventListener('click',()=>{let s=W.value;W.value=L.value;L.value=s;s=HX.value;HX.value=HY.value;HY.value=s;refresh();});
+  $('swap').addEventListener('click',()=>{   // a quarter turn clockwise: the holes turn with the plate
+    const l=read(L),yc=current&&current.valid?current.y.count:0;let s=W.value;W.value=L.value;L.value=s;
+    bHoles=bHoles.map(h=>({x:r2(l-h.y),y:h.x}));
+    studHoles=new Set([...studHoles].map(k=>{const [i,j]=k.split(',').map(Number);return key(yc-1-j,i);}));refresh();});
   $('printPage').addEventListener('click',()=>window.print());
-  HO.addEventListener('change',()=>{
-    $('holeFields').hidden=!HO.checked;
-    if(HO.checked){
-      if(read(HX)>read(W)-7)HX.value=Math.max(0,read(W)-7).toFixed(1);
-      if(read(HY)>read(L)-7)HY.value=Math.max(0,read(L)-7).toFixed(1);
-      if(read(PH)>0&&read(TH)<read(PH)+1.6)TH.value=(read(PH)+1.8).toFixed(1);
-    }
-    refresh();
-  });
-  [W,L,D,H,TH,HX,HY,HD,PD,PH].forEach(inp=>inp.addEventListener('input',refresh));
+  [W,L,D,H,TH,BD,BRD,BRH,SD].forEach(inp=>inp.addEventListener('input',refresh));
   document.querySelectorAll('.preset').forEach(btn=>btn.addEventListener('click',()=>{W.value=btn.dataset.w;L.value=btn.dataset.l;refresh();}));
-  try{const s=JSON.parse(localStorage.getItem('legoifier-last')||'null');if(s&&Number(s.w)>0&&Number(s.l)>0&&Number(s.d)>0){W.value=s.w;L.value=s.l;D.value=s.d;if(Number(s.h)>0)H.value=s.h;if(Number(s.t)>0)TH.value=s.t;if(s.hx!=null){HX.value=s.hx;HY.value=s.hy;HD.value=s.hd;PD.value=s.pdia;PH.value=s.ph;}HO.checked=!!s.holes;$('holeFields').hidden=!HO.checked;}}catch(e){}
+  try{
+    const s=JSON.parse(localStorage.getItem('legoifier-last')||'null'),has=(el,v)=>[...el.options].some(o=>o.value===v);
+    if(s&&Number(s.w)>0&&Number(s.l)>0&&Number(s.d)>0){
+      W.value=s.w;L.value=s.l;D.value=s.d;if(Number(s.h)>0)H.value=s.h;if(Number(s.t)>0)TH.value=s.t;
+      if(Array.isArray(s.bholes)){
+        bHoles=s.bholes.filter(h=>h&&Number.isFinite(+h.x)&&Number.isFinite(+h.y)).map(h=>({x:+h.x,y:+h.y}));
+        if(has(BS,s.bsize))BS.value=s.bsize;if(has(BH,s.bhead))BH.value=s.bhead;
+        if(s.bhd!=null)BD.value=s.bhd;if(s.brd!=null)BRD.value=s.brd;if(s.brh!=null)BRH.value=s.brh;
+      }else if(s.holes&&s.hx!=null){   // saved by the older page: four holes in a centred rectangle
+        const sx=+s.hx,sy=+s.hy;
+        for(const dx of (sx>0?[-sx/2,sx/2]:[0]))for(const dy of (sy>0?[-sy/2,sy/2]:[0]))bHoles.push({x:r2(+s.w/2+dx),y:r2(+s.l/2+dy)});
+        BS.value='custom';BD.value=s.hd;BRD.value=s.pdia;BRH.value=s.ph;
+      }
+      if(Array.isArray(s.shole))studHoles=new Set(s.shole.filter(k=>/^\d+,\d+$/.test(k)));
+      if(has(SS,s.ssize))SS.value=s.ssize;if(s.shd!=null)SD.value=s.shd;
+    }
+  }catch(e){}
   refresh();
 })();
 </script>

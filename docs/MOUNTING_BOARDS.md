@@ -7,7 +7,7 @@ size, with the **LEGO-ifier**:
 - Online: `legoifier.html` on the project's web page (the same folder as the main page).
 - In this repo: [`site/legoifier.html`](../site/legoifier.html). Open it in any browser. It works offline.
 
-It gives you a ready-to-print **STL** (plate, studs and bolt holes), or the exact values to draw the plate yourself
+It gives you a ready-to-print **STL** (plate, studs and screw holes), or the exact values to draw the plate yourself
 in Fusion 360.
 
 ![How a board mounts on Pip: bolts become prongs](../site/img/mounting.svg)
@@ -35,11 +35,17 @@ on its printer. Yours may need 4.9 or 5.1.
 ## 2. Make the plate
 
 - **Width and length:** the board's size, or a little bigger. Bigger plates hold better.
-- **Bolt holes:** if the board has mounting holes, tick *Bolt holes* and enter the hole spacing (centre to centre),
-  from the board's drawing or a ruler. Hole size: 2.2 mm for M2 bolts, 2.7 for M2.5, 3.2 for M3.
-- **Head pocket:** a recess on the stud side for each bolt head, so the plate still sits flat on the frame. Make the
-  plate about 1.6 mm thicker than the pocket is deep (the tool does this for you).
-- Studs that would hit a hole are left out automatically.
+- **Board mounting holes:** if the board has screw holes, add one hole per board hole (**Add a hole**, or **4 near
+  the corners** to start from a usual layout) and put each where the board's hole is: drag it in the preview, nudge it
+  with the arrows or the arrow keys, or type X and Y (its centre from the plate's left and top edges, looking at the
+  top of the board). The holes can be anywhere: one side only, uneven, three instead of four.
+- **Screw size:** pick M2, M2.5, M3 or M4 and the head (button, socket cap or pan head) and the tool fills in the
+  hole (screw + 0.2 mm), the head recess (head + 0.5 mm) and its depth (head height + 0.3 mm), from the ISO head
+  sizes. Every number can be changed. The recess sits on the stud side, so the screw head never stops the plate
+  sitting flat on Pip; the plate is made at least 1.2 mm thicker than the recess is deep.
+- **Screws through studs:** click studs in the preview to put a screw hole (2.2 mm for M2) down their middle, to
+  bolt the plate to Pip's frame with a screw and nut for a stronger, permanent hold.
+- Studs that would hit a hole or a head recess are left out automatically (dashed in the preview).
 - Print it studs up (the board side flat on the bed): 0.2 mm layers, 3 walls, PLA or PETG.
 
 ## 3. Mount the board
@@ -50,7 +56,7 @@ Use whatever is in the drawer. The first Pip uses all three of these.
 
 It is the same idea as the standoffs in a computer case:
 
-1. Push four bolts up through the plate from underneath, heads in the pockets. The heads end up trapped between the
+1. Push the bolts up through the plate from underneath, heads in the recesses. The heads end up trapped between the
    plate and the frame, and the bolts stick straight up like prongs.
 2. Slide a **spacer** onto each prong: a nylon or brass spacer, a stack of nuts, or a short piece of drinking straw.
    The spacers leave room for the solder joints and pins on the underside of the board.
@@ -64,7 +70,7 @@ It is the same idea as the standoffs in a computer case:
 
 ### Hot glue (in a hurry, or no screw holes)
 
-Turn off the bolt holes, print the plate, and glue the board straight onto it. Put the glue where the board has
+Leave out the board holes, print the plate, and glue the board straight onto it. Put the glue where the board has
 nothing underneath, or add a few blobs as feet if there are solder joints in the way. It holds well, and peels off
 with a little rubbing alcohol when you want the board back.
 
@@ -77,7 +83,10 @@ spacers are plenty.
 ## For developers: how the STL is made
 
 The LEGO-ifier builds the mesh in the browser with no libraries (`site/legoifier.html`, between `GEOMETRY START` and
-`GEOMETRY END`). The plate is one closed shell: its faces are cut on a grid so that each hole sits alone in a square
-cell, so there are no T-junctions. The studs are separate closed cylinders sunk 0.2 mm into the plate, which every
+`GEOMETRY END`). The plate is one closed shell. Every hole gets its own square of the plate's faces (at least 0.1 mm
+wider than the hole or its recess, never overlapping another hole's square), the faces are cut on the grid of all
+square edges, and each square is filled by zipping its outline to the hole's circle, so that every edge from the
+outline reaches a circle point it can see past the circle. That is why holes can go anywhere, with no T-junctions.
+The studs are separate closed cylinders (tubes, for studs with a screw hole) sunk 0.2 mm into the plate, which every
 slicer merges. If you change that code, check that every edge is shared by exactly two triangles, in opposite
 directions, and that the volume is right. Keep the page a single file that works offline.
