@@ -7,6 +7,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .core import ROOT
+
 KNOWN_USB = {
     "05e3:0610": "USB hub (Genesys GL850)",
     "3938:1300": "onn. webcam",
@@ -22,8 +24,11 @@ class SysInfo:
         self._net = (False, 0)
 
     def cpu_pct(self):
-        with open("/proc/stat") as f:
-            v = [int(x) for x in f.readline().split()[1:]]
+        try:
+            with open("/proc/stat") as f:
+                v = [int(x) for x in f.readline().split()[1:]]
+        except OSError:                     # Android hides the whole computer's CPU from apps: robotd's own share then
+            return self._own_cpu()
         idle, total = v[3] + v[4], sum(v)
         if not self._prev:
             self._prev = (idle, total)
@@ -31,6 +36,27 @@ class SysInfo:
         di, dt = idle - self._prev[0], total - self._prev[1]
         self._prev = (idle, total)
         return 100.0 * (1 - di / dt) if dt else 0.0
+
+    def _own_cpu(self):
+        t, w = sum(os.times()[:2]), time.monotonic()
+        prev, self._own = getattr(self, "_own", None), (t, w)
+        if not prev or w == prev[1]:
+            return 0.0
+        return 100.0 * (t - prev[0]) / (w - prev[1]) / (os.cpu_count() or 1)
+
+    @staticmethod
+    def uptime():
+        try:
+            return int(float(open("/proc/uptime").read().split()[0]))
+        except OSError:                     # Android: the time since boot from the clock instead
+            return int(time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)))
+
+    @staticmethod
+    def load():
+        try:
+            return [round(x, 2) for x in os.getloadavg()]
+        except (OSError, AttributeError):   # Android: no load average for apps
+            return []
 
     @staticmethod
     def temp():
@@ -65,6 +91,10 @@ class SysInfo:
                     out[p[1]] = p[3].split("/")[0]
         except Exception:
             pass
+        if not out:                         # no `ip` (Android): the address that reaches the network
+            from roboos.device import local_ip
+            if local_ip():
+                out["wlan0"] = local_ip()
         SysInfo._ips = (dict(out), time.time())
         return out
 
@@ -81,13 +111,13 @@ class SysInfo:
 
     def status(self):
         mu, mt = self.mem()
-        du = shutil.disk_usage("/")
+        du = shutil.disk_usage(ROOT)
         return {
             "host": socket.gethostname(), "cpu": round(self.cpu_pct(), 1), "temp": round(self.temp(), 1),
             "mem_used": round(mu), "mem_total": round(mt),
             "disk_used": round(du.used / 1e9, 2), "disk_total": round(du.total / 1e9, 2),
-            "load": [round(x, 2) for x in os.getloadavg()],
-            "up": int(float(open("/proc/uptime").read().split()[0])), "ips": self.ips(), "net": self.internet(),
+            "load": self.load(),
+            "up": self.uptime(), "ips": self.ips(), "net": self.internet(),
         }
 
 
@@ -111,8 +141,58 @@ def usb_devices():
     return devs
 
 
+def phone_inventory(robot):
+    """inventory() on a phone (Pip Mobile): the phone's own parts, then what is plugged into it."""
+    from roboos import device
+    items = []
+
+    def add(name, status, detail, info="", k=""):
+        items.append({"n": name, "s": status, "d": detail, "info": info, "k": k})
+
+    st = robot.sys.status()
+    ph = getattr(robot, "phone", None)
+    caps = ph.page_caps if ph else {}
+    temp = f", {st['temp']:.0f}C" if st.get("temp") else ""
+    add(f"Phone (brain): {device.board()}", "ok", f"{st['mem_total']} MB{temp}", "Android, Termux. docs/ANDROID.md.", "pi")
+    page = bool(ph and ph.screen and ph.screen.connected)
+    add("Face page (phone screen)", "ok" if page else "warn", "connected" if page else "not open: http://127.0.0.1:8081/",
+        "The face, menu and RoboOS in the phone's browser (roboos/webscreen.py).", "cyd")
+    add("Camera (phone)", "ok" if caps.get("cam") else "missing", f"{(robot.cfg.get('phone') or {}).get('camera', 'user')} camera",
+        "Runs only while Pip uses it; Chrome asks for permission the first time.", "cam")
+    add("Microphone (phone)", "ok" if caps.get("mic") else "missing", "push-to-talk; speech is heard by a cloud model")
+    add("Speaker (phone)", "ok" if page else "warn", "the phone's speaker, through the face page", "", "spk")
+    imu = robot.imu
+    add("Motion sensor (phone)", "ok" if imu.source and time.time() - imu.last < 2 else "missing",
+        f"{imu.source or '-'}, {imu.hz:.0f} Hz", f"pitch {imu.pitch:.1f} roll {imu.roll:.1f}. "
+        "Tilt, bumps and driving use it; wheelies need an IMU on the motor board.", "imu")
+    hd = imu.snapshot()["hdg"]
+    add("Compass (phone)", "ok" if hd is not None else "missing",
+        f"{hd:.0f} deg, front of the {imu.compass_of}" if hd is not None else "no heading yet",
+        "Magnetometer through the face page (Chrome, deviceorientationabsolute). Wave the phone in a figure 8 if it drifts.")
+    bt = getattr(robot, "battery", None)
+    if bt:
+        add("Battery (phone)", {"ok": "ok", "charging": "ok", "low": "warn", "crit": "warn"}.get(getattr(bt, "state", ""), "unknown"),
+            bt.short(), "", "power")
+    mi = robot.motor
+    drv = "board=drv8833" in (mi.fw or "")
+    add("RP2040 motor controller" + (" (DRV8833)" if drv else ""), "ok" if mi.up else "missing",
+        (mi.fw or "not plugged in (USB OTG)")[:46], "Through the USB bridge (tools/android/usb_bridge.py).", "rp")
+    enc = mi.enc if drv else None
+    if drv:
+        fresh = bool(enc) and time.time() - enc["t"] < 2
+        add("Wheel encoders (2)", "ok" if fresh else "warn",
+            f"A {enc['count'][0]} ({enc['cps'][0]:.0f}/s), B {enc['count'][1]} ({enc['cps'][1]:.0f}/s)" if enc else "no counts yet",
+            "Encoder 1 = motor A (GP5/GP6), encoder 2 = motor B (GP7/GP8); ~8200 counts/s at full power.")
+    for k, v in (st.get("ips") or {}).items():
+        add(f"Network {k}", "ok", v)
+    return items
+
+
 def inventory(robot):
     """Build the device list shown on the dashboard. Status: ok / warn / missing / planned / unknown."""
+    from roboos import device
+    if device.ANDROID:
+        return phone_inventory(robot)
     usb = {d["id"]: d for d in usb_devices()}
     last = robot.store.last_tests()
     items = []
@@ -126,7 +206,7 @@ def inventory(robot):
         items.append({"n": name, "s": status, "d": detail, "info": info, "k": k})
 
     st = robot.sys.status()
-    add("Orange Pi Zero (brain)", "ok", f"H2+ 512MB, {st['temp']:.0f}C, load {st['load'][0]}",
+    add("Orange Pi Zero (brain)", "ok", f"H2+ 512MB, {st['temp']:.0f}C, load {(st['load'] or ['?'])[0]}",
         "Allwinner H2+, Armbian. I2C bus 0 on header pins 3/5 at 25 kHz.")
     add("USB hub", "ok" if "05e3:0610" in usb else "missing", "Genesys 05e3:0610 on main USB port")
     cam_ok = "3938:1300" in usb and robot.cam.present

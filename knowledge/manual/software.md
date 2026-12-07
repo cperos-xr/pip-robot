@@ -8,6 +8,15 @@
 - **Cloudflare Tunnel** (`cloudflared` service, optional) publishes port 8080 at the robot's public address (config `web.public_url`).
 - An **MCP server** (`mcp/robot_mcp.py`) lets Claude Code on the owner's PC use the robot as tools.
 
+## On an Android phone (Pip Mobile)
+
+robotd can also run on an old Android phone in Termux (`docs/ANDROID.md`). Then the code is in `~/robot`, robotd is a
+runit service (`sv restart robotd`; `systemctl` is a shim in `tools/android/bin/`), the face and touchscreen are a web
+page in the phone's browser (`roboos/webscreen.py`, port 8081, 127.0.0.1 only), the camera, microphone, motion sensor
+and battery are the phone's (`robotd/phone.py`), and USB boards come through `tools/android/usb_bridge.py` as
+pseudo-terminals in `data/dev/serial/by-id/`. `roboos.device.ANDROID` tells the code which one it is on. No root:
+Wi-Fi, Bluetooth, reboot and power belong to Android, and firmware is flashed from a computer.
+
 ## Folders in /root/robot
 
 | Path | What is inside |

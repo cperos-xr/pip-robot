@@ -20,6 +20,7 @@
 | Provider | Status | Notes |
 |---|---|---|
 | OpenRouter | **works**, default | One key, hundreds of models. Key: `OPENROUTER_API_KEY` in `data/secrets.env`. |
+| Claude plan (Claude Code) | works where `claude` is installed and signed in | "Opus / Sonnet / Haiku (Claude plan)": the owner's Claude subscription, no API key. robotd runs `claude -p` per turn with only the brain's tools (robotd/claude_code.py, robotd/brain_mcp.py). Sonnet for most things, Opus picked by hand. Speech-to-text still needs OpenRouter. |
 | Anthropic (direct Claude API) | **no credit** | Key exists but the account has no credit. These models are marked unavailable. |
 | Offline | always | Simple built-in answers, no AI. |
 

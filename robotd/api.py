@@ -195,6 +195,22 @@ class Api(threading.Thread):
                     return self.headers.get("CF-Connecting-IP") or peer
                 return peer
 
+            def _brain_tool(self, p, body):
+                """The brain's tools for a Claude plan turn (robotd/brain_mcp.py, started by `claude -p`). Only from this
+                computer (not through the tunnel) and only with the token of the turn that is running."""
+                want = r.brain.cc_token
+                tok = self.headers.get("X-Brain-Turn") or ""
+                local = self.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1") and not self.headers.get("CF-Connecting-IP")
+                if not (local and want and tok and secrets.compare_digest(tok.encode("utf-8", "replace"), want.encode())):
+                    return self._send(403, {"error": "no Claude turn is running"})
+                if p == "/api/brain/tools":
+                    return self._send(200, {"tools": r.brain.cc_tool_list()})
+                try:
+                    data = json.loads(body or b"{}")
+                except ValueError:
+                    return self._send(400, {"error": "bad json"})
+                return self._send(200, {"content": r.brain.cc_call(str(data.get("name", "")), data.get("input") or {})})
+
             def _cookie(self, role):
                 val, age = api.auth.make_cookie(role)
                 https = self.headers.get("X-Forwarded-Proto") == "https" or '"https"' in (self.headers.get("CF-Visitor") or "")
@@ -625,6 +641,8 @@ class Api(threading.Thread):
                         r.log(f"web sign-in: {n} wrong passwords in a row from one address; it now has to wait between tries", "warn")
                     time.sleep(1.0)  # slow down guessing
                     return self._page("login.html", ERR="Wrong password.")
+                if p in ("/api/brain/tools", "/api/brain/tool"):
+                    return self._brain_tool(p, body)
                 role = self._role(q)
                 if role != "owner":
                     return self._send(401 if not role else 403, {"error": "owner sign-in required"})
@@ -846,8 +864,8 @@ class Api(threading.Thread):
                 if p == "/api/brain/model":
                     key = data.get("key", "").strip()
                     entry = {k: v for k, v in data.items() if k in ("provider", "model", "label", "effort", "fallbacks")}
-                    if not key or entry.get("provider") not in ("anthropic", "openrouter", "offline"):
-                        return self._send(400, {"error": "need key and provider anthropic|openrouter|offline"})
+                    if not key or entry.get("provider") not in ("anthropic", "openrouter", "claude-code", "offline"):
+                        return self._send(400, {"error": "need key and provider anthropic|openrouter|claude-code|offline"})
                     r.brain.models()[key] = entry
                     r.cfg.save()
                     r.cyd.send(r.brain.summary())

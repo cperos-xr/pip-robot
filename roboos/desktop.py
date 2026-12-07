@@ -37,6 +37,7 @@ from .paths import DATA, PHOTOS, ROOT
 W, H = 320, 220            # desktop area on the screen (below the screen's own 20 px bar)
 SCREEN_Y = 20
 TASK_H = 22
+PAD_KEYS = {"PAD_A": "ENTER", "PAD_B": "ESC", "PAD_START": "ENTER", "PAD_SELECT": "TAB"}   # game pad -> keys, outside games
 TITLE_H = 16
 
 # Windows 95 palette
@@ -1473,6 +1474,12 @@ class Desktop:
         x, y = int(m.get("x", 0)), int(m.get("y", 0))
         self.q.put(("touch", e, x, y))
 
+    def on_key(self, m):
+        """A key from the screen's game pad (a browser screen): {"t":"key","k":"UP|...|PAD_A","e":"d|u"}."""
+        k = str(m.get("k", ""))[:16]
+        if k:
+            self.q.put(("key", k, "pad") if m.get("e", "d") == "d" else ("keyup", k))
+
     def snapshot_png(self):
         """Current desktop as PNG (for the web app and for testing)."""
         if self.host.screen.page != "desktop":          # the screen loop is not running: let apps catch up (terminal output...)
@@ -1828,6 +1835,11 @@ class Desktop:
             self.windows.append(first)
             self.minimized.discard(first)
             return
+        if k.startswith("PAD_") and not getattr(w, "gamepad", False):     # game pad buttons in apps that are not games
+            k = PAD_KEYS.get(k, "")
+            if not k:
+                return
+            return self.key(k)
         if self.dialog and k == "ENTER":
             self.click_at(*self.dialog["hits"][0][0][:2])
             return
@@ -2069,6 +2081,8 @@ class Desktop:
         buf = io.BytesIO()
         if getattr(self.focused(), "video", False):          # video: smaller, faster frames
             crop.save(buf, "JPEG", quality=42)
+        elif self.host.screen.info.get("png"):               # a browser screen on this computer: lossless, sharp text
+            crop.save(buf, "PNG", compress_level=1)
         else:
             crop.save(buf, "JPEG", quality=88, subsampling=0)
         jpg = buf.getvalue()

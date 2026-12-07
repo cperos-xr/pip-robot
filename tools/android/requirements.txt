@@ -1,0 +1,10 @@
+# Python packages for robotd on an Android phone (Termux, Pip Mobile) that do not come from Termux packages.
+# numpy, OpenCV, Pillow and cryptography come from `pkg` (tools/android/install.sh); the venv uses --system-site-packages.
+# Not here, on purpose: vosk (no Android build: speech is heard by the cloud model), esptool (firmware is flashed from a
+# computer or the browser flasher: the USB bridge has no DTR/RTS reset), anthropic (needs a Rust build; robotd talks to
+# OpenRouter without it. To use an Anthropic key directly: pkg install rust && venv/bin/pip install anthropic).
+pyserial
+requests
+PyYAML
+pypdf
+yt-dlp

@@ -7,7 +7,19 @@ import time
 import cv2
 import numpy as np
 
-CASC = "/usr/share/opencv4/haarcascades/"
+def _cascade_dir():
+    """Where OpenCV's face / smile / eye models are: Debian's opencv-data, OpenCV's own copy, or Termux's (a phone)."""
+    import glob
+    import os
+    dirs = [getattr(getattr(cv2, "data", None), "haarcascades", ""), "/usr/share/opencv4/haarcascades/",
+            "/usr/share/opencv/haarcascades/", *sorted(glob.glob(os.environ.get("PREFIX", "/usr") + "/share/opencv*/haarcascades/"))]
+    for d in dirs:
+        if d and os.path.exists(os.path.join(d, "haarcascade_frontalface_default.xml")):
+            return d.rstrip("/") + "/"
+    return "/usr/share/opencv4/haarcascades/"
+
+
+CASC = _cascade_dir()
 MODES = ["off", "faces", "gaze", "motion", "qr", "all"]
 GREEN, ORANGE, CYAN, YELLOW, WHITE = (60, 220, 60), (0, 150, 255), (255, 220, 0), (0, 230, 255), (255, 255, 255)
 

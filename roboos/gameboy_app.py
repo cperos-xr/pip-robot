@@ -32,7 +32,8 @@ from .gameboy_ai import AIPlayer
 PALETTE = [155, 188, 15, 139, 172, 15, 48, 98, 48, 15, 56, 15]      # the original green screen, light to dark
 PAL565 = [(r >> 3) << 11 | (g >> 2) << 5 | b >> 3 for r, g, b in zip(PALETTE[0::3], PALETTE[1::3], PALETTE[2::3])]
 KEYMAP = {"UP": "UP", "DOWN": "DOWN", "LEFT": "LEFT", "RIGHT": "RIGHT", "w": "UP", "s": "DOWN", "a": "LEFT", "d": "RIGHT",
-          "x": "A", "k": "A", "z": "B", "j": "B", "ENTER": "START", " ": "START", "BKSP": "SELECT", "TAB": "SELECT"}
+          "x": "A", "k": "A", "z": "B", "j": "B", "ENTER": "START", " ": "START", "BKSP": "SELECT", "TAB": "SELECT",
+          "PAD_A": "A", "PAD_B": "B", "PAD_START": "START", "PAD_SELECT": "SELECT"}      # the browser screen's game pad
 MIN_TAP = 0.1                    # a quick tap still holds the button this long, so the game sees it
 KEY_HOLD = 0.6                   # a key counts as held this long unless its release (or a repeat) arrives first
 BEZEL, PAD, PAD_HI = (85, 85, 110), (45, 45, 55), (110, 110, 130)
@@ -47,6 +48,7 @@ class GameBoy(GameApp):
     fast = True                  # tick() often: frames are shown as soon as they are ready
     video = True                 # moving pictures: smaller, faster frames
     long_press = None            # holding a button is normal here, not a right-click
+    gamepad = True               # the browser screen's game pad buttons come as PAD_A, PAD_B, PAD_START, PAD_SELECT
 
     def __init__(self, desk):
         super().__init__(desk)

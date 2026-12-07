@@ -67,6 +67,7 @@ and brings it back there if you leave.
 ```sh
 venv/bin/python -m roboos                       # finds the screen (the first CH340 adapter)
 venv/bin/python -m roboos --port /dev/ttyUSB0
+venv/bin/python -m roboos --web                 # no CYD: the screen is a web page, http://127.0.0.1:8081/
 venv/bin/python -m roboos --snapshot desk.png   # draw the desktop into a PNG, no screen needed
 ```
 

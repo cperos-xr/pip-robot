@@ -1,5 +1,6 @@
 """Built-in self tests. Each returns (ok, summary, lines, extra). Every run is stored in long-term memory."""
 import io
+import os
 import math
 import re
 import socket
@@ -112,6 +113,12 @@ def t_failsafe(r):
 
 @test("usb_inventory", "USB devices")
 def t_usb(r):
+    from roboos import device
+    if device.ANDROID:                       # a phone: no /sys/bus/usb; boards come through the USB bridge (termux-usb)
+        ports = [os.path.basename(p) for p in device.serial_glob("/dev/serial/by-id/usb-*")]
+        rp = any("RP2040" in p or "Pico" in p for p in ports)
+        return (rp, f"{len(ports)} USB board(s) bridged" + ("" if rp else ", RP2040 missing (plugged in through OTG? allowed?)"),
+                ports, {})
     devs = usb_devices()
     want = {"05e3:0610": "hub", "3938:1300": "webcam", "1a86:7523": "CYD"}
     ids = {d["id"] for d in devs}

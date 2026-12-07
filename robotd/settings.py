@@ -282,7 +282,9 @@ class Settings:
                      lambda x: (vis().__setitem__("reactions", x), r.cfg.save())),
             ]),
             ("ai", "AI", [
-                Item("ai.brain", "AI brain", "choice", lambda: r.brain.active()[0], lambda x: r.brain.select(x), brain_opts),
+                Item("ai.brain", "AI brain", "choice", lambda: r.brain.active()[0], lambda x: r.brain.select(x), brain_opts,
+                     note="Only brains that are ready are listed. Claude plan: Claude Code signed in on this computer (claude, "
+                          "then /login). OpenRouter: OPENROUTER_API_KEY=... in data/secrets.env, then restart."),
                 Item("ai.stt", "Speech recognition", "choice", lambda: v().get("stt", "cloud"), voice_set("stt"),
                      [("cloud", "Cloud (accurate)"), ("local", "Offline (Vosk)")]),
                 Item("ai.web", "Web search", "choice", lambda: browse.cfg(r).get("search", "smart"), web_set, browse.MODES,

@@ -85,12 +85,23 @@ def _t(name, desc, props, req=None):
         "type": "object", "properties": props, "required": req if req is not None else list(props)}}}
 
 
+from roboos import device   # noqa: E402
+
+if device.ANDROID:            # Pip Mobile (docs/ANDROID.md)
+    HOST_DESC = "Termux on an Android phone, as the Termux user"
+    BRAIN_DESC = (f"an Android phone ({device.board()}) running Termux, as the Termux user (no root). robotd is a runit "
+                  "service (sv restart robotd; systemctl is a shim for it); the face is a web page in the phone's browser; "
+                  "USB boards come through tools/android/usb_bridge.py. Firmware cannot be flashed from the phone")
+else:
+    HOST_DESC = "Debian, as root"
+    BRAIN_DESC = "an Orange Pi Zero (32-bit ARM, 512 MB RAM, Debian), as root"
+
 S = {"type": "string"}
 TOOLS = [
-    _t("bash", "Run a bash command on the robot (Debian, as root) in /root/robot. Returns the exit code and output (long output "
+    _t("bash", f"Run a bash command on the robot ({HOST_DESC}) in {ROOT}. Returns the exit code and output (long output "
        "is cut in the middle). Non-interactive: no prompts, no editors. Use venv/bin/python for Python.",
        {"command": S, "timeout": {"type": "integer", "description": "seconds, default 120, max 1800"}}, ["command"]),
-    _t("read_file", "Read a text file with line numbers. Path relative to /root/robot or absolute. Optional 1-based line range.",
+    _t("read_file", f"Read a text file with line numbers. Path relative to {ROOT} or absolute. Optional 1-based line range.",
        {"path": S, "start": {"type": "integer"}, "end": {"type": "integer"}}, ["path"]),
     _t("write_file", "Create or overwrite a whole text file. Prefer edit_file for changes to existing files. "
        "Big new file (over ~300 lines): write the first part, then add the rest with append=true in more calls.",
@@ -535,8 +546,8 @@ class Agent:
             pass
         mode = self.mode()
         return f"""You are RoboDev, the coding agent that lives inside a small home robot (imalittlerobot) and changes its own
-software and firmware for its owner. You run ON the robot: an Orange Pi Zero (32-bit ARM, 512 MB RAM, Debian), as root.
-The code is the git repo /root/robot. Talk to the owner briefly and plainly; they may be on the robot's small touchscreen.
+software and firmware for its owner. You run ON the robot: {BRAIN_DESC}.
+The code is the git repo {ROOT}. Talk to the owner briefly and plainly; they may be on the robot's small touchscreen.
 
 Today: {time.strftime('%A %Y-%m-%d')}. Permission mode: {mode} ({'everything runs without asking' if mode == 'full'
 else 'risky steps wait for the owner to tap Allow' if mode == 'auto' else 'every step waits for the owner'}). If a step is denied,

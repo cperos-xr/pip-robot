@@ -24,6 +24,7 @@
 import glob
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -516,7 +517,19 @@ class Voice:
             if p.returncode != 0:
                 self.r.log(f"aplay {device} failed: {p.stderr.decode(errors='replace')[-200:]}", "warn")
             return p.returncode == 0
+        if self.r.cyd.info.get("wav"):               # a web screen (phone): the whole WAV, played in full quality
+            ok = self.r.cyd.send_image(self.louder(wav), timeout=self.wav_seconds(wav) + 8, kind="wav")
+            if ok:
+                return True                          # (not ok: the page has no sound yet, try the 8 kHz way below)
         return bool(self.r.cyd.send_pcm(self.wav_to_u8(wav, 8000), 8000))
+
+    @staticmethod
+    def wav_seconds(wav_bytes):
+        try:
+            with wave.open(io.BytesIO(wav_bytes)) as w:
+                return w.getnframes() / float(w.getframerate() or 1)
+        except Exception:
+            return 30.0
 
     def tts_wav(self, text, speed=None, pitch=None):
         """Text to speech with the voice chosen in voice.tts (all free, offline espeak-ng variants)."""
@@ -576,8 +589,17 @@ class Voice:
                 self.r.log(f"speech model loaded in {time.time() - t0:.1f}s")
         return self.model
 
+    @staticmethod
+    def can_understand():
+        """Is there any speech-to-text: Vosk (offline) installed, or an OpenRouter key for the cloud one?"""
+        import importlib.util
+        return bool(os.environ.get("OPENROUTER_API_KEY")) or importlib.util.find_spec("vosk") is not None
+
     @property
     def mic_present(self):
+        phone = getattr(self.r, "phone", None)
+        if phone and phone.mic_ready():          # Pip Mobile: the phone's microphone, through the face page
+            return True
         try:
             return "webcam" in subprocess.run(["arecord", "-l"], capture_output=True, text=True, timeout=3).stdout
         except Exception:
@@ -585,24 +607,37 @@ class Voice:
 
     def listen(self, max_s=8.0, silence_s=1.1, wait_s=6.0, on_state=None):
         """Record until the speaker pauses; return the recognised text ('' if nothing understood)."""
-        from vosk import KaldiRecognizer
         if not self.listen_lock.acquire(blocking=False):
             return ""
-        proc = None
+        proc = mic = None
         try:
             if self.output_device()[1]:
                 self.play_tones([(1400, 40)])        # the start beep on the speaker, before recording (not in it)
-            rec = KaldiRecognizer(self._load_model(), RATE)
+            try:                                     # Vosk (offline) is optional: a phone has no Vosk, the cloud hears
+                from vosk import KaldiRecognizer
+                rec = KaldiRecognizer(self._load_model(), RATE)
+            except Exception as e:
+                rec = None
+                if not os.environ.get("OPENROUTER_API_KEY"):
+                    self.r.log(f"no speech recognition: Vosk is not available ({e}) and there is no OPENROUTER_API_KEY", "warn")
+                    self.r.face("sad", "I can't understand speech yet: I need an OpenRouter key in data/secrets.env.")
+                    return ""
             self.stop_listening.clear()
-            proc = subprocess.Popen(["arecord", "-q", "-D", mic_device(self.r.cfg), "-f", "S16_LE", "-r", str(RATE), "-c", "1", "-t", "raw"],
-                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            phone = getattr(self.r, "phone", None)
+            if phone and phone.mic_ready():          # Pip Mobile: the phone's microphone (face page)
+                mic = phone.mic_stream(RATE)
+                read = mic.read
+            else:
+                proc = subprocess.Popen(["arecord", "-q", "-D", mic_device(self.r.cfg), "-f", "S16_LE", "-r", str(RATE), "-c", "1", "-t", "raw"],
+                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                read = proc.stdout.read
             chunk = RATE // 10 * 2          # 100 ms
             floor, started, last_voice, t0 = None, False, 0.0, time.time()
             levels, pcm = [], []
             if on_state:
                 on_state(True)
             while not self.stop_listening.is_set():
-                data = proc.stdout.read(chunk)
+                data = read(chunk)
                 if not data:
                     break
                 x = np.frombuffer(data, dtype=np.int16).astype(np.float32)
@@ -612,7 +647,8 @@ class Voice:
                 if now < 0.3:                      # learn the room noise first
                     floor = rms if floor is None else 0.7 * floor + 0.3 * rms
                     continue
-                rec.AcceptWaveform(data)
+                if rec:
+                    rec.AcceptWaveform(data)
                 pcm.append(data)
                 if rms > max(250.0, (floor or 100.0) * 2.8):
                     started, last_voice = True, now
@@ -624,9 +660,8 @@ class Voice:
                     break
             if on_state:
                 on_state(False)
-            text = json.loads(rec.FinalResult()).get("text", "").strip()
+            text = json.loads(rec.FinalResult()).get("text", "").strip() if rec else ""
             how = "offline"
-            import os
             if started and self.cfg().get("stt") == "cloud" and os.environ.get("OPENROUTER_API_KEY"):
                 try:
                     text = self.transcribe_cloud(b"".join(pcm))
@@ -642,6 +677,8 @@ class Voice:
             self.r.log(f"heard ({how}): '{text}' (noise floor {floor or 0:.0f}, peak {max(levels or [0]):.0f})", persist=False)
             return text
         finally:
+            if mic:
+                mic.close()
             if proc:
                 proc.terminate()
                 try:
@@ -718,9 +755,25 @@ class Voice:
 
     def mic_level(self, seconds=1.0):
         """Open the microphone briefly and return (mean, peak) RMS. Audio is not stored or transcribed."""
-        p = subprocess.run(["arecord", "-q", "-D", mic_device(self.r.cfg), "-f", "S16_LE", "-r", str(RATE), "-c", "1", "-t", "raw",
+        phone = getattr(self.r, "phone", None)
+        if phone and phone.mic_ready():          # Pip Mobile: the phone's microphone, through the face page
+            mic = phone.mic_stream(RATE)
+            try:
+                want, buf, end = int(RATE * max(0.5, seconds)) * 2, b"", time.time() + seconds + 3
+                while len(buf) < want and time.time() < end:
+                    chunk = mic.read(RATE // 10 * 2)
+                    if not chunk:
+                        break
+                    buf += chunk
+            finally:
+                mic.close()
+            x = np.frombuffer(buf[: len(buf) // 2 * 2], dtype=np.int16).astype(np.float32)
+        else:
+            x = None
+        if x is None:
+            p = subprocess.run(["arecord", "-q", "-D", mic_device(self.r.cfg), "-f", "S16_LE", "-r", str(RATE), "-c", "1", "-t", "raw",
                             "-d", str(max(1, int(seconds)))], capture_output=True, timeout=10)
-        x = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32)
+            x = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32)
         if len(x) < RATE // 4:
             raise RuntimeError("microphone returned no audio")
         blocks = x[: len(x) // 1600 * 1600].reshape(-1, 1600)

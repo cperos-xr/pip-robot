@@ -84,6 +84,9 @@ def flash_rp2040(robot, uf2, reason="", approve=True):
                                   ["Flash", "Cancel"], 90)
         if ans != "Flash":
             return False, f"owner did not approve ({ans})"
+    from roboos import device
+    if device.ANDROID:
+        return _flash_rp2040_phone(robot, uf2)
     robot.motor.pause(True)
     try:
         robot.motor.stop()
@@ -115,6 +118,38 @@ def flash_rp2040(robot, uf2, reason="", approve=True):
     robot.log(f"RP2040 flash {'OK' if ok else 'FAILED'}: {uf2.name}", "info" if ok else "warn")
     robot.store.test("rp2040_flash", ok, uf2.name, backup=str(backup))
     return ok, out[-400:]
+
+
+def _flash_rp2040_phone(robot, uf2):
+    """On a phone (no picotool): 1200-baud touch through the USB bridge, then the bridge flashes the bootloader with
+    tools/android/picoboot.py (it also saves a backup). Android asks twice to allow Termux:API: the bootloader is a new
+    USB device, and so is the board when it starts again."""
+    import sys
+    from roboos import device
+    sys.path.insert(0, str(ROOT / "tools" / "android"))
+    import picoboot
+    robot.motor.stop()
+    robot.motor.pause(True)
+    try:
+        port = next(iter(sum((device.serial_glob(p) for p in robot.motor.PATTERNS), [])), None)
+        if not port:
+            return False, "no RP2040 board found (is it plugged in and allowed?)"
+        robot.toast("Flashing the motor board: tap OK when Android asks about the RP2 Boot device")
+        try:
+            picoboot.start(ROOT, uf2, port, uf2.name)
+        except ValueError as e:
+            return False, str(e)
+        res = picoboot.wait(ROOT, 180)
+    finally:
+        time.sleep(3)
+        robot.motor.pause(False)
+    ok = bool(res and res.get("ok"))
+    msg = (res or {}).get("msg") or "no answer from the bootloader in 3 minutes (was the Android question answered?)"
+    robot.log(f"RP2040 flash {'OK' if ok else 'FAILED'}: {uf2.name}: {msg}", "info" if ok else "warn")
+    robot.store.test("rp2040_flash", ok, uf2.name, backup=(res or {}).get("backup", ""))
+    if ok:
+        robot.toast("Motor board flashed. Tap OK when Android asks about it again")
+    return ok, msg
 
 
 def trusted_build(run, repo_id, branch):

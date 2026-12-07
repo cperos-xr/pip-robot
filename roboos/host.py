@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import device
 from .paths import DATA, ROOT
 
 FEATURES = ("screen", "sysinfo", "voice", "ai", "camera", "social")
@@ -79,11 +80,8 @@ class Host:
         return feature in ("screen", "sysinfo")
 
     def board(self):
-        """The computer's name, e.g. "Xunlong Orange Pi Zero" (from the device tree), else "this computer"."""
-        try:
-            return Path("/proc/device-tree/model").read_text().strip("\x00 \n") or "this computer"
-        except OSError:
-            return "this computer"
+        """The computer's name, e.g. "Xunlong Orange Pi Zero" (from the device tree), a phone's model, else "this computer"."""
+        return device.board()
 
     def apps(self, builtin):
         """The apps for the Start menu, in order: the built-in RoboOS apps plus any the host adds."""
@@ -217,7 +215,7 @@ class Host:
                 subprocess.Popen(["systemctl", "restart", os.environ.get("ROBOOS_SERVICE", "roboos")])
             else:
                 os.execv(sys.executable, [sys.executable] + sys.argv)
-        elif action in ("reboot", "shutdown"):
+        elif action in ("reboot", "shutdown") and device.can_power_off():
             subprocess.Popen(["systemctl", "reboot" if action == "reboot" else "poweroff"])
 
     # ---- system information
@@ -250,9 +248,12 @@ class Host:
         """{interface: address}"""
         try:
             out = subprocess.run(["ip", "-4", "-o", "addr"], capture_output=True, text=True, timeout=3).stdout
-            return {m.group(1): m.group(2) for m in re.finditer(r"\d+: (\S+)\s+inet (\S+?)/", out) if m.group(1) != "lo"}
+            found = {m.group(1): m.group(2) for m in re.finditer(r"\d+: (\S+)\s+inet (\S+?)/", out) if m.group(1) != "lo"}
         except Exception:
-            return {}
+            found = {}
+        if not found and device.local_ip():         # no `ip` command (Android)
+            found["wlan0"] = device.local_ip()
+        return found
 
     def uptime(self):
         """Seconds since the program that runs RoboOS started."""

@@ -28,6 +28,8 @@ import os
 import threading
 import time
 
+from roboos import device
+
 from .core import DATA
 
 DIR = DATA / "wheelie"
@@ -199,6 +201,21 @@ class Wheelie:
         self._end = text
         self._ev.set()
 
+    def no_board_imu(self):
+        """'' when the motor board's own IMU is streaming; else why not. The kick and balance loop runs in the motor
+        board at 500 Hz, so only its own IMU (source "rp2040") will do. A phone's motion sensor (source "cyd") is fine
+        for tilt, bumps and driving, but arrives at ~50 Hz through a browser: too slow and laggy to balance on."""
+        r = self.r
+        if r.imu.source == "rp2040" and time.time() - r.imu.last <= 0.5:
+            return ""
+        if r.imu.source == "cyd" and "board=drv8833" in (r.motor.fw or ""):
+            return ("wheelies need an IMU on the motor board (an MPU-6050 on GPIO26/27 of an RP2040 running "
+                    "rp2040_motor_usb). The phone's motion sensor is too slow to balance on; it is used for everything else")
+        if device.ANDROID:
+            return ("wheelies need an IMU on the motor board (an MPU-6050 on GPIO26/27); "
+                    "the phone's motion sensor is used for everything else")
+        return "no IMU data from the motor board (check the wires on GPIO26/27)"
+
     def missing(self):
         """Why a run cannot start now ('' = ready)."""
         r = self.r
@@ -206,8 +223,9 @@ class Wheelie:
             return "the motor board is not answering"
         if r.motor.version < (0, 2):
             return "the motor board needs firmware 0.2 (it has %d.%d)" % r.motor.version
-        if r.imu.source != "rp2040" or time.time() - r.imu.last > 0.5:
-            return "no IMU data from the motor board (check the wires on GPIO26/27)"
+        why = self.no_board_imu()
+        if why:
+            return why
         c = r.cfg["imu"]
         if not (c.get("leveled") and c.get("forward_set")):
             return "run the wheelie setup first (the IMU was moved)"
@@ -228,8 +246,9 @@ class Wheelie:
         r, ask = self.r, self.r.api.ask_owner
         if not self.fw_ok():
             return False, "the motor board needs firmware 0.2"
-        if r.imu.source != "rp2040" or time.time() - r.imu.last > 0.5:
-            return False, "no IMU data from the motor board (check the wires on GPIO26/27)"
+        why = self.no_board_imu()
+        if why:
+            return False, why
         if not self.lock.acquire(blocking=False):
             return False, "busy: " + self.busy
         self.busy = "setup"

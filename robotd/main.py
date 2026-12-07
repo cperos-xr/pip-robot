@@ -1,4 +1,5 @@
-"""robotd: the Orange Pi supervisor. Wires hardware services to the CYD dashboard and keeps memory."""
+"""robotd: the robot's supervisor (on the Orange Pi, or on an Android phone: Pip Mobile, robotd/phone.py).
+Wires hardware services to the CYD dashboard and keeps memory."""
 import os
 import random
 import subprocess
@@ -22,6 +23,7 @@ from .social import Social
 from .catalog import Catalog
 from .bench import Bench
 from .vision import Vision
+from roboos import device
 from roboos.desktop import Desktop
 
 from .desktop_host import RobotHost
@@ -38,7 +40,10 @@ class Robot:
         load_secrets()
         self.t0 = time.time()
         self.cfg = Config()
-        os.environ["TZ"] = self.cfg["tz"]
+        tz = self.cfg["tz"]
+        if device.ANDROID and tz == "UTC":       # a phone knows its own time zone (data/config.json "tz" still wins)
+            tz = device.getprop("persist.sys.timezone") or tz
+        os.environ["TZ"] = tz
         time.tzset()
         self.store = Store()
         self.bus = Bus()
@@ -52,6 +57,10 @@ class Robot:
         self.cam = Camera(self.cfg, self.log)
         self.cyd = CydLink(self.bus, self.log)
         self.motor = MotorLink(self.cfg, self.log)
+        self.phone = None
+        if device.ANDROID or self.cfg.get("phone", {}).get("web_screen"):
+            from .phone import Phone
+            self.phone = Phone(self)             # Pip Mobile: the phone's face page, camera, mic, battery, USB (phone.py)
         self.devices_seen = {}
         self.pi_i2c = []                         # addresses found on the Pi's own I2C bus 0 at start (empty since 2026-11-06)
         self.test_lock = threading.Lock()
@@ -59,16 +68,19 @@ class Robot:
         self.streams = {}
         self.voice = Voice(self)
         self.journal = Journal(self)
+        self.catalog = Catalog(self)             # before Brain: its startup thread syncs the variety pack from it
         self.brain = Brain(self)
         self.social = Social(self)
-        self.catalog = Catalog(self)
         self.bench = Bench(self)
         self.vision = Vision(self)
         self.api = Api(self)
         self.desktop = Desktop(RobotHost(self))    # RoboOS (roboos/), with the robot as its host
         self.agent = Agent(self)                 # RoboDev: the robot's own coding agent (RoboOS app, web Dev tab, voice, MCP)
         from .battery import Battery
-        self.battery = Battery(self)             # INA219 on Pi I2C bus 0: level, warnings, clean shutdown, black box
+        if self.phone and device.ANDROID:
+            self.battery = self.phone.battery_class()(self)   # the phone's own battery
+        else:
+            self.battery = Battery(self)         # INA219 on Pi I2C bus 0: level, warnings, clean shutdown, black box
         self.settings = Settings(self)           # the one settings list (screen, RoboOS and web app all show it)
         from .screencap import ScreenCap
         self.screencap = ScreenCap(self)
@@ -105,6 +117,9 @@ class Robot:
 
     # ------------------------------------------------------------------ helpers
     def service_enabled(self):
+        if device.ANDROID:                       # termux-services: enabled = a service folder without a "down" file
+            sv = Path(os.environ.get("PREFIX", "")) / "var" / "service" / "robotd"
+            return sv.is_dir() and not (sv / "down").exists()
         return subprocess.run(["systemctl", "is-enabled", "robotd"], capture_output=True, text=True).stdout.strip() == "enabled"
 
     def face(self, mood=None, say=None, lasting=False, **kw):
@@ -194,6 +209,7 @@ class Robot:
         b.on("cyd:vision_next", lambda m: self.vision.next_mode())
         b.on("cyd:brain_next", lambda m: self.brain.select_next())
         b.on("cyd:dt", lambda m: self.desktop.on_touch(m))
+        b.on("cyd:key", lambda m: self.desktop.on_key(m))          # the browser screen's game pad
         b.on("cyd:desk_redraw", lambda m: self.desktop.force_full())
         b.on("cyd:open_app", lambda m: self.desktop.open_app(str(m.get("name", ""))))   # menu tiles: Games, Bluetooth
         b.on("cyd:rate", lambda m: (self.brain.rate_last(bool(m.get("good"))), self.toast("Thanks for the feedback!")))
@@ -207,6 +223,10 @@ class Robot:
         if not self.convo_lock.acquire(blocking=False):
             return
         try:
+            if not self.voice.can_understand():      # say why, instead of "I didn't hear anything"
+                self.voice.speak("I can't understand speech yet. I need an OpenRouter key: add it in the web app, "
+                                 "on the AI page, under API keys.", "sad")
+                return
             self.face("curious", "Listening...", sec=8)
             heard = self.voice.listen(max_s=20, silence_s=1.4, wait_s=7,     # long enough for a whole request
                                       on_state=lambda on: self.cyd.send({"t": "listen_state", "on": on}))
@@ -345,6 +365,9 @@ class Robot:
 
     def on_power(self, m):
         action = m.get("action")
+        if action in ("reboot", "shutdown") and not device.can_power_off():
+            self.toast("The phone turns itself off: hold its power button", 4000)
+            return
         if action in ("reboot", "shutdown"):
             self.log(f"owner requested {action} from the touchscreen")
             self.face("sleepy", "Good night!" if action == "shutdown" else "Back in a minute!", lasting=True)
@@ -352,6 +375,9 @@ class Robot:
             subprocess.Popen(["systemctl", "poweroff" if action == "shutdown" else "reboot"])
 
     def enable_service(self):
+        if device.ANDROID:                       # Termux: a runit service (termux-services), started at boot by Termux:Boot
+            subprocess.run(["bash", str(ROOT / "tools" / "android" / "service.sh"), "enable"], timeout=60)
+            return
         unit = f"""[Unit]
 Description=Robot supervisor (face, dashboard, sensors, memory)
 After=network.target
@@ -545,6 +571,8 @@ WantedBy=multi-user.target
         self.wifi_keep.start()
         self.mail.start()
         self.api.start()
+        if self.phone:
+            self.phone.start()
         def _report():
             time.sleep(45)
             self.log("AI brain: " + (self.brain.summary()["label"] + " online" if self.brain.online else "offline - add a key to data/secrets.env"))

@@ -149,6 +149,15 @@ class RobotLog:
 SECRETS = DATA / "secrets.env"
 
 
+def env_value(v):
+    """The value of a KEY=value line without a trailing comment ("KEY=   # where to get it" is empty)."""
+    import re
+    v = v.strip()
+    if v.startswith("#"):
+        return ""
+    return re.split(r"\s+#", v, maxsplit=1)[0].strip().strip('"')
+
+
 def load_secrets():
     """Load data/secrets.env (KEY=value lines, # comments) into the environment. Empty values are ignored."""
     import os
@@ -157,7 +166,7 @@ def load_secrets():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
-                v = v.strip().strip('"')
+                v = env_value(v)
                 if v:
                     os.environ[k.strip()] = v
 

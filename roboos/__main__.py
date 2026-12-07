@@ -2,6 +2,8 @@
 
     python3 -m roboos                    find the screen and show the desktop (USB mouse + keyboard work too)
     python3 -m roboos --port /dev/ttyUSB0
+    python3 -m roboos --web              no CYD: the screen is a web page (http://127.0.0.1:8081/, any browser)
+    python3 -m roboos --web --host 0.0.0.0   ...reachable from other computers too (no camera / mic there: not https)
     python3 -m roboos --snapshot d.png   draw the desktop into a PNG and exit (no screen needed: for testing)
     python3 -m roboos --snapshot d.png --app store
 
@@ -36,6 +38,9 @@ class Bus:
 def main():
     ap = argparse.ArgumentParser(prog="roboos", description=f"RoboOS {VERSION}: a tiny desktop on a CYD touchscreen")
     ap.add_argument("--port", help="the screen's serial port (default: the first CH340 USB serial adapter)")
+    ap.add_argument("--web", nargs="?", const=8081, type=int, metavar="PORT",
+                    help="use a web page as the screen instead of a CYD (default port 8081); a phone's browser works")
+    ap.add_argument("--host", default="127.0.0.1", help="with --web: the address to listen on (default 127.0.0.1)")
     ap.add_argument("--snapshot", metavar="PNG", help="draw the desktop into this PNG and exit (no screen needed)")
     ap.add_argument("--app", help="with --snapshot: open this app first")
     args = ap.parse_args()
@@ -44,6 +49,9 @@ def main():
     screen = CydLink(bus, log)
     if args.port:
         screen.PATTERN = args.port
+    if args.web:
+        from .webscreen import WebScreen
+        screen.web = WebScreen(log, host=args.host, port=args.web).start()
     host = Host(screen, cfg, log)
     from .desktop import Desktop
     desk = Desktop(host)
@@ -61,10 +69,11 @@ def main():
         return
 
     bus.on("cyd:dt", lambda m: desk.on_touch(m))
+    bus.on("cyd:key", lambda m: desk.on_key(m))
     bus.on("cyd:desk_redraw", lambda m: desk.force_full())
     bus.on("cyd:open_app", lambda m: desk.open_app(str(m.get("name", ""))))
     screen.start()
-    log(f"RoboOS {VERSION} on {host.board()}: waiting for the screen ({screen.PATTERN})")
+    log(f"RoboOS {VERSION} on {host.board()}: waiting for the screen ({'a web page' if screen.web else screen.PATTERN})")
     asked = 0
     while True:
         if screen.up and screen.hello_seen:

@@ -26,7 +26,10 @@ to do before each phase, and what you found after it.
 ## Phase 0: what do we have?
 
 1. Ask the owner (one message, one short list):
-   - Which **brain**? (Raspberry Pi model, Orange Pi, another board, an old laptop.)
+   - Which **brain**? (Raspberry Pi model, Orange Pi, another board, an old laptop, an Android phone.)
+     An **Android phone** is a different path: follow `docs/ANDROID.md` (Termux + `tools/android/install.sh`; no
+     operating system to flash, no find_brain). Connect with `adb forward tcp:8022 tcp:8022` + `ssh -p 8022 localhost`
+     once sshd runs in Termux, then continue at Phase 5 (parts) and Phase 7 (the key).
    - Does it already have an **operating system** on its SD card, and can it reach the internet?
    - How is it **connected** to this PC: same Wi-Fi, Ethernet cable, or USB cable?
    - What **parts** are plugged in? A photo is perfect. (Screen, camera, speaker, motors, sensors, anything salvaged.)

@@ -52,7 +52,8 @@ go in [`cad/`](cad/README.md).
 ## Build your own, from your own parts
 
 Pip is not a kit. Use whatever you have lying around: the brain can be a Raspberry Pi, an Orange Pi, any small Linux
-board or an old laptop, and every other part is optional. Pip finds what is plugged in and works with it.
+board, an old laptop, or an old Android phone ([Pip Mobile](docs/ANDROID.md): the phone is the face, eyes, ears and
+voice too), and every other part is optional. Pip finds what is plugged in and works with it.
 [`docs/YOUR_PARTS.md`](docs/YOUR_PARTS.md) explains how, and what can do each job.
 
 1. **Plug it together.** Mount boards on printed stud plates that click into the 8 mm grid: make one for any board

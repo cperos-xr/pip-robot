@@ -1,0 +1,20 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# systemctl on a phone (Pip Mobile): robotd runs as a runit service there (termux-services: sv), and Android owns
+# power. robotd and its tools call systemctl in a few places; the phone's service puts this folder first in PATH.
+export SVDIR="${SVDIR:-$PREFIX/var/service}"
+cmd="${1:-status}"; [ $# -gt 0 ] && shift
+unit="${1%.service}"; unit="${unit:-robotd}"
+SV="$PREFIX/var/service/$unit"
+case "$cmd" in
+  start) exec sv up "$unit" ;;
+  stop|kill) exec sv down "$unit" ;;
+  restart|try-restart|reload-or-restart) exec sv restart "$unit" ;;
+  status) exec sv status "$unit" ;;
+  is-active) if sv status "$unit" 2>/dev/null | grep -q '^run:'; then echo active; exit 0; fi; echo inactive; exit 3 ;;
+  is-enabled) if [ -d "$SV" ] && [ ! -e "$SV/down" ]; then echo enabled; exit 0; fi; echo disabled; exit 1 ;;
+  enable) exec sv-enable "$unit" ;;
+  disable) exec sv-disable "$unit" ;;
+  daemon-reload) exit 0 ;;
+  reboot|poweroff|halt|suspend) echo "On a phone Android owns the power: hold the phone's power button." >&2; exit 1 ;;
+  *) echo "systemctl $cmd: not available on a phone (Pip Mobile)" >&2; exit 1 ;;
+esac

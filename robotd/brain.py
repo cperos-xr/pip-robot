@@ -15,7 +15,8 @@ import time
 from PIL import Image
 
 from . import browse, health, tests
-from .core import DATA, KNOW, PHOTOS, ROOT
+from .claude_code import ClaudeCode
+from .core import DATA, KNOW, PHOTOS, ROOT, env_value
 
 ENV_FILE = DATA / "anthropic.env"
 AI_PHOTOS = PHOTOS / "ai"
@@ -362,6 +363,10 @@ DEFAULT_MODELS = {
     "claude-opus": {"provider": "anthropic", "model": "claude-opus-5-5", "label": "Claude Opus 5.5", "fallbacks": True},
     "claude-sonnet": {"provider": "anthropic", "model": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5", "fallbacks": True},
     "claude-haiku": {"provider": "anthropic", "model": "claude-haiku-5-5", "label": "Claude Haiku 5.5", "fallbacks": False},
+    # the owner's Claude subscription, through Claude Code (`claude` signed in on this computer): robotd/claude_code.py
+    "cc-opus": {"provider": "claude-code", "model": "opus", "label": "Opus (Claude plan)"},
+    "cc-sonnet": {"provider": "claude-code", "model": "sonnet", "label": "Sonnet (Claude plan)"},
+    "cc-haiku": {"provider": "claude-code", "model": "haiku", "label": "Haiku (Claude plan)"},
     "openrouter-auto": {"provider": "openrouter", "model": "openrouter/auto", "label": "OpenRouter (auto)"},
     "offline": {"provider": "offline", "label": "Offline (no AI)"},
 }
@@ -385,8 +390,10 @@ def load_key():
     if ENV_FILE.exists():
         for line in ENV_FILE.read_text().splitlines():
             if line.strip().startswith("ANTHROPIC_API_KEY="):
-                os.environ["ANTHROPIC_API_KEY"] = line.split("=", 1)[1].strip().strip('"')
-                return True
+                key = env_value(line.split("=", 1)[1])
+                if key:                          # the template's empty line is not a key
+                    os.environ["ANTHROPIC_API_KEY"] = key
+                    return True
     return False
 
 
@@ -426,6 +433,12 @@ class Brain:
         self.pack_synced = 0
         self.no_credit_ts = self.r.store.kv_get("anthropic_no_credit", 0) or 0
         load_env_file(DATA / "openrouter.env", {"OPENROUTER_API_KEY"})
+        self.cc = ClaudeCode(self.r.log)     # the Claude plan brains (Claude Code)
+        self.cc_session = None               # Claude Code's id for the running conversation
+        self.cc_token = None                 # good for the tool calls of the running Claude Code turn only
+        self.cc_image = None
+        self.cc_tools_used = []
+        self.cc.refresh()
         # importing the Anthropic SDK takes ~20 s on this 32-bit CPU: do it in the background
         threading.Thread(target=self._init_client, daemon=True, name="brain-init").start()
 
@@ -478,8 +491,14 @@ class Brain:
     def cfg(self):
         c = self.r.cfg.data.setdefault("brain", {})
         c.setdefault("models", json.loads(json.dumps(DEFAULT_MODELS)))
-        c.setdefault("active", "claude-opus")
+        from roboos import device
+        c.setdefault("active", "cc-sonnet" if device.ANDROID else "claude-opus")   # a phone gets Claude Code at install
         c.setdefault("effort", "low")
+        if not c.get("cc_added"):            # robots set up before the Claude plan brains existed get them once
+            for k, v in DEFAULT_MODELS.items():
+                if v["provider"] == "claude-code":
+                    c["models"].setdefault(k, dict(v))
+            c["cc_added"] = True
         return c
 
     def models(self):
@@ -495,6 +514,8 @@ class Brain:
             return self.client is not None and time.time() - self.no_credit_ts > 24 * 3600
         if p == "openrouter":
             return bool(os.environ.get("OPENROUTER_API_KEY"))
+        if p == "claude-code":   # Claude Code installed and signed in to the owner's Claude plan
+            return self.cc.ready()
         return p == "offline"
 
     @property
@@ -508,6 +529,7 @@ class Brain:
         self.cfg()["active"] = key
         self.r.cfg.save()
         self.messages, self.recap, self.untrusted = [], [], ""   # each model gets a fresh conversation; memories are shared
+        self.cc_session = None
         self.last_turn = 0
         self.r.log(f"AI brain switched to {self.models()[key].get('label', key)}")
         self.r.bus.emit("brain_changed")
@@ -899,7 +921,95 @@ class Brain:
         k, m = self.active()
         if m.get("provider") == "openrouter":
             return self.ask_openrouter(text, image)
+        if m.get("provider") == "claude-code":
+            return self.ask_claude_code(text, image)
         return self.ask_anthropic(text, image)
+
+    # ------------------------------------------------------------------ Claude Code (the owner's Claude plan)
+    def ask_claude_code(self, text, image=None):
+        """One turn through `claude -p`. Claude Code keeps the conversation (cc_session); the brain's tools reach it
+        through robotd/brain_mcp.py -> /api/brain/tool -> cc_call, with a token made for this turn."""
+        import secrets
+        k, m = self.active()
+        t_start = time.time()
+        with self.lock:
+            if time.time() - self.last_turn > 600:
+                self.messages, self.recap, self.untrusted = [], [], ""
+                self.cc_session = None
+            self.last_turn = time.time()
+            prompt = f"{self.context_line()}\nOwner: {text}"
+            if not self.cc_session:
+                ctx = self.start_context()
+                if ctx:
+                    prompt = "(" + ctx + ")\n" + prompt
+            self.cc_image = image
+            if image is not None:
+                prompt += "\n(A photo came with this message: call attached_photo to see it.)"
+            self.cc_tools_used = []
+            res = {}
+            for attempt in range(2):
+                self.cc_token = secrets.token_hex(16)
+                try:
+                    res = self.cc.run(prompt, model=m["model"], system=self.system_prompt(), session=self.cc_session,
+                                      port=self.r.cfg["api"]["port"], token=self.cc_token,
+                                      effort=m.get("effort", self.cfg().get("effort", "low")))
+                finally:
+                    self.cc_token = None
+                if not res.get("ok") and self.cc_session and self.cc.kind(res.get("error")) == "session":
+                    self.cc_session = None                          # Claude Code lost the conversation: start a new one
+                    continue
+                break
+            self.cc_image = None
+            tools_used = list(self.cc_tools_used)
+            u = res.get("usage") or {}
+            tok = [u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0), u.get("output_tokens", 0),
+                   u.get("cache_read_input_tokens", 0)]
+            if not res.get("ok"):
+                err = res.get("error", "")
+                self.r.log(f"Claude Code request failed: {err[:300]}", "warn")
+                self.log_call(k, m, text, time.time() - t_start, *tok, tools_used, False)
+                kind = self.cc.kind(err)
+                if kind == "login":
+                    self.cc.status = {}
+                    self.cc.refresh()
+                    return "Claude Code is not signed in on me. Run claude on my computer and type /login."
+                if kind == "limit":
+                    return "My Claude plan is at its limit or busy right now. Try again later, or pick one of my OpenRouter models."
+                return "Sorry, I could not reach my thinking brain just now."
+            self.cc_session = res.get("session") or self.cc_session
+            self.usage["requests"] += 1
+            self.usage["input"] += tok[0]
+            self.usage["output"] += tok[1]
+            self.usage["cache_read"] += tok[2]
+            reply = res.get("text", "")
+            self.r.store.event("ai_reply", reply[:500], heard=text[:200], model=k)
+            self.log_call(k, m, text, time.time() - t_start, *tok, tools_used, True)
+            return reply or "Hmm."
+
+    ATTACHED_PHOTO = {"name": "attached_photo", "description": "See the photo that came with the owner's message.",
+                      "inputSchema": {"type": "object", "properties": {}, "required": []}}
+
+    def cc_tool_list(self):
+        """The brain's tools in MCP form, for robotd/brain_mcp.py."""
+        tools = [{"name": t["name"], "description": t["description"], "inputSchema": t["input_schema"]} for t in TOOLS]
+        return tools + ([self.ATTACHED_PHOTO] if self.cc_image is not None else [])
+
+    def cc_call(self, name, args):
+        """A tool call from Claude Code. Returns Claude API content blocks (text / image)."""
+        self.cc_tools_used.append(name)
+        self.r.log(f"AI uses {name}({json.dumps(args)[:80]})", persist=False)
+        try:
+            if name == "attached_photo" and self.cc_image is not None:
+                return [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpeg_b64(self.cc_image, 1280)}}]
+            if name not in {t["name"] for t in TOOLS}:
+                return [{"type": "text", "text": f"Error: there is no tool called {name}."}]
+            out = self.run_tool(name, args if isinstance(args, dict) else {})
+        except Exception as e:
+            self.r.log(f"AI tool {name} failed: {type(e).__name__}: {e}", "warn")
+            return [{"type": "text", "text": f"Error: {e}"}]
+        if isinstance(out, list):
+            return out
+        return [{"type": "text", "text": str(out)}]
 
     def ask_anthropic(self, text, image=None):
         k, m = self.active()

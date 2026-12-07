@@ -8,9 +8,13 @@ import zlib
 
 import serial
 
+from . import device
+from .device import serial_glob
+
 
 def find_port(pattern):
-    m = sorted(glob.glob(pattern))
+    """The first port matching a pattern (on a phone also the USB bridge's ports, see roboos/device.py)."""
+    m = serial_glob(pattern)
     return m[0] if m else None
 
 
@@ -35,6 +39,7 @@ class CydLink(threading.Thread):
         self.paused = threading.Event()
         self.hello_seen = False     # the screen's hello carries its I2C devices (IMU on CN1): much waits for it
         self._hello_ask = 0.0
+        self.web = None             # a roboos.webscreen.WebScreen: the screen is a web page (a phone), not a CYD on USB
 
     @property
     def up(self):
@@ -152,16 +157,22 @@ class CydLink(threading.Thread):
             if self.paused.is_set():
                 time.sleep(0.3)
                 continue
-            port = find_port(self.PATTERN)
-            if not port:
-                time.sleep(2)
-                continue
-            try:
-                ser = serial.Serial(port, 921600, timeout=0.05)
-            except Exception as e:
-                self.log(f"CYD port open failed: {e}", "warn")
-                time.sleep(3)
-                continue
+            if self.web is not None:
+                ser = self.web.wait_port(2.0)
+                if not ser:
+                    continue
+                port = f"web screen ({self.web.peer})"
+            else:
+                port = find_port(self.PATTERN)
+                if not port:
+                    time.sleep(2)
+                    continue
+                try:
+                    ser = device.open_serial(port, 921600, timeout=0.05)
+                except Exception as e:
+                    self.log(f"CYD port open failed: {e}", "warn")
+                    time.sleep(3)
+                    continue
             self.ser = ser
             self.log(f"CYD link open on {port}")
             self.hello_seen, self._hello_ask = False, time.time()

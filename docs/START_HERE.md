@@ -15,6 +15,9 @@ the rest later. Nothing on this page needs soldering until the last step.
 | **2. Desk Pip** | A robot that sees, hears, talks, remembers and plays games, sitting on your desk | Build 1, plus a USB webcam and a speaker | No | No, USB power |
 | **3. Rolling Pip** | Desk Pip on wheels: it drives, follows a joystick and does wheelies | Build 2, plus a motor board, two gear motors and a battery | Some | Yes |
 
+**Have an old Android phone?** It can be the brain, the face, the camera, the microphone and the speaker all at once:
+[Pip Mobile](ANDROID.md). Add the motor board for a rolling Pip.
+
 If you are new to this, or building with kids, start with **Build 1** or **Build 2**. They run from a USB power
 supply, so there are no lithium batteries to worry about.
 

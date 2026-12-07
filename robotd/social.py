@@ -139,7 +139,7 @@ class Social:
         import cv2
         import numpy as np
         if not hasattr(self, "_casc"):
-            base = "/usr/share/opencv4/haarcascades/"
+            from .vision import CASC as base
             self._casc = [cv2.CascadeClassifier(base + n) for n in
                           ("haarcascade_frontalface_default.xml", "haarcascade_frontalface_alt2.xml", "haarcascade_profileface.xml")]
         img = cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2BGR)

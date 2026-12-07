@@ -69,7 +69,8 @@ Only one sound plays at a time (Music, Recorder playback, RoboTube). It goes to 
 ## For programmers
 
 - **RoboOS is its own package, `roboos/`, next to `robotd/`.** It never imports robotd (self-test `roboos_portable`),
-  so it also runs without a robot (`python -m roboos`: any Linux board with a CYD) and takes apps from other people.
+  so it also runs without a robot (`python -m roboos`: any Linux board with a CYD; `python -m roboos --web`: no CYD,
+  the screen is a web page at http://127.0.0.1:8081/, as on a phone, see docs/ANDROID.md) and takes apps from other people.
   It is published on its own as the RoboOS repo (`tools/publish_roboos.sh`; its README, installer and CI are in
   `roboos-repo/`). Apps other people share live in the roboos-apps repo (the Store's index).
 - Code: `roboos/desktop.py` (window manager, input, Terminal, Files, Paint, Monitor, Logs, About, Shut Down),

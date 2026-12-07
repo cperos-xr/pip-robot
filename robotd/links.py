@@ -8,6 +8,7 @@ import time
 import serial
 
 
+from roboos import device
 from roboos.screen import CydLink, find_port   # noqa: F401  (the screen link is part of RoboOS)
 
 
@@ -16,6 +17,7 @@ class MotorLink(threading.Thread):
     Firmware 0.2+ also sends lines on its own: "I ..." (IMU samples, 50 a second) and "E ..." (a wheelie run ended),
     so one thread reads everything and hands command answers to cmd() through a queue."""
     PATTERN = "/dev/serial/by-id/usb-*RP2040*"
+    PATTERNS = (PATTERN, "/dev/serial/by-id/usb-Raspberry_Pi_Pico*")   # the DRV8833 board shows up as a Pico
 
     def __init__(self, cfg, log):
         super().__init__(daemon=True, name="motor")
@@ -34,6 +36,8 @@ class MotorLink(threading.Thread):
         self.on_event = None                  # f(text) for every "E" line
         self.on_note = None                   # f(text) for every "N" line (firmware 0.4+)
         self.on_connect = None                # f() when the firmware (re)started: send it the mount, the wheels, the stream rate
+        self.enc = None                       # DRV8833 board: {"t", "count": [a, b], "cps": [a, b]} from its "C" lines
+        self.on_enc = None                    # f(enc) for every "C" line
         self.need_cfg = True
         self.uptime = 0
         self.dump = None                      # list that collects the lines of a running DUMP
@@ -95,6 +99,16 @@ class MotorLink(threading.Thread):
             cb = self.on_note
             if cb:
                 cb(line[2:])
+            return
+        if line.startswith("C "):                        # encoders (rp2040_drv8833): "C ms count1 count2 cps1 cps2"
+            try:
+                v = line.split()[1:]
+                self.enc = {"t": time.time(), "count": [int(v[1]), int(v[2])], "cps": [float(v[3]), float(v[4])]}
+            except (ValueError, IndexError):
+                return
+            cb = self.on_enc
+            if cb:
+                cb(self.enc)
             return
         if line.startswith("E "):
             cb = self.on_event
@@ -216,10 +230,10 @@ class MotorLink(threading.Thread):
                 time.sleep(0.3)
                 continue
             if not self.ser:
-                port = find_port(self.PATTERN)
+                port = next(filter(None, (find_port(p) for p in self.PATTERNS)), None)
                 if port:
                     try:
-                        self.ser = serial.Serial(port, 115200, timeout=0.05)
+                        self.ser = device.open_serial(port, 115200, timeout=0.05)
                         time.sleep(0.2)
                         self.log(f"RP2040 link open on {port}")
                         self.need_cfg, self.uptime = True, 0
@@ -239,11 +253,16 @@ class MotorLink(threading.Thread):
             if now - last_ping > 5:
                 last_ping = now
                 if not self.ping():
-                    self.log("RP2040 not answering PING", "warn", persist=False)
-                elif self.need_cfg and self.on_connect:
+                    if now - getattr(self, "_noping_t", 0) > 60:      # e.g. a bench-test firmware: say it once a minute
+                        self._noping_t = now
+                        self.log("RP2040 not answering PING (not Pip's motor firmware?)", "warn", persist=False)
+                elif self.need_cfg:
                     self.need_cfg = False
-                    try:
-                        self.on_connect()
-                    except Exception as e:
-                        self.log(f"RP2040 setup failed: {e!r}", "warn")
+                    if "board=drv8833" in self.fw:
+                        self.cmd("ENC 20")                # encoder counts and speeds, 20 a second
+                    if self.on_connect:
+                        try:
+                            self.on_connect()
+                        except Exception as e:
+                            self.log(f"RP2040 setup failed: {e!r}", "warn")
             time.sleep(0.2)

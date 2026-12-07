@@ -1,0 +1,7 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# systemd-run on a phone: run a command in the background, outside robotd (so it survives robotd restarting).
+while [ $# -gt 0 ]; do case "$1" in --*) shift ;; *) break ;; esac; done
+[ $# -gt 0 ] || { echo "systemd-run: no command" >&2; exit 1; }
+case "$1" in *.sh) set -- bash "$@" ;; esac
+setsid nohup "$@" >/dev/null 2>&1 < /dev/null &
+echo "Running as unit: phone-background-$!"

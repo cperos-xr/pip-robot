@@ -159,6 +159,9 @@ class Imu(threading.Thread):
         self._count_t = time.time()
         self._R = None
         self.cyd_err = 0.0
+        self.compass = None         # degrees clockwise from north the robot's front points to (phone's magnetometer)
+        self.compass_of = "-"       # "front" (mount set up) | "top" (the phone's top edge, before setup)
+        self.compass_t = 0.0
         self.resets = 0
         self._last_reset_log = 0
         self._reset_times = []
@@ -277,6 +280,30 @@ class Imu(threading.Thread):
         ok, fail = m.get("ok", 0), m.get("fail", 0)
         self.cyd_err = 100.0 * fail / max(1, ok + fail)
         self._ingest(a, g, m.get("tr", 0) / 340.0 + 36.53, "cyd", time.time())
+        if m.get("o"):
+            self.on_orientation(m["o"])
+
+    def on_orientation(self, o):
+        """Phone only: absolute orientation [alpha, beta, gamma] in degrees (W3C deviceorientationabsolute: earth frame
+        x east, y north, z up; device frame x right, y up the screen, z out of it). The heading is where the robot's
+        front axis (the saved 'forward', sensor frame) points, clockwise from north. Not used to steer: the gyro is
+        faster, the compass is for knowing where north is (and for drift checks)."""
+        try:
+            a, b, g = (math.radians(float(v)) for v in o)
+        except (TypeError, ValueError):
+            return
+        cA, sA, cB, sB, cG, sG = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(g), math.sin(g)
+        R = [[cA * cG - sA * sB * sG, -cB * sA, cG * sA * sB + cA * sG],
+             [cG * sA + cA * sB * sG, cA * cB, sA * sG - cA * cG * sB]]
+        c = self.cfg["imu"]
+        f, of = (c["forward"], "front") if c.get("forward_set") else ([0, 1, 0], "top")
+        east = sum(R[0][i] * f[i] for i in range(3))
+        north = sum(R[1][i] * f[i] for i in range(3))
+        if math.hypot(east, north) < 0.3 * math.sqrt(sum(v * v for v in f)):    # pointing nearly up or down: no heading
+            self.compass = None
+            return
+        self.compass = math.degrees(math.atan2(east, north)) % 360
+        self.compass_of, self.compass_t = of, time.time()
 
     def on_rp2040(self, v):
         """One "I" line from the motor board: mg x3, 0.1 deg/s x3 (sensor axes, bias not removed), 0.1 C, 0.01 deg."""
@@ -323,7 +350,9 @@ class Imu(threading.Thread):
                 "gx": round(self.gyro[0], 1), "gy": round(self.gyro[1], 1), "gz": round(self.gyro[2], 1),
                 "tc": round(self.temp, 1), "hz": round(self.hz, 1), "src": self.source or "-",
                 "err": round(self.i2c.err_pct() if self.source == "pi" else self.cyd_err, 1), "resets": self.resets, "power_fault": self.power_fault,
-                "fresh": time.time() - self.last < 1.5}
+                "fresh": time.time() - self.last < 1.5,
+                "hdg": None if self.compass is None or time.time() - self.compass_t > 2 else round(self.compass, 1),
+                "hdg_of": self.compass_of}
 
     def run(self):
         fails = 0
