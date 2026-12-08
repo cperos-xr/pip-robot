@@ -113,6 +113,33 @@ If you are not in a rush, print small washers in TPU and put them between the pl
 They take up a little vibration and stop a bolt from cracking a board. Honestly, they do not add much: bolts and
 spacers are plenty.
 
+## Parts you already have: LEGO-ify a part
+
+Old parts with the wrong studs, or no studs at all, do not need redrawing. Open
+[LEGO-ify a part](https://pip.xrtech.dev/legoify-part.html) (`site/legoify-part.html`), load the STL, 3MF or OBJ and
+click a flat face:
+
+- **Remove what sticks up from the face** takes old studs and bumps off first (pick the flat face between them).
+- The plate is sized **in studs** (the same n x 8 mm minus 0.1 mm per side as every Pip part) or **in mm**, with
+  +/- buttons, and sits in a corner of the face that you choose, then moves in 0.1 mm or 1 mm steps.
+- **On top** adds a plate's thickness to the part. **Sunk in, flush** cuts that much out under the plate first, so
+  the face stays at the same height.
+- **Keep the part's holes open**: every hole or recess whose opening is on the face is cut through the plate, 0.2 mm
+  bigger all round, so screws, heads and drivers still reach. Studs that would land on one are left out.
+- **False bolts** cover screws the face does not show: a head-sized hole from the chosen depth up, and a shank hole
+  down through the plate (and into the part, if ticked).
+- **Keep this, and do another face** does a second face of the same part.
+
+It uses your calibrated stud and hole sizes from the LEGO-ifier on the same browser. The model has to be a closed
+solid; a slicer's "repair" fixes most that are not.
+
+How it works: `site/legoify-core.js` (no DOM, so it runs in Node too) welds the triangles, grows the face from the
+clicked triangle over neighbours within 1.5 degrees of it and 0.05 mm of its plane, traces the face's edge loops,
+and tells holes from bumps by which way the surface goes across each inner loop. The frame is the smallest rectangle
+around the outer loop (width = the longer side). The booleans are [Manifold](https://github.com/elalish/manifold)
+(WASM), and the viewer is three.js, both loaded from jsDelivr at pinned versions, so unlike the LEGO-ifier this page
+needs the internet.
+
 ## For developers: how the STL is made
 
 The LEGO-ifier builds the mesh in the browser with no libraries (`site/legoifier.html`, between `GEOMETRY START` and

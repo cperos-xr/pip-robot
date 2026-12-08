@@ -44,7 +44,7 @@ Pip is built from cheap hobby boards on perforated plates and bricks, so every p
 
 I2C on the screen's CN1 port; USB on the Pi's 13-pin header; 5 V logic, 7.5 V motors.
 
-Every board sits on a printed stud plate that clicks into an 8 mm grid. Make one for any board with the LEGO-ifier (https://pip.xrtech.dev/legoifier.html): calibrate with a small print, download the STL, bolt or glue the board on. The printable body is on Thingiverse: https://www.thingiverse.com/thing:7435423
+Every board sits on a printed stud plate that clicks into an 8 mm grid. Make one for any board with the LEGO-ifier (https://pip.xrtech.dev/legoifier.html): calibrate with a small print, download the STL, bolt or glue the board on. Already have parts? LEGO-ify a part (https://pip.xrtech.dev/legoify-part.html) puts the grid on a flat face of any STL, 3MF or OBJ. The printable body is on Thingiverse: https://www.thingiverse.com/thing:7435423
 
 ## Growing up
 

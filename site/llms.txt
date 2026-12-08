@@ -20,7 +20,7 @@ For coding agents (Claude Code, Codex and others): clone https://github.com/cper
 - [Install by hand](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/INSTALL.md)
 - [Wiring](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WIRING.md)
 - [Power and batteries](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/POWER.md): read before connecting a 3S pack
-- [Mounting boards](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/MOUNTING_BOARDS.md) and the [LEGO-ifier](https://pip.xrtech.dev/legoifier.html), which makes a printable stud plate for any board
+- [Mounting boards](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/MOUNTING_BOARDS.md) and the [LEGO-ifier](https://pip.xrtech.dev/legoifier.html), which makes a printable stud plate for any board, and [LEGO-ify a part](https://pip.xrtech.dev/legoify-part.html), which puts studs or LEGO holes on a flat face of a model you already have
 - [Wheelies](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WHEELIES.md): how the balance controller works and is tuned
 - [Workshop](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WORKSHOP.md): running a build session for a group
 
