@@ -109,6 +109,12 @@
           <ol class="holelist" id="holeList"></ol>
           <div class="nudge" id="nudge" hidden><b id="nudgeName">Hole 1</b><button type="button" data-dx="-1" data-dy="0" title="Move left">←</button><button type="button" data-dx="0" data-dy="-1" title="Move up">↑</button><button type="button" data-dx="0" data-dy="1" title="Move down">↓</button><button type="button" data-dx="1" data-dy="0" title="Move right">→</button><select id="nudgeStep" aria-label="Step"><option value="0.1">0.1 mm</option><option value="0.5" selected>0.5 mm</option><option value="1">1 mm</option></select></div>
           <div class="pair">
+            <div class="field"><label for="spanX">Hole spacing X <span class="hint">centre to centre ↔</span></label><div class="fieldrow"><input id="spanX" type="number" min="0" max="3000" step="0.05" inputmode="decimal" placeholder="e.g. 20.75"><span class="unit">mm</span></div></div>
+            <div class="field"><label for="spanY">Hole spacing Y <span class="hint">centre to centre ↕</span></label><div class="fieldrow"><input id="spanY" type="number" min="0" max="3000" step="0.05" inputmode="decimal" placeholder="e.g. 17.25"><span class="unit">mm</span></div></div>
+          </div>
+          <div class="hg-actions"><button class="mini" id="addSpaced" type="button">＋ 4 holes at this spacing, centred</button><button class="mini" id="centreHoles" type="button" hidden>Centre holes on plate</button></div>
+          <p class="helper">Measure the distance between hole centres on your board and type it here: the holes are placed centred on the plate, so you never need the board's edge or the LEGO size. With holes already placed, editing a spacing resizes the pattern around its centre.</p>
+          <div class="pair">
             <div class="field" data-hl="bscrew"><label for="bSize">Screw</label><select id="bSize"><option value="M2">M2</option><option value="M2.5">M2.5</option><option value="M3" selected>M3</option><option value="M4">M4</option><option value="custom">Custom</option></select></div>
             <div class="field" data-hl="bscrew"><label for="bHead">Head</label><select id="bHead"><option value="button" selected>Button head</option><option value="socket">Socket cap</option><option value="pan">Pan head</option></select></div>
           </div>
@@ -746,6 +752,7 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     const has=sel>=0&&sel<bHoles.length;
     $('nudge').hidden=!has;if(has)$('nudgeName').textContent='Hole '+(sel+1);
     $('clearHoles').hidden=!bHoles.length;
+    {const sp=holeSpan();[['spanX',sp.x],['spanY',sp.y]].forEach(([id,v])=>{const el=$(id);if(document.activeElement!==el)el.value=bHoles.length>1&&v>0?short(r2(v)):'';});$('centreHoles').hidden=!bHoles.length;}
     const n=studHoles.size;
     $('studHoleCount').textContent=n?`${n} stud${n>1?'s have':' has'} a screw hole.`:'None yet.';
     $('clearStudHoles').hidden=!n;
@@ -753,6 +760,32 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     $('filledCount').textContent=nf?`${nf} hole${nf>1?'s':''} filled in.`:'None filled.';
     $('clearFilled').hidden=!nf;
   }
+  function holeSpan(){
+    if(!bHoles.length)return {x:0,y:0,minx:0,maxx:0,miny:0,maxy:0};
+    const xs=bHoles.map(h=>h.x),ys=bHoles.map(h=>h.y),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    return {x:maxx-minx,y:maxy-miny,minx,maxx,miny,maxy};
+  }
+  // Resize the pattern about its own centre so the outer holes end up `v` mm apart along axis k.
+  function setSpan(k,v){
+    const sp=holeSpan(),cur=k==='x'?sp.x:sp.y;if(!(cur>0)||!(v>0))return;
+    const mid=k==='x'?(sp.minx+sp.maxx)/2:(sp.miny+sp.maxy)/2,f=v/cur;
+    bHoles.forEach(h=>{h[k]=r2(mid+(h[k]-mid)*f);});refresh();
+  }
+  function centreHoles(){
+    const sp=holeSpan(),w=plateW(),l=plateL();
+    const dx=w/2-(sp.minx+sp.maxx)/2,dy=l/2-(sp.miny+sp.maxy)/2;
+    bHoles.forEach(h=>{h.x=r2(h.x+dx);h.y=r2(h.y+dy);});refresh();
+  }
+  $('spanX').addEventListener('input',e=>{if(bHoles.length>1&&e.target.value!=='')setSpan('x',Number(e.target.value));});
+  $('spanY').addEventListener('input',e=>{if(bHoles.length>1&&e.target.value!=='')setSpan('y',Number(e.target.value));});
+  $('centreHoles').addEventListener('click',centreHoles);
+  $('addSpaced').addEventListener('click',()=>{
+    const sx=Number($('spanX').value),sy=Number($('spanY').value),w=plateW(),l=plateL();
+    if(!(sx>0&&sy>0)){$('spanX').focus();return;}
+    const cx=w/2,cy=l/2;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bHoles.push({x:r2(cx+a*sx/2),y:r2(cy+b*sy/2)}));
+    sel=bHoles.length-4;fitThickness();refresh();
+  });
   function addHoleAt(x,y){bHoles.push({x:r2(x),y:r2(y)});sel=bHoles.length-1;fitThickness();refresh();}
   function removeHole(i){bHoles.splice(i,1);sel=-1;refresh();}
   function nudge(dx,dy,step){const h=bHoles[sel];if(!h)return;h.x=r2(h.x+dx*step);h.y=r2(h.y+dy*step);refresh();}
