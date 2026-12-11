@@ -1,7 +1,7 @@
 # Pip Mobile 2.0: printable parts
 
 The parts of the Pip Mobile in [docs/PIP_MOBILE_BUILD.md](../../docs/PIP_MOBILE_BUILD.md): how many of each, how to
-print them, and how they go together are there. Also on Thingiverse, as a remix of the first Pip
+print them, and how they go together are there. Also on Thingiverse: <https://www.thingiverse.com/thing:7449571>, a remix of the first Pip
 (<https://www.thingiverse.com/thing:7435423>).
 
 - `stl/`: every part on its own.

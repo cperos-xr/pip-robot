@@ -93,7 +93,7 @@ Android phone you have. Find a phone mount or stand for your phone, LEGO-ify its
 ## Print
 
 The STL files and three ready-made print plates are in [`hardware/pip-mobile`](../hardware/pip-mobile) (and on
-Thingiverse). The plates fit a 220 × 220 mm bed, and every part on them is already turned the way it prints best:
+[Thingiverse](https://www.thingiverse.com/thing:7449571)). The plates fit a 220 × 220 mm bed, and every part on them is already turned the way it prints best:
 **studs facing up** (round studs that fit; studs printed facing up come out as perfect circles) and long thin parts
 lying flat. Turn on **normal supports** for plate 1: the motor mounts, the phone cradle and the snuggie stand on
 supports so their studs and plates stay flat.
