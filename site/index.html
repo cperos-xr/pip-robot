@@ -222,8 +222,8 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
       <a class="raised" href="#does">What it does</a>
       <a class="raised" href="#body">The body</a>
       <a class="raised" href="#build">Build one</a>
-      <a class="raised" href="legoifier.html">LEGO-ifier</a>
-      <a class="raised" href="legoify-part.html">LEGO-ify a part</a>
+      <a class="raised" href="#mobile">Pip Mobile</a>
+      <a class="raised" href="legoifier.html">LEGO workshop</a>
       <a class="raised" href="#teach">Teach it</a>
     </nav>
     <span class="clock sunken" id="clock" aria-hidden="true">--:--</span>
@@ -309,7 +309,33 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
             </table>
           </div>
           <p class="spec"><span>I2C on the screen's CN1 port</span><span>USB on the Pi's 13-pin header</span><span>5 V logic, 7.5 V motors</span></p>
-          <p class="note" style="margin-top:1rem">Every board sits on a printed stud plate that clicks into the 8 mm grid. Make one for any board with the <a href="legoifier.html">LEGO-ifier</a>: calibrate with a small print, download the STL, bolt or glue the board on.</p>
+          <p class="note" style="margin-top:1rem">Every board sits on a printed stud plate that clicks into the 8 mm grid. Make one for any board with the <a href="legoifier.html">LEGO workshop</a>: calibrate with a small print, download the STL, bolt or glue the board on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win raised" id="mobile">
+    <div class="bar"><h2>Pip Mobile 2.0</h2><span class="ctl" aria-hidden="true"><i class="raised"></i><i class="raised"></i><i class="raised"></i></span></div>
+    <div class="pane sunken">
+      <div class="split">
+        <figure class="photo">
+          <img src="img/pip-mobile.jpg" width="956" height="960" loading="lazy" alt="Pip Mobile: an Android phone showing Pip's face, standing in a teal printed cradle on two big peach wheels with bright green tires.">
+          <figcaption>Pip Mobile: an old phone on two gear motors. Same software, a lot less wiring.</figcaption>
+        </figure>
+        <div style="min-width:0">
+          <p><b>Any old Android phone can be Pip.</b> The phone is the face, both cameras, the ears, the voice, the motion sensor, the compass and the battery for the electronics. Underneath it is only a motor board, two motors and a battery for the wheels: simple, light, and quick to build.</p>
+          <ul class="list">
+            <li><b>Calibrate first.</b> Print the test strips on the LEGO workshop so every hole and stud fits your printer. Everything else is built on it.</li>
+            <li><b>Any size.</b> Make the frame and a plate for every board on the LEGO workshop. Smaller, bigger, longer: there is no wrong way.</li>
+            <li><b>Any phone.</b> Find a mount for your phone and LEGO-ify it, so it clicks onto Pip.</li>
+            <li><b>Bonus features.</b> Reverse mode (no more wheelies), heading lock on carpet, RoboOS with a game pad, and Pip link: two Pips that talk to each other.</li>
+          </ul>
+          <div class="actions" style="margin-top:1rem">
+            <a class="btn raised go" data-link="mobileGuide" href="#mobile">Build guide</a>
+            <a class="btn raised" data-link="thingiverseMobile" href="#mobile">Print the parts</a>
+            <a class="btn raised" href="legoifier.html#calibrate">LEGO workshop</a>
+          </div>
         </div>
       </div>
     </div>
@@ -397,6 +423,8 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
 const LINKS = {
   github: "https://github.com/cperos-xr/pip-robot",
   thingiverse: "https://www.thingiverse.com/thing:7435423",
+  thingiverseMobile: "",
+  mobileGuide: "https://github.com/cperos-xr/pip-robot/blob/main/docs/PIP_MOBILE_BUILD.md",
   coffee: "https://www.buymeacoffee.com/cperos",
   bluesky: "https://bsky.app/profile/imalittlerobot.bsky.social",
   video: "https://youtube.com/shorts/7A4optsqTOc"

@@ -60,6 +60,7 @@ Written 2026-11-06. If something here disagrees with the code, the code wins. Fi
 | Battery level, warnings, clean shutdown when empty, battery history (INA219) | `battery.md` |
 | Read and write email (Pip's own address; the owner approves every send) | `email.md` |
 | Share files with the owner (web file browser, shared folder `data/files`, opening a file the owner mentions) | `files.md` |
+| Talk to another Pip (pairing, the link protocol, peer driving) | `link.md` |
 | Fix a problem | `troubleshooting.md` |
 | Know what the owner likes and has decided | `owner.md` |
 

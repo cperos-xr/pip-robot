@@ -46,6 +46,14 @@ I2C on the screen's CN1 port; USB on the Pi's 13-pin header; 5 V logic, 7.5 V mo
 
 Every board sits on a printed stud plate that clicks into an 8 mm grid. Make one for any board with the LEGO-ifier (https://pip.xrtech.dev/legoifier.html): calibrate with a small print, download the STL, bolt or glue the board on. Already have parts? LEGO-ify a part (https://pip.xrtech.dev/legoify-part.html) puts the grid on a flat face of any STL, 3MF or OBJ. The printable body is on Thingiverse: https://www.thingiverse.com/thing:7435423
 
+## Pip Mobile 2.0
+
+Any old Android phone can be Pip. The phone is the face, both cameras, the ears, the voice, the motion sensor, the
+compass and the battery for the electronics; underneath it is only a motor board, two motors and a battery for the
+wheels. Calibrate your LEGO fit first on the LEGO workshop (https://pip.xrtech.dev/legoifier.html: tab 1 Calibrate,
+tab 2 Plates for boards, tab 3 LEGO-ify a part), make the frame and board plates at any size, and LEGO-ify a mount for
+your own phone. Build guide: https://github.com/cperos-xr/pip-robot/blob/main/docs/PIP_MOBILE_BUILD.md
+
 ## Growing up
 
 1. Nov 5, 2026: **First boot.** A stack of boards on a desk.

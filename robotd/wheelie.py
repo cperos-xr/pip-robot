@@ -25,6 +25,7 @@ GET /api/wheelie: settings, what is missing, the last runs.   GET /api/wheelie?r
 import json
 import math
 import os
+import re
 import threading
 import time
 
@@ -92,12 +93,24 @@ MODES = {0: "idle", 1: "kick1", 2: "kick2", 3: "balance", 4: "armed", 5: "coast"
 
 
 def apply_pwm(r):
-    """Send config motor_pwm {"hz", "min"} to the motor board (firmware 0.5+). Without it the firmware uses 2000 Hz and
-    no MIN_DUTY. L293D: ~2000 Hz; a DRV8833 wants ~20000. True when nothing needed sending or the board took it."""
-    pw = r.cfg.data.get("motor_pwm")
-    if not pw or r.motor.version < (0, 5):
+    """Send config motor_pwm {"hz", "min", "max"} to the motor board (firmware 0.5+). Without it the firmware uses 2000 Hz and
+    no MIN_DUTY. L293D: ~2000 Hz; a DRV8833 wants ~20000. "max" (% of full duty, DRV8833 firmware 0.7+) is for a motor
+    battery above the motors' rating: 9 V pack, 6 V motors -> 66.7, so full power averages 6 V. Until the board confirms
+    it, MotorLink.drive() refuses to turn the motors. True when nothing needed sending or the board took it."""
+    pw, m = r.cfg.data.get("motor_pwm") or {}, r.motor
+    mx = float(pw.get("max", 100))
+    if mx < 100 and m.version < (0, 7):
+        m.max_ok = False
+        r.log(f"config motor_pwm max {mx:g}% needs DRV8833 firmware 0.7+ (this board: {m.fw or 'unknown'}): motors stay off", "warn")
+        return False
+    if not pw or m.version < (0, 5):
+        m.max_ok = True
         return True
-    return (r.motor.cmd(f"PWM {int(pw.get('hz', 2000))} {float(pw.get('min', 0)):g}") or "").startswith("OK PWM")
+    send_max = mx < 100 or (m.version >= (0, 7) and "board=drv8833" in m.fw)   # 100 too: undo an earlier max
+    reply = m.cmd(f"PWM {int(pw.get('hz', 2000))} {float(pw.get('min', 0)):g}" + (f" {mx:g}" if send_max else "")) or ""
+    got = re.search(r"max=([\d.]+)", reply)
+    m.max_ok = reply.startswith("OK PWM") and (mx >= 100 or bool(got) and abs(float(got.group(1)) - mx) < 0.1)
+    return reply.startswith("OK PWM")
 
 class Wheelie:
     def __init__(self, robot):
@@ -160,6 +173,20 @@ class Wheelie:
             for name, val in (("wl", w["left"]["ch"] - 1), ("wr", w["right"]["ch"] - 1),
                               ("dl", w["left"].get("dir") or 1), ("dr", w["right"].get("dir") or 1)):
                 ok &= (m.cmd(f"SET {name} {val}") or "").startswith("OK SET")
+        es = (r.cfg.data.get("encoders") or {}).get("sign")   # DRV8833 board: [e1, e2] so a + motor command counts up
+        if es and "board=drv8833" in (m.fw or ""):            # (the firmware forgets SET on restart: sent every time)
+            for i, s in enumerate(es[:2]):
+                ok &= (m.cmd(f"SET e{i + 1} {1 if s >= 0 else -1}") or "").startswith("OK SET")
+        tl = r.cfg.data.get("tilt")                           # DRV8833 board with an MPU-6050 (firmware 0.8+): which sensor
+        if tl and "board=drv8833" in (m.fw or "") and m.version >= (0, 8):   # axis is the axle, which way is "front up", upright
+            ax = tl.get("axes")                               # any mounting (tilt_setup, firmware 0.9.4+): axle + up vectors
+            if ax and len(ax) == 6 and not (m.cmd("TAX " + " ".join(f"{v:.5f}" for v in ax)) or "").startswith("OK TAX"):
+                r.log("tilt: the motor board did not take TAX (needs firmware 0.9.4): the tilt is wrong until it is flashed", "warn")
+            for name, val in (("iaxle", tl.get("axle", 1)), ("tsign", tl.get("sign", 1)), ("toff", tl.get("off", 0))):
+                m.cmd(f"SET {name} {val}")                    # (a board without the sensor just answers; not counted as failed)
+            if m.version >= (0, 9):                           # balance gains (bka bkw bkv bmax btilt bdead bsign), only those set
+                for name, val in (tl.get("gains") or {}).items():
+                    m.cmd(f"SET {name} {val}")
         ok &= (m.cmd("IMU 50") or "").startswith("OK IMU")
         ok &= apply_pwm(r)
         r.log(f"motor board set up for the IMU ({'ok' if ok else 'some commands failed'})", "info" if ok else "warn")
@@ -242,6 +269,103 @@ class Wheelie:
         return ""
 
     # ------------------------------------------------------------------ one-time setup
+    # ------------------------------------------------------------------ the tilt sensor on the motor board (DRV8833 + MPU-6050)
+    def _fw3(self):
+        mm = re.search(r" v(\d+)\.(\d+)(?:\.(\d+))?", self.r.motor.fw or "")
+        return tuple(int(x or 0) for x in mm.groups()) if mm else (0, 0, 0)
+
+    def _board_info(self):
+        rep = self.r.motor.cmd("INFO", 0.8)
+        try:
+            return json.loads(rep[5:]) if rep and rep.startswith("INFO ") else None
+        except ValueError:
+            return None
+
+    def _board_gravity(self, n=12):
+        """The MPU-6050's gravity in its own axes (g), averaged over ~0.7 s -> (vector, spread) or (None, why)."""
+        pts = []
+        for _ in range(n):
+            t = (self._board_info() or {}).get("tilt") or {}
+            if t.get("ok") and len(t.get("a") or []) == 3:
+                pts.append([float(x) for x in t["a"]])
+            time.sleep(0.05)
+        if len(pts) < n // 2:
+            return None, "the motor board's MPU-6050 did not answer"
+        avg = [sum(p[i] for p in pts) / len(pts) for i in range(3)]
+        return avg, max(abs(p[i] - avg[i]) for p in pts for i in range(3))
+
+    @staticmethod
+    def _axis_name(v):
+        i = max(range(3), key=lambda k: abs(v[k]))
+        return ("" if abs(v[i]) > 0.9 else "about ") + ("+" if v[i] > 0 else "-") + "XYZ"[i]
+
+    def tilt_status(self):
+        info = self._board_info() if self.r.motor.up else None
+        return {"cfg": self.r.cfg.data.get("tilt") or {}, "board": (info or {}).get("tilt"), "fw": self.r.motor.fw}
+
+    def tilt_setup(self):
+        """Learn how the MPU-6050 sits on the robot from two poses held by the owner (taps on the screen): upright at the
+        balance point, then the front tipped up. The axle is what both poses turn about, so any mounting works (on the
+        underside, on its side, turned): owner, 2026-12-10, moved it next to the motors. Saved as config tilt.axes and
+        sent as TAX (firmware 0.9.4+)."""
+        r, m = self.r, self.r.motor
+        ask = r.api.ask_owner
+        if not (m.up and "board=drv8833" in (m.fw or "")):
+            return False, "this needs the DRV8833 motor board, plugged in"
+        if self._fw3() < (0, 9, 4):
+            return False, f"the motor board has {m.fw[5:24]}; the tilt set-up needs firmware 0.9.4 (flash it first)"
+        if not self.lock.acquire(blocking=False):
+            return False, "busy: " + self.busy
+        self.busy = "tilt setup"
+        try:
+            if ask("Tilt sensor 1/2", "Hold me UPRIGHT on my wheels, at the point where I would balance (not falling forwards "
+                   "or backwards). Hold me still, then tap Next.", ["Next", "Cancel"], 180) != "Next":
+                return False, "cancelled"
+            up, spread = self._board_gravity()
+            if up is None:
+                return False, spread
+            mag = math.sqrt(sum(v * v for v in up))
+            if spread > 0.08 or not 0.8 < mag < 1.2:
+                return False, f"I was moving while I measured ({mag:.2f} g, spread {spread:.2f}): hold me still and try again"
+            if ask("Tilt sensor 2/2", "Now tip me back so my FRONT (the side I drive towards) is about 30 degrees up. Hold me "
+                   "still, then tap Next.", ["Next", "Cancel"], 180) != "Next":
+                return False, "cancelled"
+            back, spread = self._board_gravity()
+            if back is None:
+                return False, spread
+            if spread > 0.08:
+                return False, "I was moving while I measured: hold me still and try again"
+            u = [v / mag for v in up]
+            bm = math.sqrt(sum(v * v for v in back))
+            b = [v / bm for v in back]
+            ang = math.degrees(math.acos(max(-1.0, min(1.0, sum(u[i] * b[i] for i in range(3))))))
+            if ang < 10:
+                return False, f"only {ang:.0f} degrees between the two poses: tip the front up further (about 30) and try again"
+            n = [u[1] * b[2] - u[2] * b[1], u[2] * b[0] - u[0] * b[2], u[0] * b[1] - u[1] * b[0]]
+            nl = math.sqrt(sum(v * v for v in n))
+            n = [v / nl for v in n]
+            f = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]
+            if sum(f[i] * b[i] for i in range(3)) < 0:        # front up must read positive
+                n = [-v for v in n]
+            tl = r.cfg.data.setdefault("tilt", {})
+            tl.update(axes=[round(v, 5) for v in n + u], off=0, axes_set=time.strftime("%Y-%m-%d %H:%M"),
+                      mount=f"axle along sensor {self._axis_name(n)}, up along sensor {self._axis_name(u)}")
+            r.cfg.save()
+            rep = m.cmd("TAX " + " ".join(f"{v:.5f}" for v in n + u)) or ""
+            m.cmd("SET toff 0")
+            if not rep.startswith("OK TAX"):
+                return False, f"saved, but the motor board did not take it ({rep or 'no answer'})"
+            time.sleep(0.3)
+            now_deg = ((self._board_info() or {}).get("tilt") or {}).get("deg")
+            msg = f"tilt sensor set up: {tl['mount']}; {ang:.0f} degrees between the poses" + \
+                  (f", it reads {now_deg:.0f} degrees now (front up = positive)" if isinstance(now_deg, (int, float)) else "")
+            r.log(msg)
+            r.cyd.send({"t": "ask", "id": "", "title": "Tilt sensor", "q": msg[:200], "opts": ["OK"]})
+            return True, msg
+        finally:
+            self.busy = ""
+            self.lock.release()
+
     def setup(self, level=True):
         r, ask = self.r, self.r.api.ask_owner
         if not self.fw_ok():

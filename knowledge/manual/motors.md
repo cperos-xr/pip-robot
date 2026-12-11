@@ -50,9 +50,32 @@ also gave 2 kHz, but with 255 steps and each slice started on its own). Each mot
 - MIN_DUTY (`min`, % of full power, default 0 = off, max 60): host `M`/binary values that are not 0 are mapped onto
   min..100 %, so small commands still turn the wheels. Wheelie runs are never remapped (they have `db`).
   `POST /api/motors/settings {"min_duty": 30}`. Saved in config `motor_pwm` and re-sent whenever the board (re)starts.
+- MAX duty (`max`, DRV8833 firmware 0.7+, 10-100 %, default 100): the duty at full power, for a motor battery above
+  the motors' rating. Pip Mobile (2026-12-08): 9 V pack, 6 V JGA25-370 motors -> `max` 66.7, so 127 averages 6 V and
+  every other value scales with it (MIN_DUTY and `motor_max` count inside it). `POST /api/motors/settings {"max_duty": 66.7}`,
+  saved in config `motor_pwm`. While a max under 100 is set, robotd refuses to turn the motors until the board has
+  confirmed it (it forgets on every restart); an older firmware keeps them off.
+- Encoder direction (DRV8833 board): config `encoders` `{"sign": [e1, e2]}` (1 or -1) is sent as `SET e1/e2` every time
+  the board starts; pick them so a positive motor command counts up (swapping an encoder's yellow/green flips it).
+  Without it the firmware default (-1, -1) stays. Pip Mobile 2026-12-08: [1, 1].
 - Measure where the wheels start: test **"Wheel start sweep (needs you)"** (`POST /api/test/wheel_sweep`): wheels up,
   one wheel at a time, 5 % steps of 1.5 s (spoken), the owner taps Turning. Results in `data/motor_sweep/*.json`,
   the summary compares with the previous sweep. Set MIN_DUTY a little under the start % it finds.
+
+## Driving modes (web Live tab, `POST /api/drive/mode`, 2026-12-09)
+
+- **Reverse** (`{"reverse": true}`, key R): the joystick drives with the back as the front. Forward/back flip; a turn
+  stays the same turn on the screen. A phone robot switches its live view to the selfie camera (turned like the back
+  camera by `phone.camera_rotate`, "auto" = by the phone's motion sensor; not mirrored). Joystick only, forgotten when
+  robotd restarts.
+- **Smart steer** (`{"assist": true}`, config `drive.assist`): heading lock. Turning, the stick drives the wheels as
+  usual; when the stick is straight again (and the turn has settled, or at once from standing) the heading is locked
+  and the gyro holds it (20 Hz loop in robotd/drive.py), so carpet cannot pull the robot off course. It pauses while
+  the bump reflex holds the wheels. Needs the IMU leveled for the mount; without fresh IMU data it drives plainly.
+  (The first version steered a target heading all the time; on carpet it overshot and lurched.)
+- Pip Mobile's phone sits high and sways on carpet: its bump reflex fired every few seconds at the default
+  `bump.jolt_g` 0.40 and cut the wheels; it runs at 0.8 g (config `bump`).
+  The encoders cannot see a wheel slip, so drift is the gyro's job.
 
 ## Wheel test (`tests.py` "wheels", Tests > "Wheel setup (needs you)" or `POST /api/test/wheels`)
 
@@ -214,3 +237,26 @@ The robot kicks its nose up (0.4 s backwards, then full forward) and then balanc
   Only Start runs it. It stops on STOP, a tilt over 20 degrees, a stale IMU, the end of the run, or Ctrl-C.
 - Log: `data/drive_logs/practice_*.csv` (IMU yaw, pitch, roll, gyro z, tilt per 0.1 s). The runner prints the heading change (veer).
 - Distance is not measured (no wheel encoders yet). Measure with a tape if needed.
+
+## Balancing on two wheels (Pip Mobile, DRV8833 firmware 0.9, MPU-6050)
+
+An MPU-6050 on the RP2040 (GP10 SDA, GP11 SCL, hardware I2C1, 3.3 V) gives the board a tilt angle at 500 Hz; the balance
+loop runs in the firmware, never over the USB link (the link's delay is too long for it).
+
+- `config tilt` = `{"axes": [nx, ny, nz, ux, uy, uz], "off": deg, "gains": {"bka": 8, ...}}`. **axes** (firmware 0.9.4+,
+  `TAX`): the axle n and "up" when upright u, in the sensor's own axes, so the board can sit any way round (on the
+  underside, on its side, turned). Measure them with **Settings > Robot > Tilt sensor > Set up** (or `POST /api/tilt
+  {"cmd": "setup"}`): hold the robot upright at its balance point, tap Next; tip the front up about 30 degrees, tap Next.
+  The axle is what the two poses turn about; front up = positive tilt by construction. `GET /api/tilt` shows the saved
+  mounting and what the board reads. Older form without axes: `"axle": 0|1, "sign": 1|-1` (sensor Z must point about
+  up). off = the tilt that counts as upright (0 after the set-up). robotd sends it all on every connect (the firmware
+  forgets them on restart). Being off to one side along the axle does not matter for the tilt; near the axle is best
+  (less of the robot's own acceleration in the accelerometer).
+- Firmware: `TILT hz` streams `T ms tilt rate ax ay az`; `IMUCAL` re-zeroes the gyro (hold still); `BAL ZERO` = the pose it
+  is held in now is upright; `BAL 1 drive turn` balances, repeated every 50 ms by robotd (a silent link stops it after 0.3 s);
+  `BAL 0` / `STOP` stop it. Past `btilt` (35 deg) or on an IMU fault it stops itself ("N bal off fell|imu|silent").
+- robotd: `POST /api/balance {"on": true, "drive": 0, "turn": 0}` (same checks as driving: motors enabled, max set up).
+  It refuses to start unless the tilt is within 12 deg of upright, so hold it there when arming.
+- The law: wheel power = -(bka * tilt + bkw * tilt rate) (forward wheel power tips the front UP, so the catching drive is
+  the opposite sign); bkv > 0 adds a speed loop (lean against speed error, +-bmax deg); bdead adds the motors' dead zone.
+  `bsign -1` flips the whole law if it ever turns out the wrong way round on a different build.

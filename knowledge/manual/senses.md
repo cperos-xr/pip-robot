@@ -41,10 +41,19 @@
 
 ## Voice (text to speech)
 
-- Voice: espeak-ng (robotic, offline, free). Three voices, chosen in Settings > Sound > Voice (`voice.tts`):
-  - `robot` = the original (en-us, default). `british` = en-gb-x-rp (Received Pronunciation). `female` = en+f3.
-  - All three are espeak-ng variants already installed: no packages, no API, no cost. The table is `TTS_VOICES` in
-    `robotd/voice.py` (espeak voice, speed, pitch). Piper was considered but needs a package install and a model download.
+- Voice: espeak-ng (robotic, offline, free). Four voices, chosen in Settings > Sound > Voice (`voice.tts`):
+  - `ember` = MY OWN VOICE, the default since 2026-12-10 (owner: "find a voice that you really like and create it"):
+    espeak-ng `en+f5` at 170 wpm, pitch 76, then `Voice.ember_shape()` shapes the WAV on the robot: a presence lift
+    and a soft air shelf (bright, clear on a tiny speaker), a little body boost and soft saturation (warm),
+    sparse short band-limited sparkles over the words only (the crackle), a light flutter, no rumble below ~90 Hz.
+    Deterministic (fixed random seed): the same line always sounds the same.
+  - The mood is in the voice: `MOOD_SHAPE` in `robotd/voice.py` leans speed, pitch, brightness, crackle and warmth
+    (happy/surprised brighter and quicker, sleepy/sad slower and softer); `speak(text, mood)` passes it on.
+  - `robot` = the original (en-us). `british` = en-gb-x-rp (Received Pronunciation). `female` = en+f3.
+    Pick `robot` to go back to the old voice.
+  - All are espeak-ng variants already installed: no packages, no API, no cost. The table is `TTS_VOICES` in
+    `robotd/voice.py` (espeak voice, speed, pitch). Piper was considered but needs a package install and a model download
+    (no wheels that run on the phone). Shaping adds ~0.2 s per line.
   - Settings > Sound > Test audio plays the chosen voice.
 - Where it comes out is set by `voice.output` (`POST /api/voice`):
   - `cyd` = the earpiece on the screen (current choice; the owner prefers it).

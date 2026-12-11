@@ -79,3 +79,5 @@ cutoff 3.3 (migrated from the first version's top-level cells/capacity_mah/pack_
 **First readings (2026-11-14):** 12.1-12.2 V, 0.33-0.43 A idle/booting (~4-5 W) -> about 1.5-2 h on a full pack
 without driving. The robot restarted by itself once that day right after the pack was fitted (cause unknown;
 the black box did not exist yet).
+
+**Pip Mobile (phone brain):** the INA219 sits on the motor board (RP2040 DRV8833 firmware 0.9.3+): SDA GP12, SCL GP9, address 0x40, VCC from the board's 3V3, in the + wire of the motor pack. robotd (`PhoneBattery` in `robotd/phone.py`) asks the board `BATT` (reply `BATT <volts> <mA>`, volts on the load side; robotd adds the shunt drop) once a second, 10 times a second while driving (`i_fast` for bump.py), and runs the same level / warning / black-box / pack-profile logic as above. With no pack voltage (USB only) or no answer from the board, the top bar goes back to the phone's own battery (`phone_pct` in `/api/battery` is always the phone). An empty pack never shuts the phone down (the wheels just lose power). Set the pack in Settings > Battery (cells in series, size); the default profile is the 780 mAh one.

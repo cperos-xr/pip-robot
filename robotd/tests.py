@@ -380,6 +380,8 @@ def t_wheels(r):
         return (False, "cancelled: nobody tapped Ready", [], {})
     found, lines = {}, []
     plan = [(7, (60, 95, 127)), (8, (60, 95, 127))] + [(c, (127,)) for c in (1, 2, 3, 4, 5, 6)]   # U5 = probably 7 + 8
+    if "board=drv8833" in (r.motor.fw or ""):    # Pip Mobile's DRV8833 board has only channels 1 (A) and 2 (B)
+        plan = [(1, (60, 95, 127)), (2, (60, 95, 127))]
     try:
         for ch, duties in plan:
             if len(found) == 2:

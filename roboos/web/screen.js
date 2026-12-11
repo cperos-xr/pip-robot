@@ -38,7 +38,7 @@ function applyTheme(i) {
 
 // ------------------------------------------------------------------ settings (kept in the browser, like the CYD's NVS)
 const S = Object.assign({bright: 200, autob: false, vol: 2, theme: 0, rot180: false, invert: false, st7789: false,
-                         orient: 'auto', sharp: true},
+                         orient: 'auto', sharp: true, upauto: true},
                         JSON.parse(localStorage.getItem('cyd_set') || '{}'));
 const saveSettings = () => localStorage.setItem('cyd_set', JSON.stringify(S));
 applyTheme(S.theme);
@@ -48,6 +48,10 @@ const cv = document.getElementById('scr');
 const ctx = cv.getContext('2d');
 let scale = 1, rot = 0, L = {};
 const ORIENTS = ['auto', 'landscape', 'portrait'];
+// the Rotate tile steps through these: each screen orientation turned by gravity (upauto, the default), then the same
+// three fixed upright, then fixed turned 180 (for a phone whose motion sensor cannot be trusted)
+const ORIENT_STEPS = ORIENTS.map(o => [o, 'auto']).concat(ORIENTS.map(o => [o, false]), ORIENTS.map(o => [o, true]));
+const FLIP_WORD = '-flip';
 // 90 when the browser's orientation is not the one chosen (not full screen, so it could not be locked): draw turned
 function wantRot() {
   if (S.orient === 'auto') return 0;
@@ -65,6 +69,7 @@ function resize() {
   layout();
   applyDisplay();
 }
+const portraitLip = () => Math.round(CH * 0.07);   // the strip a phone holder covers at the bottom, upright or turned
 const inR = (b, x, y) => !!b && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
 // where everything goes on this screen (content coordinates: 0..CW, 0..CH under the bar)
 function layout() {
@@ -73,12 +78,16 @@ function layout() {
   // face page: the face (drawn 320 x 194), what the robot says, TALK and MENU
   if (portrait) {
     const bh = Math.max(44, Math.min(68, CH * 0.11)), bw = (CW - 24) / 2;
-    L.talk = {x: 8, y: CH - bh - 10, w: bw, h: bh};
-    L.menu = {x: CW - 8 - bw, y: CH - bh - 10, w: bw, h: bh};
     const sayH = Math.max(50, Math.min(130, CH * 0.2));
-    L.say = {x: 10, y: L.talk.y - sayH - 8, w: CW - 20, h: sayH};
-    const area = L.say.y - 6, fs = Math.min(CW / 250, area / 194);     // the eyes fill the width (the face box has margins)
-    L.face = {s: fs, x: (CW - 320 * fs) / 2, y: Math.max(0, (area - 194 * fs) / 2)};
+    // Pip Mobile stands in a holder that hides the bottom edge of the screen, whichever way up the phone is (upright
+    // or turned by gravity). So TALK and MENU always sit at the top under the bar, above the face, and nothing to tap
+    // goes in the bottom lip (owner 2026-12-10: the holder bar covered them once "up by gravity" kept it upright)
+    const lip = portraitLip();
+    L.talk = {x: 8, y: 8, w: bw, h: bh};
+    L.menu = {x: CW - 8 - bw, y: 8, w: bw, h: bh};
+    L.say = {x: 10, y: CH - lip - sayH - 8, w: CW - 20, h: sayH};
+    const y0 = L.talk.y + bh + 6, area = L.say.y - 6 - y0, fs = Math.min(CW / 250, area / 194);
+    L.face = {s: fs, x: (CW - 320 * fs) / 2, y: y0 + Math.max(0, (area - 194 * fs) / 2)};
   } else {
     const side = Math.min(120, (CW - 320) / 2);
     if (side >= 56) {                      // a wide screen: TALK and MENU are tall buttons either side of the face
@@ -114,10 +123,10 @@ function layout() {
   if (S.sharp && k >= 1) k = Math.floor(k);
   const dw = DW * k / scale, dh = DH * k / scale;
   L.desk = {k, w: dw, h: dh, x: (CW - dw) / 2, y: portrait ? 0 : (CH - dh) / 2};
-  // the game pad in the space RoboOS leaves: below it (portrait) or either side (landscape)
+  // the game pad in the space RoboOS leaves: below it, clear of the holder's lip (portrait, see the face), or either side
   L.pad = [];
   if (portrait) {
-    const top = L.desk.y + dh + 6, ph = CH - top - 4;
+    const top = L.desk.y + dh + 6, ph = CH - portraitLip() - top - 4;
     if (ph >= 90) padLayout({x: 0, y: top, w: CW / 2, h: ph}, {x: CW / 2, y: top, w: CW / 2, h: ph});
   } else if (L.desk.x >= 50) {
     padLayout({x: 0, y: 0, w: L.desk.x, h: CH}, {x: L.desk.x + dw, y: 0, w: CW - L.desk.x - dw, h: CH});
@@ -155,7 +164,8 @@ let deskHasFrame = false;
 const t0 = performance.now();
 const now = () => performance.now();
 let page = 'face', lastRx = 0, rxCount = 0, rxErr = 0, helloAcked = false;
-let piTime = '', batt = {p: -1, s: 'none', txt: '', t: 0}, social = null, brainLabel = '';
+let grav = null, upCand = null, upSince = 0, camDown = null, lastAngle = null;
+let piTime = '', batt = {p: -1, s: 'none', txt: '', t: 0}, batt2 = null, social = null, brainLabel = '';
 let toast = null, modal = null, showImg = null, camImg = null, asleep = false, info = null;
 let listening = false;
 const linkUp = () => lastRx && now() - lastRx < 6000;
@@ -198,7 +208,7 @@ function sendHello() {
         img_max: 8 << 20, prev_max: 0, heap: 0, reset: 0, shot: 0, gbf: 1, wav: 1, web: 1, png: 1, keys: 1,
         theme: C.name, canvas: true, calibrated: 'browser', page,
         set: {bright: S.bright, autob: S.autob, vol: S.vol, theme: S.theme, rot180: S.rot180, invert: S.invert, st7789: false,
-              orient: S.orient, sharp: S.sharp},
+              orient: S.orient, sharp: S.sharp, upauto: S.upauto},
         i2c: i2cInfo(), phone: phoneCaps()});
 }
 setInterval(() => {
@@ -260,7 +270,11 @@ function onMsg(d) {
     case 'lips': lips = {lv: String(d.lv || ''), ms: Math.min(200, Math.max(10, d.ms || 40)), t0: now()}; break;
     case 'listen_state': listening = !!d.on; break;
     case 'time': piTime = String(d.hm || ''); break;
-    case 'batt': batt = {p: d.p === undefined ? -1 : d.p, v: d.v || 0, s: d.s || 'none', txt: String(d.txt || ''), t: now()}; break;
+    case 'batt':
+      batt = {p: d.p === undefined ? -1 : d.p, v: d.v || 0, s: d.s || 'none', txt: String(d.txt || ''), t: now()};
+      // a second battery next to it: the phone's own, when the motor pack has a sensor (robotd/phone.py screen_msg)
+      batt2 = d.p2 === undefined ? null : {p: d.p2, s: d.s2 || 'none', txt: String(d.txt2 || '')};
+      break;
     case 'social': social = {likes: d.likes || 0, followers: d.followers || 0, posts: d.posts || 0}; break;
     case 'brain': brainLabel = String(d.label || ''); break;
     case 'cfg': onCfg(d); break;
@@ -275,10 +289,16 @@ function onMsg(d) {
 }
 function onCfg(d) {
   for (const k of ['bright', 'vol', 'theme']) if (Number.isInteger(d[k])) S[k] = d[k];
-  for (const k of ['invert', 'rot180', 'autob']) if (typeof d[k] === 'boolean') S[k] = d[k];
+  const turned = S.rot180;
+  if (typeof d.upauto === 'boolean') { S.upauto = d.upauto; upCand = null; }
+  for (const k of ['invert', 'rot180', 'autob']) if (typeof d[k] === 'boolean' && !(k === 'rot180' && S.upauto)) S[k] = d[k];
+  if (S.rot180 !== turned) layout();                     // the buttons and the game pad move with it
   if (typeof d.sleep === 'boolean') asleep = d.sleep;
   if (typeof d.sharp === 'boolean') { S.sharp = d.sharp; layout(); }
-  if (ORIENTS.includes(d.orient) && d.orient !== S.orient) setOrient(d.orient);
+  if (typeof d.orient === 'string') {
+    const base = d.orient.endsWith(FLIP_WORD) ? d.orient.slice(0, -FLIP_WORD.length) : d.orient;
+    if (ORIENTS.includes(base) && (base !== S.orient || d.orient.endsWith(FLIP_WORD))) setOrient(d.orient);
+  }
   S.theme = Math.min(THEMES.length - 1, Math.max(0, S.theme));
   applyTheme(S.theme); applyDisplay(); saveSettings();
   if (speechGain) speechGain.gain.value = VOLS[S.vol] ?? 0.7;
@@ -649,7 +669,11 @@ function menuTap(x, y) {
   if (!tile) return;
   if (tile.app) send({t: 'open_app', name: tile.app});
   if (tile.act === 'talk') { goPage('face'); toggleListen(); return; }
-  if (tile.act === 'rotate') { setOrient(ORIENTS[(ORIENTS.indexOf(S.orient) + 1) % ORIENTS.length]); return; }
+  if (tile.act === 'rotate') {
+    const i = ORIENT_STEPS.findIndex(([o, f]) => o === S.orient && f === (S.upauto ? 'auto' : S.rot180));
+    const [o, f] = ORIENT_STEPS[(i + 1) % ORIENT_STEPS.length];
+    setOrient(o, f); return;
+  }
   if (tile.act === 'web') { window.open(`http://${location.hostname}:8080/`, '_blank'); return; }
   if (tile.act === 'sleep') { asleep = true; evt('sleep'); goPage('face'); return; }
   if (tile.act === 'full') { fullscreen(true); return; }
@@ -693,7 +717,8 @@ function drawMenu() {
     const x = (i % g.cols) * 63 + 1.5, y = Math.floor(i / g.cols) * 72 + 3;
     rrect(x, y, 60, 66, 8, C.panel);
     icon(TILES[i].icon, x + 30, y + 26, i === 0 ? moodColor(curMood) : C.accent);
-    const lab = TILES[i].act === 'rotate' ? {auto: 'Rotate: auto', landscape: 'Landscape', portrait: 'Portrait'}[S.orient] : TILES[i].label;
+    const lab = TILES[i].act === 'rotate' ? ({auto: 'Rotate: auto', landscape: 'Landscape', portrait: 'Portrait'}[S.orient] +
+                                             (S.upauto ? '' : S.rot180 ? ' flip' : ' fixed')) : TILES[i].label;
     text(lab, x + 30, y + 54, 10, C.text, 'center', '600');
   }
   ctx.restore();
@@ -733,18 +758,38 @@ function drawBar() {
   const clock = piTime || new Date().toTimeString().slice(0, 5);
   if (page === 'face') {
     text(clock, 6, 10, 12, C.text, 'left');
-    if (social) text(`♥ ${social.likes}   ☺ ${social.followers}`, LW / 2, 10, 11, C.dim, 'center', '600');
+    const two = batt2 && batt.s !== 'none' && now() - batt.t < 60000;     // two batteries need the right half of the bar
+    if (social) text(`♥ ${social.likes}   ☺ ${social.followers}`, two ? 44 : LW / 2, 10, 11, C.dim, two ? 'left' : 'center', '600');
   } else {
     text('< ' + (TITLES[page] || page), 6, 10, 12, C.accent, 'left');
     text(clock, LW / 2, 10, 12, C.text);
   }
   circle(LW - 7, 10, 3, linkUp() ? C.ok : C.bad);           // link dot
   if (batt.s !== 'none' && now() - batt.t < 60000) {
-    const x = LW - 40, y = 5, pct = Math.max(0, Math.min(100, batt.p));
-    const c = batt.s === 'crit' ? C.bad : batt.s === 'low' ? C.warn : batt.s === 'chg' || batt.s === 'ext' ? C.blue : C.ok;
-    ctx.strokeStyle = C.text; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, 22, 10); rect(x + 23, y + 3, 2, 5, C.text);
-    rect(x + 2, y + 2, 19 * pct / 100, 7, c);
-    if (batt.txt) text(batt.txt, x - 3, 10, 10, C.text, 'right', '600');
+    if (!batt2) battIcon(LW - 40, batt, null);                // one battery (the phone's, or a robot's pack): as always
+    else {
+      battIcon(LW - 40, batt, 'wheel');                       // the motor pack: a wheel in front of it
+      battIcon(LW - 40 - 66, batt2, 'phone');                 // the phone's own: a phone in front of it
+    }
+  }
+}
+function battIcon(x, b, sym) {                                 // level text, then the bar (x = left edge of the bar); sym = what it powers
+  const y = 5, pct = Math.max(0, Math.min(100, b.p));
+  const c = b.s === 'crit' ? C.bad : b.s === 'low' ? C.warn : b.s === 'chg' || b.s === 'ext' ? C.blue : C.ok;
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, 22, 10); rect(x + 23, y + 3, 2, 5, C.text);
+  rect(x + 2, y + 2, 19 * pct / 100, 7, c);
+  ctx.font = '600 10px system-ui, Roboto, sans-serif';
+  const tw = b.txt ? ctx.measureText(b.txt).width : 0;
+  if (b.txt) text(b.txt, x - 3, 10, 10, C.text, 'right', '600');
+  const sx = x - 3 - tw - 9;                                   // the symbol's centre, left of the text
+  ctx.strokeStyle = C.dim; ctx.lineWidth = 1.2;
+  if (sym === 'wheel') {                                       // a wheel: rim, hub, three spokes
+    ctx.beginPath(); ctx.arc(sx, 10, 5, 0, 2 * Math.PI); ctx.stroke();
+    for (let k = 0; k < 3; k++) { const r = k * 2 * Math.PI / 3 - Math.PI / 2; ctx.beginPath(); ctx.moveTo(sx, 10); ctx.lineTo(sx + 5 * Math.cos(r), 10 + 5 * Math.sin(r)); ctx.stroke(); }
+    circle(sx, 10, 1.5, C.dim);
+  } else if (sym === 'phone') {                                // a phone: tall rounded outline, a dot for the button
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - 3.5, 3.5, 7, 12, 1.5) : ctx.rect(sx - 3.5, 3.5, 7, 12); ctx.stroke();
+    circle(sx, 13.3, 0.9, C.dim);
   }
 }
 function drawToast() {
@@ -926,7 +971,12 @@ async function openCamera(w, h, facing) {
   return navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: facing || 'user', width: {ideal: w}, height: {ideal: h}}});
 }
 async function camStart(d) {
-  camCfg = {w: d.w || 320, h: d.h || 240, fps: d.fps || 8, facing: d.facing || 'user'};
+  const was = camCfg && camCfg.facing;
+  camCfg = {w: d.w || 320, h: d.h || 240, fps: d.fps || 8, facing: d.facing || 'user', rot: d.rot === 'auto' ? 'auto' : d.rot === 180,
+            mirror: d.mirror ?? (d.facing || 'user') === 'user'};
+  if (camStream && was && was !== camCfg.facing) {      // the other camera (driving in reverse): reopen
+    camStream.getTracks().forEach(t => t.stop()); camStream = null; video.srcObject = null;
+  }
   camOn = true;
   try {
     if (!camStream) {
@@ -947,16 +997,17 @@ async function camStart(d) {
   camTimer = setInterval(() => {
     if (camBusy || !video.videoWidth || (ws && ws.bufferedAmount > 1e6)) return;
     camBusy = true;
-    cover(octx, video, camCfg.w, camCfg.h, camCfg.facing === 'user');
+    cover(octx, video, camCfg.w, camCfg.h, camCfg.mirror, camTurn(camCfg.rot));
     off.toBlob(b => {
       camBusy = false;
       if (b && camOn) b.arrayBuffer().then(buf => sendMedia(1, new Uint8Array(0), buf));
     }, 'image/jpeg', 0.7);
   }, 1000 / camCfg.fps);
 }
-function cover(c, v, w, h, mirror) {       // draw the video filling w x h (crop the sides), mirrored like a selfie
-  const vw = v.videoWidth, vh = v.videoHeight, s = Math.max(w / vw, h / vh);
+function cover(c, v, w, h, mirror, rot180) {   // the video filling w x h (crop the sides), mirrored like a selfie,
+  const vw = v.videoWidth, vh = v.videoHeight, s = Math.max(w / vw, h / vh);   // turned for an upside-down phone
   c.save();
+  if (rot180) { c.translate(w, h); c.rotate(Math.PI); }
   if (mirror) { c.translate(w, 0); c.scale(-1, 1); }
   c.drawImage(v, (w - vw * s) / 2, (h - vh * s) / 2, vw * s, vh * s);
   c.restore();
@@ -979,7 +1030,9 @@ async function still(d) {
     const vw = video.videoWidth, vh = video.videoHeight, s = Math.min(1, w / vw, h / vh);
     const c = document.createElement('canvas');
     c.width = Math.round(vw * s); c.height = Math.round(vh * s);
-    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    const g = c.getContext('2d');
+    if (camTurn(d.rot)) { g.translate(c.width, c.height); g.rotate(Math.PI); }   // an upside-down phone (phone.camera_rotate)
+    g.drawImage(video, 0, 0, c.width, c.height);
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
     sendMedia(3, id, await b.arrayBuffer());
   } catch (e) {
@@ -1092,11 +1145,80 @@ function lockOrientation() {             // works in full screen; otherwise the 
   if (S.orient === 'auto') { if (so.unlock) so.unlock(); }
   else if (so.lock) so.lock(S.orient).catch(() => {});
 }
-function setOrient(o) {
+function setOrient(o, flip) {              // o = 'auto' | 'landscape' | 'portrait', each also as 'x-flip'
+  // flip: 'auto' = turned by gravity (upTick), true / false = fixed upside down / upright, left out = as is
+  if (typeof o === 'string' && o.endsWith(FLIP_WORD)) { o = o.slice(0, -FLIP_WORD.length); flip = true; }
   if (!ORIENTS.includes(o)) return;
-  S.orient = o; saveSettings();
+  S.orient = o;
+  if (flip === 'auto') { S.upauto = true; upCand = null; }
+  else if (typeof flip === 'boolean') { S.upauto = false; S.rot180 = flip; }
+  saveSettings();
   lockOrientation(); resize();
-  toast = {msg: {auto: 'Screen turns with the phone', landscape: 'Screen: landscape', portrait: 'Screen: portrait'}[o], until: now() + 2500};
+  tellOrient();
+  toast = {msg: {auto: 'Screen turns with the phone', landscape: 'Screen: landscape', portrait: 'Screen: portrait'}[o] +
+                (S.upauto ? ', up by gravity' : S.rot180 ? ', fixed upside down' : ', fixed'), until: now() + 2500};
+}
+function tellOrient() {                    // robotd keeps the choice, so it sticks when this browser forgets it
+  send({t: 'cyd_cfg', set: {rot180: S.rot180, orient: S.orient, upauto: S.upauto}});
+}
+
+// ------------------------------------------------------------------ which way is up: the motion sensor decides
+// Android rotates the page only sometimes (auto-rotate, the orientation lock, full screen, and whether it allows upside
+// down at all), so the page does not trust it. The accelerometer says where up really is; screen.orientation.angle says
+// where Android thinks up is. From the two (owner, 2026-12-10: the face and the camera disagreed on an upside-down phone):
+//  - camDown: Android's up points at the floor. The camera picture comes upright for Android's up, so it is upside
+//    down: every frame and photo is turned (phone.camera_rotate "auto", the default).
+//  - the face turns itself (S.rot180) the same way while "up by gravity" is on (S.upauto, the default).
+// Both wait until gravity has said the same thing for a second, so bumps and wheelies do not turn anything, and keep
+// what they have while the phone lies flat.
+function gravWatch() {
+  if (!('DeviceMotionEvent' in window)) return;
+  addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null) return;
+    const v = [a.x, a.y, a.z];
+    grav = grav ? grav.map((g, i) => g + (v[i] - g) * 0.1) : v;      // smoothed: gravity, not the bumps
+  });
+  setInterval(upTick, 200);
+}
+function osAngle() {
+  const so = screen.orientation;
+  const a = so && typeof so.angle === 'number' ? so.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+  return ((Math.round(a / 90) * 90) % 360 + 360) % 360;
+}
+function osUp() {                          // Android's up for this page, in the phone's own axes (x right, y top edge)
+  return {0: [0, 1], 90: [1, 0], 180: [0, -1], 270: [-1, 0]}[osAngle()];
+}
+function upTick() {
+  if (!grav) return;
+  const m = Math.hypot(grav[0], grav[1], grav[2]);
+  const angle = osAngle(), turned = lastAngle !== null && angle !== lastAngle;
+  lastAngle = angle;
+  if (m < 7.8 || m > 11.8) return;                      // shaken, falling or thrown: decide nothing
+  const u = osUp(), s = u[0] * grav[0] + u[1] * grav[1];
+  if (Math.abs(s) < 5.5) return;                       // lying flat or on its side: keep what we have
+  const down = s < 0;
+  // the face is drawn turned a quarter when the browser could not lock the orientation (wantRot): its up is Android's right
+  const d = rot ? [u[1], -u[0]] : u, sd = d[0] * grav[0] + d[1] * grav[1];
+  const flip = Math.abs(sd) >= 5.5 ? sd < 0 : null;
+  const key = down + '/' + flip;
+  if (key !== upCand) { upCand = key; upSince = now(); }
+  if (!turned && now() - upSince < 1000) return;      // Android just rotated: at once; gravity changed: after a second
+  let told = false;
+  if (camDown !== down) { camDown = down; told = true; }
+  if (S.upauto && flip !== null && flip !== S.rot180) {
+    S.rot180 = flip; saveSettings(); layout(); tellOrient(); told = true;
+    toast = {msg: flip ? 'Turned the screen: the phone is upside down' : 'Turned the screen upright', until: now() + 2500};
+  }
+  if (told) send({t: 'phone', up: upInfo()});
+}
+function upInfo() {                        // for robotd (GET /api/phone): what the page decided and why
+  return {angle: osAngle(), quarter: !!rot, flip: S.rot180, auto: S.upauto, cam_down: camDown,
+          g: grav ? grav.map(v => Math.round(v * 10) / 10) : null};
+}
+function camTurn(r) {                      // turn the camera picture 180? r: 'auto' (gravity), true / 180, false / 0
+  if (r === 'auto') return camDown === null ? S.rot180 : camDown;
+  return r === true || r === 180;
 }
 document.addEventListener('fullscreenchange', () => { lockOrientation(); resize(); });
 function fullscreen(on) {
@@ -1123,4 +1245,5 @@ wake.addEventListener('click', () => {
 resize();
 connect();
 battWatch();
+gravWatch();
 requestAnimationFrame(loop);

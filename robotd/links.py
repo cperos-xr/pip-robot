@@ -39,7 +39,11 @@ class MotorLink(threading.Thread):
         self.enc = None                       # DRV8833 board: {"t", "count": [a, b], "cps": [a, b]} from its "C" lines
         self.on_enc = None                    # f(enc) for every "C" line
         self.need_cfg = True
+        self.max_ok = False                   # the board confirmed config motor_pwm "max" since it (re)started (wheelie.apply_pwm)
         self.uptime = 0
+        self.bal_on = False                   # balancing (firmware 0.9+, DRV8833 board with an MPU-6050): see balance()
+        self.bal_cmd = (0.0, 0.0)             # (drive, turn) the keepalive thread keeps sending
+        self.bal_why = ""
         self.dump = None                      # list that collects the lines of a running DUMP
         self._dump_done = threading.Event()
         threading.Thread(target=self._reader, daemon=True, name="motor-rx").start()
@@ -96,6 +100,11 @@ class MotorLink(threading.Thread):
                     cb(v)
             return
         if line.startswith("N "):                        # a note, e.g. "N bal 620 43.1 180" = the balancing started
+            if line.startswith("N bal off"):             # the board stopped balancing itself (fell, IMU, silent)
+                self.bal_on = False
+                self.bal_why = line[10:].strip()
+                self.target, self.target_until = [0] * 8, 0
+                self.log(f"balancing stopped by the board: {self.bal_why}", "warn")
             cb = self.on_note
             if cb:
                 cb(line[2:])
@@ -180,7 +189,8 @@ class MotorLink(threading.Thread):
             m = re.search(r"uptime_ms=(\d+)", r)
             up = int(m.group(1)) if m else 0
             if up < self.uptime:                          # it restarted: its settings are gone
-                self.need_cfg = True
+                self.need_cfg, self.max_ok, self.bal_on = True, False, False
+                self.target, self.target_until = [0] * 8, 0
             self.uptime = up
             return r
         return None
@@ -199,14 +209,52 @@ class MotorLink(threading.Thread):
         vals = [int(max(-127, min(127, v))) for v in (list(values) + [0] * 8)[:8]]
         if any(vals) and not (self.cfg["motors_enabled"] or owner_ok):
             raise PermissionError("motors are disabled in config (motors_enabled=false); owner approval required")
+        if any(vals) and not self.max_ok and float((self.cfg.data.get("motor_pwm") or {}).get("max", 100)) < 100:
+            # a motor battery above the motors' rating: full duty only once the board took its max (it forgets on restart)
+            raise PermissionError("motor board not set up yet (its max power for the motor battery); try again in a few seconds")
         cap = self.cfg["motor_max"]
         vals = [max(-cap, min(cap, v)) for v in vals]
         self.target, self.target_until = vals, time.time() + duration
         return self.cmd("M " + " ".join(map(str, vals)))
 
     def stop(self):
+        self.bal_on = False
         self.target, self.target_until = [0] * 8, 0
         return self.cmd("STOP")
+
+    def balance(self, on, drive=0.0, turn=0.0):
+        """Balance on the two wheels from the board's MPU-6050 (firmware 0.9+). The board only refuses to start when the
+        tilt is not within 12 deg of upright (hold it there), and stops itself past its tilt limit or if this link goes
+        quiet for 0.3 s; the thread below repeats the command 20 times a second while it runs."""
+        if not on:
+            self.bal_on = False
+            return self.cmd("BAL 0")
+        if self.version < (0, 9) or "board=drv8833" not in (self.fw or ""):
+            raise RuntimeError("this motor board has no balance mode (needs the DRV8833 firmware 0.9 with an MPU-6050)")
+        if not self.cfg["motors_enabled"]:
+            raise PermissionError("motors are disabled in config (motors_enabled=false); owner approval required")
+        if not self.max_ok and float((self.cfg.data.get("motor_pwm") or {}).get("max", 100)) < 100:
+            raise PermissionError("motor board not set up yet (its max power for the motor battery); try again in a few seconds")
+        drive, turn = max(-1.0, min(1.0, float(drive))), max(-1.0, min(1.0, float(turn)))
+        self.bal_cmd = (drive, turn)
+        if self.bal_on:
+            return "OK BAL 1"
+        self.bal_why = ""
+        self.target, self.target_until = [0] * 8, 0
+        r = self.cmd(f"BAL 1 {drive:.3f} {turn:.3f}") or ""
+        if not r.startswith("OK BAL 1"):
+            raise RuntimeError(r.replace("ERR BAL ", "") or "the motor board did not answer")
+        self.bal_on = True
+        threading.Thread(target=self._bal_keep, daemon=True, name="balance").start()
+        return r
+
+    def _bal_keep(self):
+        while self.bal_on:
+            d, t = self.bal_cmd
+            if not self.send(f"BAL 1 {d:.3f} {t:.3f}"):
+                self.bal_on = False
+                break
+            time.sleep(0.05)
 
     def halt_now(self):
         """Stop without waiting for the answer: safe to call from the reader thread (the IMU lines arrive there;
@@ -236,7 +284,7 @@ class MotorLink(threading.Thread):
                         self.ser = device.open_serial(port, 115200, timeout=0.05)
                         time.sleep(0.2)
                         self.log(f"RP2040 link open on {port}")
-                        self.need_cfg, self.uptime = True, 0
+                        self.need_cfg, self.uptime, self.max_ok = True, 0, False
                         if self.ping():
                             self.log(f"RP2040 says: {self.fw}")
                     except Exception as e:

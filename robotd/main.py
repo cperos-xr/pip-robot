@@ -112,6 +112,8 @@ class Robot:
         self.mail = Mail(self)                   # Pip's own email (AgentMail); every send needs the owner's OK in the web app
         from .wifi_keep import WifiKeep
         self.wifi_keep = WifiKeep(self)          # the home Wi-Fi drops broadcasts: tell the laptop our address by unicast
+        from .piplink import PipLink
+        self.piplink = PipLink(self)             # talking to other Pips (separate robots) over the home network (link.md)
         self.convo_lock = threading.Lock()
         self._wire()
 
@@ -571,6 +573,7 @@ WantedBy=multi-user.target
         self.wifi_keep.start()
         self.mail.start()
         self.api.start()
+        self.piplink.start()
         if self.phone:
             self.phone.start()
         def _report():

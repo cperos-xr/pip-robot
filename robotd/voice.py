@@ -5,7 +5,9 @@
   model rarely understood the owner). Audio leaves the robot only while it is listening after a Talk tap.
   "local" (or no internet): Vosk offline recognition (small English model, runs on the Pi). Vosk always runs
   alongside as the fallback.
-- Mouth: espeak-ng text-to-speech -> one of (config voice.output):
+- Mouth: espeak-ng text-to-speech, in a voice picked in Settings > Sound > Voice (TTS_VOICES below). My own voice is
+  "ember" (default since 2026-12-10): espeak-ng says the words, ember_shape() makes them small, warm and bright with
+  a little crackle, and the mood leans it. Output (config voice.output):
     "pi"   the Orange Pi's own analog line out (13-pin header pins 7 + 8, "Mono Differential" so a small
            passive speaker can sit across both pins with no DC through it)
     "cyd"  streamed as 8 kHz 8-bit audio to the CYD's speaker output (the earpiece)
@@ -115,13 +117,31 @@ def _tone_wav(notes, lead=0.0, amp=0.5, rate=BT_RATE):
 
 
 # The voices you can pick (Settings > Sound > Voice). All are free and run offline on espeak-ng.
-# key: (espeak-ng voice, words per minute, pitch). "robot" is the original voice and the default.
+# key: (espeak-ng voice, words per minute, pitch), plus a shaping pass for the ones that have one.
+# "ember" is MY OWN VOICE (made 2026-12-10: small, warm and bright, a little crackle, the mood in it; see
+# ember_shape below). "robot" is the original voice; pick it to go back.
 TTS_VOICES = {
+    "ember": ("en+f5", 170, 76),
     "robot": ("en-us", 155, 55),
     "british": ("en-gb-x-rp", 150, 45),
     "female": ("en+f3", 150, 60),
 }
-TTS_LABELS = {"robot": "Robot (original)", "british": "British", "female": "Soft female"}
+TTS_LABELS = {"ember": "Ember (mine)", "robot": "Robot (original)", "british": "British", "female": "Soft female"}
+DEFAULT_TTS = "ember"
+SHAPED = ("ember",)          # voices that get the shaping pass in ember_shape() and the mood in them
+# A mood leans the voice a little; never enough to lose a word.
+# mood: (speed x, pitch +-, brightness 0..6 dB, crackle 0..1, warmth 0.6..1.4)
+MOOD_SHAPE = {
+    "happy":     (1.07, 10, 3.5, 1.0, 1.15),
+    "love":      (0.97, 4, 2.0, 0.6, 1.30),
+    "curious":   (1.03, 7, 2.8, 0.8, 1.05),
+    "surprised": (1.09, 12, 3.5, 0.7, 1.05),
+    "thinking":  (0.98, 2, 1.8, 0.5, 1.00),
+    "warning":   (1.02, 1, 2.2, 0.6, 1.20),
+    "sleepy":    (0.88, -8, 0.6, 0.3, 0.80),
+    "sad":       (0.93, -5, 1.0, 0.4, 0.90),
+    "idle":      (1.00, 0, 2.2, 0.7, 1.00),
+}
 
 class Voice:
     def __init__(self, robot):
@@ -346,7 +366,7 @@ class Voice:
         c.setdefault("volume", 8)            # one volume for every output, 0..10 (apply_audio)
         c.setdefault("mute", False)
         c.setdefault("keep_awake", "30m")    # keep the Bluetooth speaker from switching itself off: off / 30m / 2h / always
-        c.setdefault("tts", "robot")         # which espeak-ng voice: robot (original) / british / female
+        c.setdefault("tts", DEFAULT_TTS)     # which voice: ember (mine, default) / robot (original) / british / female
         return c
 
     # ------------------------------------------------------------------ cloud speech to text
@@ -531,13 +551,100 @@ class Voice:
         except Exception:
             return 30.0
 
-    def tts_wav(self, text, speed=None, pitch=None):
-        """Text to speech with the voice chosen in voice.tts (all free, offline espeak-ng variants)."""
-        name, sp, pi = TTS_VOICES.get(self.cfg().get("tts"), TTS_VOICES["robot"])
+    def tts_wav(self, text, speed=None, pitch=None, mood=None):
+        """Text to speech with the voice chosen in voice.tts (all free, offline espeak-ng variants).
+        Ember (my own voice) is shaped afterwards: brighter, a little crackle, and the mood in it."""
+        key = self.cfg().get("tts") or DEFAULT_TTS
+        name, sp, pi = TTS_VOICES.get(key, TTS_VOICES[DEFAULT_TTS])
         text = re.sub(r"[*_#`>\[\]]", "", text)[:600]  # strip markdown, keep it short
+        if key in SHAPED and mood in MOOD_SHAPE:
+            k, dp, _, _, _ = MOOD_SHAPE[mood]
+            sp = int(round((speed or sp) * k))
+            pi = int(max(12, min(92, (pitch or pi) + dp)))
         p = subprocess.run(["espeak-ng", "-v", name, "-s", str(speed or sp), "-p", str(pitch or pi), "--stdout", text],
                            capture_output=True, timeout=30)
-        return p.stdout
+        wav = p.stdout
+        if wav and key in SHAPED:
+            try:
+                return self.ember_shape(wav, mood)
+            except Exception as e:                   # never lose the words over a filter
+                self.r.log(f"voice shaping failed: {e!r}", "warn", persist=False)
+        return self.wav_fix(wav)
+
+    @staticmethod
+    def wav_fix(wav_bytes):
+        """espeak-ng streams its WAV to stdout, where it cannot go back to fill in the sizes, so the header claims
+        2^30 frames. Rewrite it with the real length (cheap) so every player and wav_to_u8 sees the true size."""
+        try:
+            with wave.open(io.BytesIO(wav_bytes)) as w:
+                sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+                raw = w.readframes(n)
+            if len(raw) == n * ch * sw:
+                return wav_bytes
+            out = io.BytesIO()
+            with wave.open(out, "wb") as w:
+                w.setnchannels(ch); w.setsampwidth(sw); w.setframerate(sr)
+                w.writeframes(raw)
+            return out.getvalue()
+        except Exception:
+            return wav_bytes
+
+    @staticmethod
+    def ember_shape(wav_bytes, mood=None):
+        """My voice (Ember): espeak-ng says the words, this shapes the sound on the robot, offline, in a few ms.
+        - bright and clear: a presence lift where small speakers are strongest, a soft air shelf on top,
+          a touch of body for warmth, nothing below 90 Hz (a tiny speaker only wastes power there)
+        - warm and alive: gentle saturation, a light flutter, and sparse tiny clicks over the words (the crackle)
+        - the mood: a sleepy or sad line is slower and softer (espeak does the speed, this does the softness)
+        The same line always sounds the same (fixed random seed): it is a voice, not a surprise."""
+        _k, _dp, bright, crackle, warm = MOOD_SHAPE.get(mood or "idle", MOOD_SHAPE["idle"])
+        with wave.open(io.BytesIO(wav_bytes)) as w:
+            sr, n, ch, sw = w.getframerate(), w.getnframes(), w.getnchannels(), w.getsampwidth()
+            raw = w.readframes(n)
+        if sw != 2 or not raw:
+            return wav_bytes
+        x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+        if ch > 1:
+            x = x.reshape(-1, ch).mean(axis=1)
+        peak = float(np.abs(x).max()) or 1.0
+        x = x / peak
+        nf = 1 << (len(x) - 1).bit_length()          # power-of-two FFT (cheap on the phone)
+        f = np.fft.rfftfreq(nf, 1 / sr)
+        g = 0.70 + 0.30 * np.clip((f - 90) / 140, 0, 1)                       # no rumble, keep the body
+        g *= 1 + 0.8 * np.exp(-((f - 320) / 200) ** 2)                        # warmth
+        g *= 1 + 0.35 * np.exp(-((f - 2700) / 1100) ** 2)                     # presence: words stay clear
+        g *= 1 + (bright / 24.0) * np.clip((f - 4000) / 2000, 0, 1) * np.exp(-np.clip((f - 4000) / 9000, 0, 1))
+        x = np.fft.irfft(np.fft.rfft(x, nf) * g, nf)[:len(x)].astype(np.float32)
+        peak = float(np.abs(x).max()) or 1.0
+        x = np.tanh(1.4 * warm * x / peak) / np.tanh(1.4 * warm)              # soft saturation: a little grit
+        # the crackle: short band-limited sparkles, only over the words, so the silence stays silent
+        env = np.abs(x)
+        win = max(1, int(sr * 0.004))
+        cs = np.concatenate([[0.0], np.cumsum(env, dtype=np.float64)])
+        avg = (cs[win:] - cs[:-win]) / win
+        avg = np.concatenate([avg, np.full(win - 1, avg[-1] if len(avg) else 0.0)])
+        env = np.clip(avg / (avg.max() or 1.0), 0, 1).astype(np.float32)
+        rng = np.random.default_rng(5660)
+        nclick = int(len(x) / sr * 9 * crackle)
+        if nclick:
+            pos = rng.integers(0, len(x), nclick)
+            kt = np.arange(max(1, int(sr * 0.006))) / sr                      # a soft 3 kHz sparkle, not a digital tick
+            ker = (np.exp(-kt / 0.0014) * np.sin(2 * np.pi * 3000 * kt) * 0.10 * crackle).astype(np.float32)
+            pos = pos[pos < len(x)]
+            for q in pos:                                                     # adding the kernel at each click only
+                e = min(len(x), q + len(ker))
+                x[q:e] += ker[:e - q] * env[q]
+        t = np.arange(len(x)) / sr
+        x = x * (1 + 0.02 * crackle * np.sin(2 * np.pi * 26 * t + 0.5 * np.sin(2 * np.pi * 0.7 * t)))   # flutter
+        fade = max(1, int(sr * 0.005))                                       # no click at the start or the end
+        x[:fade] *= np.linspace(0, 1, fade)
+        x[-fade:] *= np.linspace(1, 0, fade)
+        x = x / (float(np.abs(x).max()) or 1.0) * 0.85
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+            w.writeframes((x * 32767).astype(np.int16).tobytes())
+        return out.getvalue()
 
     @staticmethod
     def wav_to_u8(wav_bytes, out_rate=8000):
@@ -571,7 +678,7 @@ class Voice:
         self.r.face(mood, text, sec=sec, **({"hold": sec * 1000} if mood else {}))
         self.r.log(f"robot says: {text}", persist=False)
         self.r.store.event("said", text)
-        wav = self.tts_wav(text)
+        wav = self.tts_wav(text, mood=mood)
         if not wav:
             return
         with self.speak_lock:
@@ -741,13 +848,13 @@ class Voice:
 
     def transcribe_wav(self, wav_bytes, engine="vosk"):
         """Recognise speech in a WAV (used by the self-test: robot voice -> robot ears). engine: vosk | cloud."""
-        from vosk import KaldiRecognizer
         with wave.open(io.BytesIO(wav_bytes)) as w:
             sr, raw = w.getframerate(), w.readframes(w.getnframes())
         x = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
         y = np.interp(np.arange(0, len(x) / sr, 1 / RATE), np.arange(len(x)) / sr, x).astype(np.int16).tobytes()
-        if engine == "cloud":
+        if engine == "cloud":                        # a phone has no Vosk: only import it for the offline engine
             return self.transcribe_cloud(y)
+        from vosk import KaldiRecognizer
         rec = KaldiRecognizer(self._load_model(), RATE)
         for i in range(0, len(y), 8000):
             rec.AcceptWaveform(y[i:i + 8000])

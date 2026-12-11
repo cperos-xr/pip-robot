@@ -17,6 +17,7 @@ For coding agents (Claude Code, Codex and others): clone https://github.com/cper
 
 ## Build
 
+- [Pip Mobile 2.0 build guide](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/PIP_MOBILE_BUILD.md): an old Android phone as Pip's brain, face and sensors on two gear motors; printable parts, wiring, assembly. Phone setup: [ANDROID.md](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/ANDROID.md)
 - [Install by hand](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/INSTALL.md)
 - [Wiring](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/WIRING.md)
 - [Power and batteries](https://raw.githubusercontent.com/cperos-xr/pip-robot/main/docs/POWER.md): read before connecting a 3S pack

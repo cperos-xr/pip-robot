@@ -16,7 +16,8 @@ the rest later. Nothing on this page needs soldering until the last step.
 | **3. Rolling Pip** | Desk Pip on wheels: it drives, follows a joystick and does wheelies | Build 2, plus a motor board, two gear motors and a battery | Some | Yes |
 
 **Have an old Android phone?** It can be the brain, the face, the camera, the microphone and the speaker all at once:
-[Pip Mobile](ANDROID.md). Add the motor board for a rolling Pip.
+[Pip Mobile](ANDROID.md). Add the motor board for a rolling Pip: the [Pip Mobile 2.0 build guide](PIP_MOBILE_BUILD.md)
+has the printable parts, the wiring and the photos.
 
 If you are new to this, or building with kids, start with **Build 1** or **Build 2**. They run from a USB power
 supply, so there are no lithium batteries to worry about.

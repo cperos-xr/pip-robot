@@ -8,6 +8,12 @@ body. Build one, teach it a trick, bolt new hardware on, and send the change bac
 
 Project page: <https://pip.xrtech.dev/> · Community (Discord): <https://discord.gg/reAxepKxf4> · New here? [Start here](docs/START_HERE.md)
 
+**New: Pip Mobile 2.0.** An old Android phone is the brain, face, cameras, ears, voice and motion sensor; the robot
+under it is just a motor board, two motors and a battery. [Build guide](docs/PIP_MOBILE_BUILD.md) ·
+[printable parts](hardware/pip-mobile/) · [phone setup](docs/ANDROID.md).
+
+![Pip Mobile 2.0](docs/img/pip-mobile/01-pip-mobile-front.jpg)
+
 ![Pip with its wheels on](knowledge/pics/with-wheels.jpg)
 
 ## What it can do
@@ -52,12 +58,13 @@ go in [`cad/`](cad/README.md).
 ## Build your own, from your own parts
 
 Pip is not a kit. Use whatever you have lying around: the brain can be a Raspberry Pi, an Orange Pi, any small Linux
-board, an old laptop, or an old Android phone ([Pip Mobile](docs/ANDROID.md): the phone is the face, eyes, ears and
+board, an old laptop, or an old Android phone ([Pip Mobile](docs/PIP_MOBILE_BUILD.md): the phone is the face, eyes, ears and
 voice too), and every other part is optional. Pip finds what is plugged in and works with it.
 [`docs/YOUR_PARTS.md`](docs/YOUR_PARTS.md) explains how, and what can do each job.
 
 1. **Plug it together.** Mount boards on printed stud plates that click into the 8 mm grid: make one for any board
-   with the [LEGO-ifier](site/legoifier.html) ([how to mount boards](docs/MOUNTING_BOARDS.md)).
+   with the [LEGO workshop](https://pip.xrtech.dev/legoifier.html) (calibrate, plates for boards, LEGO-ify any part;
+   [how to mount boards](docs/MOUNTING_BOARDS.md)).
 2. **Connect the brain to your computer** (same Wi-Fi, an Ethernet cable, or USB).
 3. **Ask your coding AI to "make it alive".** In Claude Code, open this folder and type `/make-it-alive`. It finds
    the brain, installs everything, tells you what each part can do, and has your robot say its first words.

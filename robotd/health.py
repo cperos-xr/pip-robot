@@ -175,8 +175,10 @@ def phone_inventory(robot):
             bt.short(), "", "power")
     mi = robot.motor
     drv = "board=drv8833" in (mi.fw or "")
-    add("RP2040 motor controller" + (" (DRV8833)" if drv else ""), "ok" if mi.up else "missing",
-        (mi.fw or "not plugged in (USB OTG)")[:46], "Through the USB bridge (tools/android/usb_bridge.py).", "rp")
+    mx = float((robot.cfg.data.get("motor_pwm") or {}).get("max", 100))
+    add("RP2040 motor controller" + (" (DRV8833)" if drv else ""), ("ok" if mi.max_ok or mx >= 100 else "warn") if mi.up else "missing",
+        (mi.fw or "not plugged in (USB OTG)")[:46] + (f", max {mx:g}%" + ("" if mi.max_ok else " NOT SET") if mx < 100 and mi.up else ""),
+        "Through the USB bridge (tools/android/usb_bridge.py). Max = full-power duty for a motor battery above the motors' rating.", "rp")
     enc = mi.enc if drv else None
     if drv:
         fresh = bool(enc) and time.time() - enc["t"] < 2

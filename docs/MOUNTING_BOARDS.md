@@ -2,9 +2,11 @@
 
 Pip's frame is a grid with 8 mm between centres: the first Pip uses perforated plastic plates and LEGO bricks.
 Every board sits on a printed **stud plate** whose studs press into that grid. Make a plate for any board, in any
-size, with the **LEGO-ifier**:
+size, with the **LEGO workshop**: one page with three tabs, **1 Calibrate** (start here), **2 Plates for boards**
+(the LEGO-ifier) and **3 LEGO-ify a part**. A browser that has never calibrated opens on tab 1.
 
-- Online: `legoifier.html` on the project's web page (the same folder as the main page).
+- Online: [pip.xrtech.dev/legoifier.html](https://pip.xrtech.dev/legoifier.html) (`#calibrate` opens tab 1,
+  `#plates` tab 2).
 - In this repo: [`site/legoifier.html`](../site/legoifier.html). Open it in any browser. It works offline.
 
 It makes two kinds of plate, both as a ready-to-print **STL** or as the exact values to draw it yourself in Fusion 360:
@@ -50,6 +52,19 @@ first: each has its own strip. The defaults (5.10 mm studs, 5.15 mm holes) fit t
 5. Print the **2 × 2 test plate** to check the spacing too. If it fits, every plate you make with these settings
    will.
 
+### Standing: studs and holes that print sideways
+
+Plates print flat, but some parts print with their LEGO face standing up (a beam on its side, a bracket). A hole
+whose axis lies along the bed comes out a little oval (the top of the circle sags) and a sideways stud is not quite
+round either, so they need their own size. On tab 1, set **Which way will the LEGO surface print?** to **Standing**:
+the strip then prints its five tabs standing on their edge, with the dots on a flat pad in front. Tap the dots that
+fit as usual. The standing stud and hole sizes are kept apart from the flat ones (tab 2 shows all four in the
+"Your sizes" bar), and **LEGO-ify a part** uses them by itself for any face that prints sideways (taking the model's
+Z as up, as slicers do). Often the **bigger** strip suits standing holes. Without a standing size, sanding, clipping
+or a heat gun is what makes those parts fit.
+
+### Hole plates
+
 For hole plates it is the same, with holes: the standard hole strip is five tabs, each one LEGO plate thick (3.2 mm)
 with one hole, 4.95 to 5.35 mm (3 dots = 5.15 mm); bigger (+) is 5.45 to 5.85 mm and smaller (−) 4.45 to 4.85 mm.
 Press a stud part you already use (or the stud 2 × 2 test plate) into each hole, and tap the dots that fit to set
@@ -69,6 +84,10 @@ Press a stud part you already use (or the stud 2 × 2 test plate) into each hole
   the corners** to start from a usual layout) and put each where the board's hole is: drag it in the preview, nudge it
   with the arrows or the arrow keys, or type X and Y (its centre from the plate's left and top edges, looking at the
   top of the board). The holes can be anywhere: one side only, uneven, three instead of four.
+- **By spacing:** measure the distance between hole centres on the board (calipers) and type **Hole spacing X / Y**,
+  then **＋ 4 holes at this spacing, centred**. A board with only **2 holes**: fill in just X (side by side), just Y
+  (one above the other) or both (corner to corner) and press **＋ 2 holes**. Editing a spacing later resizes the
+  pattern around its centre, so holes always stay exactly that far apart, whatever the plate size.
 - **Screw size:** pick M2, M2.5, M3 or M4 and the head (button, socket cap or pan head) and the tool fills in the
   hole (screw + 0.2 mm), the head recess (head + 0.5 mm) and its depth (head height + 0.3 mm), from the ISO head
   sizes. Every number can be changed. The recess sits on the stud side, so the screw head never stops the plate

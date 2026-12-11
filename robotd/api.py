@@ -40,7 +40,7 @@ def photo_hash(f):
         except Exception:
             _HASHES[key] = (mt, "")
     return _HASHES[key][1]
-FEED_KINDS = ("heard", "said", "ai_reply", "touch", "bump", "tilt", "ocr", "motion")
+FEED_KINDS = ("heard", "said", "ai_reply", "touch", "bump", "tilt", "ocr", "motion", "link")
 MOOD_NAMES = ["idle", "happy", "curious", "thinking", "warning", "sleepy", "surprised", "sad", "booting", "love"]
 
 
@@ -294,6 +294,10 @@ class Api(threading.Thread):
                     if not self._role(q):
                         return self._redirect("/login")
                     return self._page("index.html")
+                if p == "/fleet":                    # all linked Pips on one page (piplink.py); owner only
+                    if self._role(q) != "owner":
+                        return self._redirect("/login")
+                    return self._page("fleet.html")
 
                 role = self._role(q)
                 if not role:
@@ -315,6 +319,22 @@ class Api(threading.Thread):
                     return self._send(200, st)
                 if p == "/api/devices":
                     return self._send(200, health.inventory(r))
+                if p == "/api/link":                  # Pip link: who I am, my peers, recent messages (owner only: it shows addresses)
+                    if role != "owner":
+                        return self._send(403, {"error": "owner only"})
+                    return self._send(200, r.piplink.status())
+                if p in ("/api/fleet", "/api/fleet/frame"):
+                    if role != "owner":
+                        return self._send(403, {"error": "owner only"})
+                    if p == "/api/fleet":
+                        return self._send(200, r.piplink.fleet())
+                    who = q.get("peer", ["me"])[0]
+                    try:
+                        jpg, err = (r.piplink.my_frame(), "") if who == "me" else r.piplink.peer_frame(who)
+                    except (PermissionError, RuntimeError) as e:
+                        jpg, err = None, str(e)
+                    return self._send(200, jpg, "image/jpeg", {"Cache-Control": "no-store"}) if jpg else \
+                        self._send(503, {"error": err or "no picture"})
                 if p == "/api/ideas":
                     return self._send(200, health.ideas(r))
                 if p == "/api/tests":
@@ -355,6 +375,18 @@ class Api(threading.Thread):
                     return self._send(200, f.read_bytes(), "image/jpeg")
                 if p == "/api/imu":
                     return self._send(200, r.imu.snapshot())
+                if p == "/api/phone":                # Pip Mobile: what the face page reported (caps, which way is up), phone settings
+                    if role != "owner":
+                        return self._send(403, {"error": "owner only"})
+                    ph = getattr(r, "phone", None)
+                    if not ph:
+                        return self._send(404, {"error": "not a phone"})
+                    return self._send(200, {"caps": ph.caps, "page": ph.page_caps, "cfg": ph.cfg(),
+                                            "camera_rot": r.cam.rot() if hasattr(r.cam, "rot") else None})
+                if p == "/api/tilt":                 # the motor board's tilt sensor: saved mounting + what it reads now
+                    if role != "owner":
+                        return self._send(403, {"error": "owner only"})
+                    return self._send(200, r.wheelie.tilt_status())
                 if p == "/api/wheelie":
                     if role != "owner":
                         return self._send(403, {"error": "owner only"})
@@ -643,6 +675,14 @@ class Api(threading.Thread):
                     return self._page("login.html", ERR="Wrong password.")
                 if p in ("/api/brain/tools", "/api/brain/tool"):
                     return self._brain_tool(p, body)
+                if p == "/api/link/msg":              # another Pip (robotd/piplink.py): its own link token, not an owner sign-in
+                    try:
+                        msg = json.loads(body or b"{}")
+                    except ValueError:
+                        return self._send(400, {"ok": False, "error": "bad json"})
+                    via_tunnel = bool(self.headers.get("CF-Connecting-IP"))
+                    code, ans = r.piplink.handle(self.headers.get("X-Pip-Link", ""), msg, "" if via_tunnel else self.client_address[0])
+                    return self._send(code, ans)
                 role = self._role(q)
                 if role != "owner":
                     return self._send(401 if not role else 403, {"error": "owner sign-in required"})
@@ -683,6 +723,35 @@ class Api(threading.Thread):
                 if p == "/api/say":
                     threading.Thread(target=r.voice.speak, args=(data.get("text", ""), data.get("mood")), daemon=True).start()
                     return self._send(200, {"ok": True})
+                if p.startswith("/api/link/"):        # Pip link, owner side (manual: link.md)
+                    lk = r.piplink
+                    try:
+                        if p == "/api/link/accept":   # the other Pip pairs with us, signed with OUR owner token
+                            ip = self.client_address[0]
+                            if self.headers.get("CF-Connecting-IP") or ip.startswith("127.") or ip == "::1":
+                                return self._send(400, {"error": "pair over the home network, not through the tunnel"})
+                            return self._send(200, lk.accept(data, ip))
+                        if p == "/api/link/pair":
+                            return self._send(200, lk.pair(data.get("url", ""), data.get("token", "")))
+                        if p == "/api/link/peer":
+                            return self._send(200, lk.set_peer(data.get("peer", ""), data.get("perms"), data.get("url")))
+                        if p == "/api/link/forget":
+                            return self._send(200, {"ok": lk.forget(data.get("peer", ""))})
+                        if p == "/api/link/name":
+                            return self._send(200, {"name": lk.set_name(data.get("name", ""))})
+                        if p == "/api/link/talk":     # this Pip says something to a peer; its brain may answer
+                            ok, ans = lk.talk(data.get("peer", ""), data.get("text", ""), data.get("want_reply", True), data.get("aloud", True))
+                            return self._send(200 if ok else 502, {"ok": ok, "answer" if ok else "error": ans})
+                        if p == "/api/link/stop_all":  # the fleet page's big red button
+                            return self._send(200, {"ok": True, "result": lk.stop_all()})
+                        if p == "/api/link/converse":  # "you two, talk about <topic>"
+                            return self._send(200, lk.converse(data.get("peer", ""), data.get("topic", ""), data.get("aloud", True)))
+                        if p == "/api/link/send":     # any message type, as this Pip (e.g. say, event, drive, stop)
+                            ok, ans = lk.send(data.get("peer", ""), str(data.get("type", "")), data.get("body") or {})
+                            return self._send(200 if ok else 502, {"ok": ok, "answer" if ok else "error": ans})
+                    except (ValueError, RuntimeError) as e:
+                        return self._send(400, {"error": str(e)})
+                    return self._send(404, {"error": "unknown link call"})
                 if p == "/api/chat":
                     reply = r.brain.ask(data.get("text", ""), src="web")
                     if data.get("speak", True):
@@ -875,6 +944,10 @@ class Api(threading.Thread):
                     names = {"anthropic": ("anthropic.env", "ANTHROPIC_API_KEY"), "openrouter": ("openrouter.env", "OPENROUTER_API_KEY")}
                     if prov not in names or not key:
                         return self._send(400, {"error": "provider anthropic|openrouter and key required"})
+                    want = {"anthropic": "sk-ant-", "openrouter": "sk-or-"}[prov]
+                    if not key.startswith(want) or any(c.isspace() for c in key) or len(key) < 20:
+                        # 2026-12-06: a pasted file path was saved as the OpenRouter key and broke the brain for 3 days
+                        return self._send(400, {"error": f"that does not look like a {prov} key (it starts with {want})"})
                     fname, var = names[prov]
                     path = DATA / fname
                     path.write_text(f"{var}={key}\n")
@@ -942,6 +1015,13 @@ class Api(threading.Thread):
                         except (RuntimeError, PermissionError) as e:
                             return self._send(409, {"ok": False, "msg": str(e)})
                     return self._send(400, {"ok": False, "msg": f"unknown cmd {cmd}"})
+                if p == "/api/tilt":                  # owner: {"cmd": "setup"} two poses held, taps on the screen (wheelie.tilt_setup)
+                    if role != "owner":
+                        return self._send(403, {"error": "owner only"})
+                    if str(data.get("cmd", "")) != "setup":
+                        return self._send(400, {"error": "cmd: setup"})
+                    ok, msg = r.wheelie.tilt_setup()
+                    return self._send(200 if ok else 409, {"ok": ok, "msg": msg})
                 if p == "/api/wheelie":                # owner only; see robotd/wheelie.py
                     if role != "owner":
                         return self._send(403, {"error": "owner only"})
@@ -1151,6 +1231,17 @@ class Api(threading.Thread):
                         n += 1
                     r.log(f"security photos cleared by the owner ({n})")
                     return self._send(200, {"ok": True, "msg": f"deleted {n} security photos"})
+                if p == "/api/drive/mode":            # owner: {"reverse": bool, "assist": bool} (see drive.py)
+                    r.drive.set_mode(data.get("reverse"), data.get("assist"))
+                    st = r.drive.status()
+                    return self._send(200, {"reverse": st["reverse"], "assist": st["assist"],
+                                            "msg": ("reverse" if st["reverse"] else "forward") + (", smart steer" if st["assist"] else "")})
+                if p == "/api/balance":               # owner: {"on": bool, "drive": -1..1, "turn": -1..1} (links.balance, firmware 0.9)
+                    try:
+                        res = r.motor.balance(bool(data.get("on", True)), data.get("drive", 0), data.get("turn", 0))
+                    except (PermissionError, RuntimeError) as e:
+                        return self._send(403, {"error": str(e)})
+                    return self._send(200, {"ok": True, "reply": res, "balancing": r.motor.bal_on})
                 if p == "/api/drive/rc":              # joystick: {"x","y","max"} every 100-200 ms; stops 0.4 s after the last
                     try:
                         L, R = r.drive.rc(data.get("x", 0), data.get("y", 0), data.get("max"))
@@ -1162,15 +1253,17 @@ class Api(threading.Thread):
                         r.cfg.data["motors_enabled"] = bool(data["enabled"])
                     if "max" in data:
                         r.cfg.data["motor_max"] = int(max(0, min(127, int(data["max"]))))
-                    if "pwm_hz" in data or "min_duty" in data:   # motor firmware 0.5+: PWM frequency, MIN_DUTY (%)
+                    if "pwm_hz" in data or "min_duty" in data or "max_duty" in data:   # firmware 0.5+: PWM Hz, MIN_DUTY (%)
                         pw = r.cfg.data.setdefault("motor_pwm", {"hz": 2000, "min": 0})
                         if "pwm_hz" in data:
                             pw["hz"] = int(max(500, min(40000, int(data["pwm_hz"]))))
                         if "min_duty" in data:
                             pw["min"] = round(max(0.0, min(60.0, float(data["min_duty"]))), 1)
+                        if "max_duty" in data:                # DRV8833 firmware 0.7+: motor volts / battery volts (9 V, 6 V motors: 66.7)
+                            pw["max"] = round(max(10.0, min(100.0, float(data["max_duty"]))), 1)
                         from .wheelie import apply_pwm
                         if not apply_pwm(r):
-                            r.log("motor board did not take the PWM setting (firmware older than 0.5?)", "warn")
+                            r.log("motor board did not take the PWM setting (firmware too old, or not plugged in)", "warn")
                     r.cfg.save()
                     if not r.cfg["motors_enabled"]:
                         r.drive.stop()

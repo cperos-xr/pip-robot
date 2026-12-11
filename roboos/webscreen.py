@@ -64,6 +64,11 @@ MAX_FRAME = 16 * 1024 * 1024
 MEDIA_CAM, MEDIA_MIC, MEDIA_STILL = 1, 2, 3
 
 
+
+def _rot(r):
+    """Camera turn for the page: "auto" (its motion sensor decides) or 0 / 180."""
+    return "auto" if r == "auto" else (180 if int(r or 0) % 360 == 180 else 0)
+
 class WsClosed(Exception):
     pass
 
@@ -420,19 +425,23 @@ class WebScreen:
                 w[0].set()
 
     # ---------------------------------------------------------------- camera
-    def camera(self, on, w=320, h=240, fps=8, facing="user"):
-        """Stream camera frames (to on_frame) or stop. facing: "user" = the screen side, "environment" = the back."""
-        self.cam_want = {"w": int(w), "h": int(h), "fps": float(fps), "facing": facing} if on else None
+    def camera(self, on, w=320, h=240, fps=8, facing="user", rot=0, mirror=None):
+        """Stream camera frames (to on_frame) or stop. facing: "user" = the screen side, "environment" = the back.
+        rot 180: the page turns every frame (a phone mounted upside down); "auto": the page turns them when its motion
+        sensor says Android's up points at the floor (screen.js camTurn). mirror: None = only the selfie camera.
+        Called again with another facing while streaming, the page switches cameras."""
+        self.cam_want = {"w": int(w), "h": int(h), "fps": float(fps), "facing": facing, "rot": _rot(rot),
+                         "mirror": facing == "user" if mirror is None else bool(mirror)} if on else None
         return self.control({"t": "cam", "on": bool(on), **(self.cam_want or {})})
 
-    def still(self, w=1280, h=720, facing="user", timeout=10.0):
+    def still(self, w=1280, h=720, facing="user", timeout=10.0, rot=0):
         """One photo from the phone's camera as JPEG bytes, or None."""
         sid = self.next_still
         self.next_still += 1
         ev = threading.Event()
         self.stills[sid] = [ev, None]
         try:
-            if not self.control({"t": "still", "id": sid, "w": int(w), "h": int(h), "facing": facing}):
+            if not self.control({"t": "still", "id": sid, "w": int(w), "h": int(h), "facing": facing, "rot": _rot(rot)}):
                 return None
             ev.wait(timeout)
             return self.stills[sid][1]

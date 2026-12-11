@@ -49,9 +49,16 @@ Pip opens its face in the phone's browser the first time it starts after the pho
 - The camera and microphone ask for permission the first time Pip needs them, and run only while it uses them.
   If you said no, allow them again in Chrome > the lock icon > Permissions.
 - TALK is push-to-talk, MENU has RoboOS, Games, Camera, Settings, Files, the web app and more. They sit either side
-  of the face in landscape and under it in portrait, where what Pip says is shown in full.
+  of the face in landscape and above it in portrait (a phone holder covers the bottom edge, whichever way up the
+  phone stands), with what Pip says shown in full under the face.
 - MENU > **Rotate**: auto (turns with the phone), landscape or portrait, for however the phone is mounted. In full
   screen Android holds that orientation; otherwise the face turns its drawing to match.
+- **Which way is up** is decided by the phone's motion sensor, not by Android (which rotates the page only sometimes):
+  when Android's "up" points at the floor, the face turns itself 180 degrees and so does every camera frame and photo.
+  It waits until gravity has said the same for a second (bumps and wheelies do not turn it) and keeps what it has while
+  the phone lies flat. Rotate also has "fixed" and "flip" steps, and Settings > Screen > Up by gravity / Rotate 180 and
+  Settings > Camera > Turn the picture (`phone.camera_rotate`: auto, 0 or 180) can fix it by hand.
+  `GET /api/phone` shows what the page decided (`caps.up`: Android's angle, the flip, gravity).
 - RoboOS is drawn at the CYD's 320 x 240 and shown at a whole number of screen pixels per pixel, so it is sharp but
   blocky by design. The space it leaves has a **game pad** (D-pad, A, B, Select, Start): Game Boy buttons in the Game
   Boy, Enter / Esc / Tab elsewhere.
@@ -72,8 +79,12 @@ protocol (CDC-ACM: RP2040, ESP32-S2/S3/C3, Leonardo; CH340/CH341: the CYD, most 
 serial port named like Linux does (`~/robot/data/dev/serial/by-id/usb-...`). robotd opens that port as on a Linux board.
 Not supported yet: CP210x, FTDI and PL2303 adapters.
 
-**Firmware** is flashed from a computer (or the browser flasher), not from the phone: the bridge cannot do the reset
-tricks flashing needs.
+**Firmware**: the phone flashes the RP2040 itself (`tools/android/picoboot.py`, or the web app's firmware flash):
+it touches the board at 1200 baud into its bootloader, saves a backup to `data/firmware_backups/`, writes and checks
+the new firmware. Android asks twice (the bootloader is a new USB device), and its prompt times out after about a
+minute, so stay with the phone. A computer (or the browser flasher) works too.
+
+Building the robot around the phone: [PIP_MOBILE_BUILD.md](PIP_MOBILE_BUILD.md).
 
 ## What works
 
@@ -85,14 +96,14 @@ tricks flashing needs.
 | Camera, photos, face tracking, vision | yes, the front camera (Settings: `phone.camera` = `environment` for the back one) |
 | IMU (tilt, bumps, driving, explore) | yes, the phone's motion sensor while the face page is open (~50 Hz) |
 | Compass | yes, the phone's magnetometer (`imu.snapshot()["hdg"]`, degrees clockwise from north, of the robot's front once the mount is set up, else the phone's top edge). Reported only; the gyro still steers |
-| Battery | the phone's own battery: level, charging, a spoken warning when low |
+| Battery | the phone's own battery: level, charging, a spoken warning when low. With an INA219 on the motor board (GP12 SDA, GP9 SCL, motor board firmware 0.9.3+) the top bar shows the motor pack instead (level, current, time left, black box; the phone keeps its own low warning), and the pack never shuts the phone down |
 | Motor board, wheelies | through the USB bridge (wheelies balance on the motor board's own IMU, an MPU-6050 on GPIO26/27; the phone's sensor is too slow for that, and Wheelie says so) |
 | A CYD screen instead of the browser | yes: plug it in and set `phone.web_screen` to `false` in data/config.json |
 | RoboDev, web app, MCP, Bluesky, email | yes, the same as on any Pip |
 | Claude Code | yes: `claude` in Termux (first time: `/login`). It is also Pip's brain: "Sonnet / Opus (Claude plan)" |
 | Wi-Fi and Bluetooth settings | no: Android owns them (use the phone's own settings) |
 | Reboot / power off from Pip | no: hold the phone's power button |
-| I2C sensors (PCF8574, INA219, ToF on the Pi bus) | no I2C on a phone (a ToF on a CYD's CN1 port still works with a CYD) |
+| I2C sensors (PCF8574, INA219, ToF on the Pi bus) | no I2C on a phone, but the motor board has its own: the INA219 battery monitor on GP12/GP9 (read with its `BATT` command) and the MPU-6050 on GP10/GP11. A ToF on a CYD's CN1 port still works with a CYD |
 
 ## Everyday commands (in Termux, or `ssh -p 8022 <the phone's address>`)
 

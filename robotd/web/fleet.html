@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pips</title>
+<style>
+:root{--bg:#0b0e14;--panel:#151a24;--panel2:#1f2633;--line:#2c3546;--text:#e8ecf4;--dim:#8a94a8;--acc:#00c8f0;--ok:#30d158;--warn:#ffb020;--bad:#ff453a;--blue:#4aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header b{font-size:17px}header .sp{flex:1}header a,header small{color:var(--dim);text-decoration:none;font-size:14px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;flex:none}.dot.on{background:var(--ok)}
+main{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card.off{opacity:.62}
+.card h2{margin:0;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--dim);font-size:13px;margin:2px 0 10px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.badge.ok{color:var(--ok);border-color:#1f5a30}.badge.me{color:var(--acc);border-color:#145a6b}.badge.bad{color:var(--bad);border-color:#6b1f1f}
+.cam{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;background:#000;overflow:hidden;margin-bottom:10px}
+.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--dim);font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}.kv>span:nth-child(odd){color:var(--dim)}
+.bar{display:inline-block;vertical-align:middle;width:46px;height:9px;border:1px solid var(--dim);border-radius:2px;margin-right:6px;position:relative}
+.bar i{position:absolute;left:1px;top:1px;bottom:1px;border-radius:1px;background:var(--ok)}
+.bar.low i{background:var(--warn)}.bar.crit i{background:var(--bad)}.bar.chg i{background:var(--blue)}
+.perms{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.perms label{margin-right:12px;white-space:nowrap}.perms input{width:auto;margin:0 4px 0 0;vertical-align:-2px}
+.perms .muted{display:block;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--dim);font-size:13px}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input{width:100%}button{cursor:pointer}button:disabled{opacity:.45}
+button.pri{background:#1f6feb;border-color:#1f6feb}button.red{background:#8b1f1f;border-color:#a52a2a}
+button.stop{background:#c62828;border-color:#e53935;font-weight:700;padding:9px 18px}
+.btns{margin-top:10px}.btns a{color:var(--acc);font-size:14px;text-decoration:none}
+.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:820px){.lower{grid-template-columns:1fr}}
+.chat{max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.b{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--panel2);font-size:14px}
+.b.out{align-self:flex-end;background:#163a5f}.b.in{align-self:flex-start}
+.b .who{font-size:12px;color:var(--dim);margin-bottom:2px}.b.err{border:1px solid var(--bad)}
+.b.note{align-self:center;background:none;color:var(--dim);font-size:12px;padding:2px}
+.ctl>div+div{margin-top:14px}.ctl label.inl{white-space:nowrap;font-size:14px}.ctl label.inl input{width:auto;vertical-align:-2px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222b3a;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><span class="dot" id="conn"></span><b>Pips</b><small class="muted" id="hdr">…</small><span class="sp"></span>
+  <a href="/">this Pip's app</a><button class="stop" onclick="stopAll(this)" title="Stop this Pip and tell every linked Pip to stop">STOP ALL</button></header>
+<main>
+  <div class="grid" id="pips"></div>
+  <div class="lower">
+    <div class="card"><h3>Between the Pips</h3><div class="chat" id="chat"></div></div>
+    <div class="card ctl"><h3>Get them talking</h3>
+      <div><div class="muted" style="margin-bottom:6px">Give them a topic: <b id="meName2">this Pip</b> opens, then they go back and forth a few turns by themselves.</div>
+        <div class="row"><select id="cvPeer"></select><input id="cvTopic" placeholder="e.g. what each of you can see right now" style="flex:1;min-width:150px"></div>
+        <div class="row" style="margin-top:8px"><label class="inl"><input type="checkbox" id="cvAloud" checked> out loud</label><span style="flex:1"></span><button class="pri" onclick="converse(this)">Start</button></div></div>
+      <div><div class="muted" style="margin-bottom:6px">Or say an exact line from <b id="meName3">this Pip</b> to a peer (its brain answers):</div>
+        <div class="row"><input id="tkText" placeholder="Hi! What are you up to?" style="flex:1;min-width:150px"><button onclick="talk(this)">Send</button></div></div>
+      <div class="muted">Each Pip decides for itself: the switches on a peer's card are what that peer may do on <b>this</b> Pip. Driving needs "may drive me" and unlocked motors on the Pip being driven. Conversations end after <span id="hops">4</span> turns; brain answers today: <span id="rep">0</span>.</div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){ const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 2600); }
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (r.status === 401) { location.href = "/login"; throw new Error("auth"); }
+  return (r.headers.get("content-type")||"").includes("json") ? r.json() : r.text();
+}
+function setHTML(el, html){ if (el && el._h !== html){ el._h = html; el.innerHTML = html; } }
+const ago = s => s == null ? "never" : s < 60 ? s + " s ago" : s < 3600 ? Math.round(s/60) + " min ago" : Math.round(s/3600) + " h ago";
+const up = s => s == null ? "" : s < 3600 ? Math.round(s/60) + " min" : (s/3600).toFixed(1) + " h";
+
+function batt(b){
+  if (!b) return '<span class="muted">no reading</span>';
+  const cls = b.charging ? "chg" : b.state === "crit" ? "crit" : b.state === "low" ? "low" : "";
+  return `<span class="bar ${cls}"><i style="width:${Math.max(4, Math.min(100, b.pct)) * 0.42}px"></i></span>${b.pct}%${b.charging ? " · charging" : b.state === "crit" ? " · critical" : b.state === "low" ? " · low" : ""}`;
+}
+
+// One card per Pip. The camera <img> lives outside the re-rendered part so its picture does not flash.
+const cards = {};
+function card(id){
+  if (cards[id]) return cards[id];
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<div class="head"></div><div class="cam"><img alt=""><div class="msg">…</div></div><div class="info"></div>`;
+  $("#pips").appendChild(el);
+  const c = cards[id] = {el, id, head: el.querySelector(".head"), info: el.querySelector(".info"), img: el.querySelector("img"),
+                         msg: el.querySelector(".msg"), camOn: localStorage.getItem("cam:" + id) !== "0", busy: false};
+  camLoop(c);
+  return c;
+}
+async function camLoop(c){
+  await new Promise(r => setTimeout(r, 50));      // let the first draw say whether it is online
+  while (true){
+    if (!c.camOn || document.hidden || c.offline){
+      c.msg.textContent = !c.camOn ? "camera hidden" : c.offline ? "offline" : "…"; c.msg.style.display = "flex";
+      c.img.style.visibility = "hidden"; await new Promise(r => setTimeout(r, 1000)); continue;
+    }
+    try{
+      const r = await fetch(`/api/fleet/frame?peer=${encodeURIComponent(c.id)}&t=${Date.now()}`);
+      if (r.ok){
+        const url = URL.createObjectURL(await r.blob()); const old = c.img.src;
+        c.img.src = url; c.img.style.visibility = "visible"; c.msg.style.display = "none";
+        if (old.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(old), 2000);
+      } else {
+        const j = await r.json().catch(() => ({})); c.msg.textContent = j.error || "no picture"; c.msg.style.display = "flex"; c.img.style.visibility = "hidden";
+      }
+    }catch(e){ c.msg.textContent = "no picture"; c.msg.style.display = "flex"; }
+    await new Promise(r => setTimeout(r, c.id === "me" ? 700 : 1200));
+  }
+}
+function toggleCam(id){ const c = cards[id]; c.camOn = !c.camOn; localStorage.setItem("cam:" + id, c.camOn ? "1" : "0"); draw(last); }
+
+function drawPip(c, s, peer){
+  const online = !peer || peer.online;
+  c.offline = !online; c.el.classList.toggle("off", !online);
+  const name = peer ? peer.name : s.name;
+  setHTML(c.head, `<h2>${esc(name)} ${peer ? `<span class="badge ${online ? "ok" : "bad"}">${online ? "online" : "offline"}</span>` : '<span class="badge me">this Pip</span>'}</h2>
+    <div class="sub">${s ? (s.body === "phone" ? "phone body" : "board body") + (s.code ? " · code " + esc(s.code) : "") : "no status yet"}${peer ? ` · seen ${ago(peer.seen_s_ago)}${peer.rtt_ms != null ? " · " + peer.rtt_ms + " ms" : ""}` : ""}</div>`);
+  const kv = s ? `<div class="kv">
+      <span>Battery</span><span>${batt(s.battery)}</span>
+      <span>Mood</span><span>${esc(s.mood || "")}</span>
+      <span>Motors</span><span>${s.motors ? "unlocked" : "locked"}${s.driving ? " · <b>driving</b>" : ""}</span>
+      <span>Brain</span><span>${s.brain ? esc(s.brain.label) + (s.brain.online ? "" : " (offline)") : ""}</span>
+      <span>Up</span><span>${up(s.up_s)}</span></div>` : "";
+  let perms = "";
+  if (peer){
+    const p = peer.perms, may = (s && s.you_may) || null;
+    const yn = v => v == null ? "?" : v ? "yes" : "no";
+    perms = `<div class="perms"><b style="font-size:13px;color:var(--dim)">${esc(name)} may, on this Pip:</b><br>
+      <label><input type="checkbox" ${p.talk ? "checked" : ""} onchange="perm('${esc(peer.id)}','talk',this.checked)">talk</label>
+      <label><input type="checkbox" ${p.see ? "checked" : ""} onchange="perm('${esc(peer.id)}','see',this.checked)">see my camera</label>
+      <label><input type="checkbox" ${p.drive ? "checked" : ""} onchange="perm('${esc(peer.id)}','drive',this.checked)">drive me</label>
+      <span class="muted">It lets this Pip: talk ${yn(may && may.talk)} · see ${yn(may && may.see)} · drive ${yn(may && may.drive)}${peer.err && !online ? " · " + esc(peer.err) : ""}</span></div>`;
+  }
+  const btns = `<div class="row btns"><button onclick="toggleCam('${esc(c.id)}')">${c.camOn ? "Hide camera" : "Show camera"}</button>
+      ${peer ? `<button onclick="stopOne('${esc(peer.id)}',this)">Stop it</button><span style="flex:1"></span><a href="${esc(peer.url)}/" target="_blank" rel="noopener">its own app ↗</a>` : ""}</div>`;
+  setHTML(c.info, kv + perms + btns);
+}
+
+let last = null;
+function draw(f){
+  if (!f) return; last = f;
+  $("#hdr").textContent = `${f.peers.filter(p => p.online).length + 1} of ${f.peers.length + 1} online`;
+  ["#meName2", "#meName3"].forEach(s => $(s).textContent = f.me.name);
+  $("#hops").textContent = f.cfg.max_hops; $("#rep").textContent = f.replies_today;
+  drawPip(card("me"), f.me, null);
+  const ids = new Set(["me"]);
+  for (const p of f.peers){ ids.add(p.id); drawPip(card(p.id), p.status, p); }
+  for (const id in cards) if (!ids.has(id)){ cards[id].el.remove(); delete cards[id]; }
+  const sel = $("#cvPeer"), cur = sel.value;
+  setHTML(sel, f.peers.map(p => `<option value="${esc(p.id)}">with ${esc(p.name)}</option>`).join("") || "<option value=''>no peers</option>");
+  if (cur) sel.value = cur;
+  const chat = $("#chat"), atEnd = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+  const items = f.log.filter(m => ["chat", "say", "event", "stop"].includes(m.type));
+  setHTML(chat, items.map(m => {
+    const t = new Date(m.t * 1000).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    if (m.type === "stop" || m.type === "event") return `<div class="b note">${t} · ${m.dir === "in" ? esc(m.peer) + " → " + esc(f.me.name) : esc(f.me.name) + " → " + esc(m.peer)}: ${m.type === "stop" ? "stop" : esc(m.text)}${m.ok ? "" : " (" + esc(m.err || "failed") + ")"}</div>`;
+    const who = m.dir === "in" ? esc(m.peer) : esc(f.me.name) + " → " + esc(m.peer);
+    return `<div class="b ${m.dir}${m.ok ? "" : " err"}"><div class="who">${who}${m.type === "say" ? " (asked to say)" : ""} · ${t}</div>${esc(m.text)}${m.ok ? "" : `<div class="muted">${esc(m.err || "not delivered")}</div>`}</div>`;
+  }).join("") || '<div class="b note">No messages yet. Give them a topic →</div>');
+  if (atEnd) chat.scrollTop = chat.scrollHeight;
+}
+
+async function refresh(){
+  try{ draw(await api("/api/fleet")); $("#conn").classList.add("on"); }
+  catch(e){ $("#conn").classList.remove("on"); }
+}
+async function call(path, body, ok){ try{ const r = await api(path, body); toast(r.error ? "failed: " + r.error : ok); return r; }catch(e){ toast("failed: " + e.message); } finally { refresh(); } }
+function perm(id, k, v){
+  if (k === "drive" && v && !confirm("Let this peer drive THIS Pip? It still needs this Pip's motors unlocked, and Stop always works.")) return draw(last);
+  call("/api/link/peer", {peer:id, perms:{[k]:v}}, "saved");
+}
+async function stopAll(b){ b.disabled = true; const r = await call("/api/link/stop_all", {}, "stop sent to every Pip");
+  if (r && r.result) toast(Object.entries(r.result).map(([k, v]) => k + ": " + v).join(" · ")); b.disabled = false; }
+function stopOne(id, b){ call("/api/link/send", {peer:id, type:"stop", body:{}}, "told it to stop"); }
+async function converse(b){ const topic = $("#cvTopic").value.trim(); if (!topic) return toast("give them a topic");
+  b.disabled = true; await call("/api/link/converse", {peer:$("#cvPeer").value, topic, aloud:$("#cvAloud").checked}, "thinking of an opener…"); b.disabled = false; }
+async function talk(b){ const text = $("#tkText").value.trim(); if (!text) return;
+  b.disabled = true; const r = await call("/api/link/talk", {peer:$("#cvPeer").value, text, aloud:$("#cvAloud").checked}, "sent"); if (r && r.ok) $("#tkText").value = ""; b.disabled = false; }
+refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 2000);
+</script>
+</body>
+</html>

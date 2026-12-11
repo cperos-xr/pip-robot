@@ -149,6 +149,10 @@ dialog img{max-width:90vw;max-height:75vh}
         <div class="row" style="margin-top:8px"><button id="drvLock" onclick="drvToggle()">Unlock motors to drive</button>
           <span id="drvSpeed" class="row" style="flex:1;min-width:150px;flex-wrap:nowrap"><label style="white-space:nowrap">Speed</label><input id="drvMax" type="range" min="50" max="127" value="127" style="flex:1;min-width:60px" oninput="$('#drvMaxN').textContent=this.value"><span id="drvMaxN">127</span></span></div>
         <div id="drvCtl">
+          <div class="row" style="margin-top:8px;gap:6px;flex-wrap:nowrap">
+            <button id="drvRev" style="flex:1" title="Drive with the back as the front (key R). A phone robot looks through its selfie camera." onclick="drvMode({reverse: !drvState.reverse})">Reverse</button>
+            <button id="drvAst" style="flex:1" title="Smart steer: the gyro keeps Pip on course (no drift on carpet); the stick turns at a steady rate" onclick="drvMode({assist: !drvState.assist})">Smart steer</button>
+          </div>
           <div id="pad" class="pad off"><div id="knob" class="knob"></div></div>
           <div class="row drvbtns">
             <button onclick="drv({cmd:'turn',deg:90})">&#8634; 90&deg;</button><button onclick="drv({cmd:'forward',secs:0.6,speed:+$('#drvMax').value})">Fwd</button><button onclick="drv({cmd:'turn',deg:-90})">90&deg; &#8635;</button>
@@ -347,6 +351,16 @@ dialog img{max-width:90vw;max-height:75vh}
       <textarea id="mcText" rows="5" placeholder="Text" style="margin-top:8px"></textarea><input id="mcReply" type="hidden">
       <div class="row" style="margin-top:8px"><button class="pri" onclick="mailSendOwn(this)">Send</button><span class="muted" id="mcInfo"></span></div></details>
     <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Sent and discarded</summary><div id="mailDone"></div></details></div>
+  <div class="card" data-owner-card id="linkCard"><h3>Pip link</h3>
+    <p class="muted" style="margin:0 0 8px">Other Pips on the home network that this Pip talks to. Each one is its own robot (own mind and memories); the switches say what a peer may do <b>here</b>. Manual: link.md. <a href="/fleet" style="color:var(--acc)">All Pips on one page ↗</a></p>
+    <div class="row"><span>This Pip goes by <b id="lkMe">…</b></span><input id="lkName" placeholder="new name" style="flex:1;min-width:120px"><button onclick="lkRename(this)">Rename</button></div>
+    <div id="lkPeers" class="wlist" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><select id="lkTo" style="flex:0 0 auto;width:auto"></select><input id="lkText" placeholder="Say something to it (its brain answers)" style="flex:2;min-width:160px">
+      <label style="white-space:nowrap"><input type="checkbox" id="lkAloud" checked style="width:auto"> out loud</label><button class="pri" onclick="lkTalk(this)">Send</button></div>
+    <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Pair with another Pip</summary>
+      <p class="muted" style="margin:6px 0">Its address on the home network (e.g. 192.168.x.y:8080) and its API token (its data/api_token). The token is used once and not kept: the two Pips make their own link tokens.</p>
+      <div class="row"><input id="lkUrl" placeholder="address" style="flex:1;min-width:150px"><input id="lkTok" type="password" placeholder="its API token" autocomplete="off" style="flex:1;min-width:150px"><button onclick="lkPair(this)">Pair</button></div></details>
+    <details style="margin-top:10px" open><summary class="muted" style="cursor:pointer">Messages</summary><div id="lkLog" class="wlist" style="font-size:13px"></div></details></div>
   <div class="card" data-owner-card id="wifiCard"><h3>Wi-Fi</h3>
     <p class="muted" id="wifiNow" style="margin:0 0 8px">…</p>
     <div id="wifiSaved" class="wlist"></div>
@@ -451,6 +465,26 @@ async function scrStop(){ $("#scrAsk").classList.remove("on"); for(let i=0;i<3;i
 function scrPoll(){ if(scrTimer) return; const tick = async()=>{ try{ scrState = (await apiT("/api/scripts?status=1", undefined, 3000)).state || {busy:false}; scrDraw(); }catch(e){}
     if(scrState.busy){ scrTimer = setTimeout(tick, 900); } else { scrTimer = null; loadScripts(); } };
   scrTimer = setTimeout(tick, 300); }
+// ---- Pip link (robotd/piplink.py): peers, what they may do here, talk, pair
+async function loadLink(){ try{ const k = await api("/api/link"); $("#lkMe").textContent = k.me.name;
+  const ago = s => s==null ? "never" : s < 60 ? s+" s ago" : Math.round(s/60)+" min ago";
+  setHTML("#lkPeers", k.peers.map(p=>{ const st = p.status||{}, b = st.battery||{}, pm = p.perms;
+    return `<div><span><b>${esc(p.name)}</b> <span class="badge ${p.online?"ok":""}">${p.online?"online":"offline"}</span>
+      <span class="muted">${b.pct!=null?b.pct+"% · ":""}${st.mood?esc(st.mood)+" · ":""}${st.driving?"driving · ":""}seen ${ago(p.seen_s_ago)}${p.rtt_ms!=null?" · "+p.rtt_ms+" ms":""}${p.err?" · "+esc(p.err):""}</span></span>
+      <span style="white-space:nowrap"><label><input type="checkbox" style="width:auto" ${pm.talk?"checked":""} data-p="${esc(p.id)}" onchange="lkPerm(this,'talk')"> may talk</label>
+      <label><input type="checkbox" style="width:auto" ${pm.drive?"checked":""} data-p="${esc(p.id)}" onchange="lkPerm(this,'drive')"> may drive me</label>
+      <button data-p="${esc(p.id)}" onclick="lkSend(this,'stop')">Stop it</button> <button class="red" data-p="${esc(p.id)}" data-n="${esc(p.name)}" onclick="lkForget(this)">Forget</button></span></div>`; }).join("") || "<div class=muted>no peers yet: pair with another Pip below</div>");
+  const sel = $("#lkTo"), cur = sel.value; setHTML(sel, k.peers.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")); if(cur) sel.value = cur;
+  setHTML("#lkLog", k.log.slice().reverse().slice(0,25).map(m=>`<div><span>${m.dir==="in"?"⬅ "+esc(m.peer):"➡ "+esc(m.peer)} <span class="muted">${esc(m.type)}${m.n>1?" ×"+m.n:""}</span> ${esc(m.text)}${m.ok?"":` <span class="badge">${esc(m.err||"failed")}</span>`}</span><span class="muted">${new Date(m.t*1000).toLocaleTimeString()}</span></div>`).join("") || "<div class=muted>nothing yet</div>");
+  }catch(e){} }
+async function lkCall(path, body, okMsg){ try{ const r = await api(path, body); toast(r.error ? "failed: "+r.error : okMsg); }catch(e){ toast("failed: "+e.message) } loadLink(); }
+function lkPerm(c, k){ lkCall("/api/link/peer", {peer:c.dataset.p, perms:{[k]:c.checked}}, "saved"); }
+function lkSend(b, type){ lkCall("/api/link/send", {peer:b.dataset.p, type, body:{}}, type==="stop" ? "told it to stop" : "sent"); }
+function lkForget(b){ if(confirm(`Unpair from ${b.dataset.n}? Both Pips forget the link.`)) lkCall("/api/link/forget", {peer:b.dataset.p}, "unpaired"); }
+function lkRename(b){ const n = $("#lkName").value.trim(); if(n) lkCall("/api/link/name", {name:n}, "renamed").then(()=>$("#lkName").value=""); }
+function lkTalk(b){ const t = $("#lkText").value.trim(); if(!t) return; lkCall("/api/link/talk", {peer:$("#lkTo").value, text:t, aloud:$("#lkAloud").checked}, "sent").then(()=>$("#lkText").value=""); }
+function lkPair(b){ lkCall("/api/link/pair", {url:$("#lkUrl").value.trim(), token:$("#lkTok").value.trim()}, "paired").then(()=>$("#lkTok").value=""); }
+setInterval(()=>{ if(!document.hidden && $("#linkCard") && $("#linkCard").offsetParent) loadLink(); }, 3000);
 // ---- Wi-Fi (robotd/wifi.py): saved networks; adding one never switches away from the current one
 async function loadWifi(){ try{ const w = await api("/api/wifi/networks");
   $("#wifiNow").innerHTML = w.ssid ? `Connected to <b>${esc(w.ssid)}</b> · ${esc(w.ip)}${w.signal!=null?" · "+w.signal+" dBm":""}${w.freq?" · "+(w.freq>4000?"5":"2.4")+" GHz":""}${w.note?" · "+esc(w.note):""}` : `Not connected${w.note?" · "+esc(w.note):""}`;
@@ -863,6 +897,7 @@ async function refresh(){
     if(tab==="settings"){
       loadSettings();
       if(role==="owner") loadWifi();
+      if(role==="owner") loadLink();
       if(role==="owner") loadMail();
       const w = await api("/api/whoami");
       $("#who").textContent = `Signed in as ${w.role}. Owner password ${w.has_password?"is set":"is NOT set yet (pairing via the robot screen works anyway)"}.`;
@@ -918,11 +953,14 @@ async function loadDrive(){ try{ drvState = await api("/api/drive");
   $("#drvLock").textContent = drvState.motors_enabled ? "Lock motors" : "Unlock motors to drive";
   $("#drvLock").className = drvState.motors_enabled ? "red" : "pri";
   $("#pad").classList.toggle("off", !drvState.motors_enabled);
+  $("#drvRev").className = drvState.reverse ? "pri" : ""; $("#drvRev").innerHTML = drvState.reverse ? "&#8634; Reverse ON" : "Reverse";
+  $("#drvAst").className = drvState.assist ? "pri" : ""; $("#drvAst").textContent = drvState.assist ? "Smart steer ON" : "Smart steer";
   $("#drvInfo").textContent = !drvState.wheels ? "Run Body > Tests > Wheel setup first." :
     (drvState.motors_enabled ? `Motors unlocked (cap ${drvState.motor_max}/127).` : "Motors locked.") +
     (drvState.busy ? " Driving: " + drvState.step : (drvState.log && drvState.log.length ? " Last: " + drvState.log[drvState.log.length-1] : "")) +
     (drvState.error ? " Error: " + drvState.error : "") + (drvState.motors_enabled ? " Unplug the motor battery when you are done." : ""); }catch(e){} }
 async function drvToggle(){ await act("/api/motors/settings", {enabled: !drvState.motors_enabled}, drvState.motors_enabled ? "motors locked" : "motors unlocked"); loadDrive(); }
+async function drvMode(b){ const r = await api("/api/drive/mode", b).catch(e=>({error:e.message})); toast(r.error || r.msg || "ok"); loadDrive(); }
 async function drv(b){ const r = await api("/api/drive", b).catch(e=>({error:e.message})); toast(r.error || r.msg || "ok"); setTimeout(loadDrive, 300); }
 function drvSend(){ api("/api/drive/rc", {x: rcX, y: rcY, max: +$("#drvMax").value}).then(r=>{ if(r && r.error){ toast(r.error); rcEnd(); } }).catch(()=>{}); }
 function rcGo(){ if(!rcTimer){ drvSend(); rcTimer = setInterval(drvSend, 120); } }
@@ -938,7 +976,8 @@ $("#pad").addEventListener("pointermove", e=>{ if(rcTimer) padMove(e); });
 const DRV_KEYS = {ArrowUp:[0,1], w:[0,1], ArrowDown:[0,-1], s:[0,-1], ArrowLeft:[-1,0], a:[-1,0], ArrowRight:[1,0], d:[1,0]};
 function keysToRc(){ let x = 0, y = 0; drvKeys.forEach(k=>{ x += DRV_KEYS[k][0]; y += DRV_KEYS[k][1]; });
   if(!x && !y){ if(rcTimer) rcEnd(); return; } rcX = x * (y ? 0.5 : 0.8); rcY = y; knob(rcX, rcY); rcGo(); }
-document.addEventListener("keydown", e=>{ if(tab !== "live" || !drvState.motors_enabled || !(e.key in DRV_KEYS) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+document.addEventListener("keydown", e=>{ if(tab === "live" && drvState.motors_enabled && (e.key === "r" || e.key === "R") && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ drvMode({reverse: !drvState.reverse}); return; }
+  if(tab !== "live" || !drvState.motors_enabled || !(e.key in DRV_KEYS) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   e.preventDefault(); if(!drvKeys.has(e.key)){ drvKeys.add(e.key); keysToRc(); } });
 document.addEventListener("keyup", e=>{ if(drvKeys.delete(e.key)) keysToRc(); });
 window.addEventListener("blur", ()=>{ drvKeys.clear(); if(rcTimer) rcEnd(); });

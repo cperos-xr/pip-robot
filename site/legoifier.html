@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='%23d6302b'/%3E%3Crect x='3' y='53' width='58' height='8' rx='4' fill='%23a3211d'/%3E%3Cg fill='%23ef4a43' stroke='%23a3211d' stroke-width='2.5'%3E%3Ccircle cx='21' cy='21' r='9'/%3E%3Ccircle cx='43' cy='21' r='9'/%3E%3Ccircle cx='21' cy='42' r='9'/%3E%3Ccircle cx='43' cy='42' r='9'/%3E%3C/g%3E%3Cg fill='%23ff8a84'%3E%3Ccircle cx='18' cy='18' r='2.6'/%3E%3Ccircle cx='40' cy='18' r='2.6'/%3E%3Ccircle cx='18' cy='39' r='2.6'/%3E%3Ccircle cx='40' cy='39' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
-  <title>LEGO-ifier</title>
+  <title>LEGO workshop: LEGO-ifier</title>
   <meta name="description" content="Make 3D-printed stud plates and hole plates for Pip's 8 mm grid, in LEGO sizes: download the STL, or get the exact Fusion 360 values. Calibrate first, then mount a board with bolts or hot glue.">
   <style>
     :root { --ink:#203344; --muted:#667783; --blue:#187fbe; --blue2:#0c6aa4; --line:#d9e1e6; --paper:#f4f6f8; --white:#fff; --panel:#edf0f2; --ok:#168268; --amber:#a96b1a; }
@@ -34,7 +34,7 @@
     .field select{width:100%;height:38px;border:1px solid #cdd8df;border-radius:7px;background:#fff;padding:0 8px;font:inherit;font-size:14px;font-weight:650;color:#243747}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio .field{margin-bottom:6px}.trio .field input{font-size:15px;padding:5px 30px 5px 9px;height:38px}.trio .unit{right:8px}.holegroup .pair .field{margin-bottom:8px}
     .linkbtn{border:0;background:none;color:var(--blue);font:inherit;font-size:12px;font-weight:650;cursor:pointer;padding:0;text-decoration:underline}
     .legend .shole{width:11px;height:11px;border:2px solid #496f81;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#b4582f 2px 3.4px,transparent 3.4px)}.preview-pane svg:focus{outline:2px solid #2588c566;outline-offset:-2px}
-    .calib{margin-bottom:17px;padding:20px 23px;border-color:#efd59c;background:#fffbf1}.calib .stepshead h2{font-size:18px}.calib .overline{color:#9a6a12}.calib .stepnum{background:#fbecc8;color:#8a5c08}.calib .step{background:#fff;border-color:#f1e2bd;min-height:0}.calib-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pick{margin-top:14px;padding:14px 16px;border:1px solid #f1e2bd;border-radius:10px;background:#fff}.pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pick-head strong{font-size:14px}.pick-head label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.pick-head select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #d9cfb4;border-radius:7px;background:#fffdf7;color:inherit}.pick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickbtn{font:inherit;cursor:pointer;border:1.5px solid #ecdcb4;background:#fffcf3;border-radius:9px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit}.pickbtn:hover{border-color:#c9973a}.pickbtn.active{border-color:#a3690d;background:#fbecc8;box-shadow:0 0 0 2px #a3690d33}.pips{display:flex;gap:3px;height:9px}.pips i{width:8px;height:8px;border-radius:50%;background:#8a5c08}.pickbtn b{font-size:15px;font-variant-numeric:tabular-nums}.pickbtn small{font-size:11px;color:var(--muted)}.pick-note{margin:10px 0 0;font-size:12.5px;color:#5d5340;line-height:1.55}.pick-note b{color:#7a4f06}.calib-actions .primary,.calib-actions .secondary{width:auto;padding:11px 16px}.calib-actions .primary{background:#a3690d}.calib-actions .primary:hover{background:#86560a}
+    .calib{margin-bottom:17px;padding:20px 23px;border-color:#efd59c;background:#fffbf1}.calib .stepshead h2{font-size:18px}.calib .overline{color:#9a6a12}.calib .stepnum{background:#fbecc8;color:#8a5c08}.calib .step{background:#fff;border-color:#f1e2bd;min-height:0}.calib-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.pick{margin-top:14px;padding:14px 16px;border:1px solid #f1e2bd;border-radius:10px;background:#fff}.pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pick-head strong{font-size:14px}.pick-head label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.pick-head select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #d9cfb4;border-radius:7px;background:#fffdf7;color:inherit}.pick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pickbtn{font:inherit;cursor:pointer;border:1.5px solid #ecdcb4;background:#fffcf3;border-radius:9px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit}.pickbtn:hover{border-color:#c9973a}.pickbtn.active{border-color:#a3690d;background:#fbecc8;box-shadow:0 0 0 2px #a3690d33}.pips{display:flex;gap:3px;height:9px}.pips i{width:8px;height:8px;border-radius:50%;background:#8a5c08}.pickbtn b{font-size:15px;font-variant-numeric:tabular-nums}.pickbtn small{font-size:11px;color:var(--muted)}.pick-note{margin:10px 0 0;font-size:12.5px;color:#5d5340;line-height:1.55}.pick-note b{color:#7a4f06}.orient{display:grid;grid-template-columns:1fr 1fr;gap:8px}.orient button{font:inherit;cursor:pointer;text-align:left;border:1.5px solid #ecdcb4;background:#fffcf3;border-radius:9px;padding:10px 12px;color:inherit;display:flex;flex-direction:column;gap:3px}.orient button:hover{border-color:#c9973a}.orient button.on{border-color:#a3690d;background:#fbecc8;box-shadow:0 0 0 2px #a3690d33}.orient b{font-size:14px}.orient small{font-size:11.5px;color:var(--muted);line-height:1.4}body:not(.cal-stand) .only-stand{display:none}body.cal-stand .only-flat{display:none}.calib-actions .primary,.calib-actions .secondary{width:auto;padding:11px 16px}.calib-actions .primary{background:#a3690d}.calib-actions .primary:hover{background:#86560a}
     .mount-figure{margin:4px 0 16px;border:1px solid #e0e6eb;border-radius:10px;background:#fff;overflow:hidden}.mount-figure img{display:block;width:100%;height:auto}.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.methods .step{min-height:0}.methods .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:2px 8px;margin-bottom:7px;background:#e6f2f8;color:#147aaa}.methods .tag.quick{background:#e8f2ef;color:#23715e}.methods .tag.extra{background:#f0eef7;color:#5b4e8a}
     .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:17px}.mode{display:flex;align-items:center;gap:13px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 15px;color:inherit;box-shadow:0 4px 14px #2040560a}.mode:hover{border-color:#9cc3da}.mode.on{border-color:var(--blue);background:#f0f8fc;box-shadow:0 0 0 3px #2588c51f}.mode b{display:block;font-size:15px}.mode small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
     .mico{flex:none;width:40px;height:40px;border-radius:9px;background:#1e607c;display:grid;grid-template-columns:repeat(2,11px);grid-template-rows:repeat(2,11px);align-content:center;justify-content:center;gap:5px}.mico i{display:block;background:#c2e7f6;border-radius:50%}.mico.holes{background:#8ea2ab}.mico.holes i{background:#fff;box-shadow:inset 0 1px 2px #0005}.mode:not(.on) .mico{opacity:.55}
@@ -50,11 +50,18 @@
     @media(max-width:790px){.shell{padding:18px 12px 30px}.layout{grid-template-columns:1fr}.fusion-panel{grid-column:auto}.stepgrid{grid-template-columns:1fr 1fr}.methods{grid-template-columns:1fr}.brand h1{font-size:21px}.offline{display:none}.preview-pane svg{min-height:260px}.info-footer{display:block}.topbar{align-items:flex-start}}
     @media(max-width:510px){.pick-row{gap:5px}.pickbtn b{font-size:13px}.pips i{width:6px;height:6px}.stepgrid{grid-template-columns:1fr}.steps,.calib{padding:18px}.brand p{font-size:11px}.panel-header{padding:16px 16px 0}.inputs{padding:16px}.first-card{padding:12px}.back{padding:7px 10px}}
     @media print{body{background:#fff}.shell{max-width:none;padding:0}.topbar{margin-bottom:10px}.panel{box-shadow:none;break-inside:avoid}.layout{grid-template-columns:260px 1fr 280px;gap:8px}.steps{break-before:page}.swap,.presets,.f-actions,.offline,.back,.stl,.orline,.calib-actions{display:none}.preview-pane svg{min-height:0}}
+    .wtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-8px 0 18px;padding:5px;background:#e3e9ed;border-radius:13px}.wtabs a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;text-decoration:none;color:#3d5363;font-weight:700;font-size:14px;line-height:1.2}.wtabs a:hover{background:#eef3f6}.wtabs a.on{background:#fff;color:#123a52;box-shadow:0 1px 3px #1e3a5026}.wtabs a span{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#cfdbe2;color:#24485e;font-size:12.5px}.wtabs a.on span{background:#1e607c;color:#fff}.wtabs small{display:block;font-weight:600;font-size:11px;color:#8a5c08}@media(max-width:600px){.wtabs a{flex-direction:column;gap:4px;text-align:center;font-size:12px;padding:8px 4px}}
+    body.view-cal .layout,body.view-cal #mount,body.view-cal .fusion-steps,body.view-cal .sizes-bar{display:none}body.view-plates .calib{display:none}.calib-next{display:none}body.view-cal .calib-next{display:flex}.sizes-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 17px;padding:11px 16px;border:1px solid #f1e2bd;border-radius:12px;background:#fffbf1;font-size:13px;color:#5d5340}.sizes-bar b{color:#7a4f06}.sizes-bar a{margin-left:auto;color:#146d9d;font-weight:700;text-decoration:none}
   </style>
 </head>
 <body>
 <div class="shell">
-  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO-ifier</h1><p>Printed stud plates and hole plates for Pip · 8 mm LEGO grid</p></div></div><div class="topright"><a class="back" href="legoify-part.html">LEGO-ify a part you have</a><a class="back" href="index.html">← Pip the robot</a><div class="offline"><b></b> Works completely offline</div></div></header>
+  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO workshop</h1><p>Calibrate once, then make plates for boards or LEGO-ify any part · Pip's 8 mm LEGO grid</p></div></div><div class="topright"><a class="back" href="index.html">← Pip the robot</a><div class="offline"><b></b> Works completely offline</div></div></header>
+  <nav class="wtabs" aria-label="LEGO workshop">
+    <a href="legoifier.html#calibrate" data-v="cal"><span>1</span><div>Calibrate<small>Start here</small></div></a>
+    <a href="legoifier.html#plates" data-v="plates"><span>2</span><div>Plates for boards</div></a>
+    <a href="legoify-part.html" data-v="part"><span>3</span><div>LEGO-ify a part</div></a>
+  </nav>
 
   <nav class="modes" aria-label="What are you making?">
     <button class="mode on" data-mode="stud" type="button" aria-pressed="true"><span class="mico" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>Stud plate</b><small>Studs on top: clicks into Pip's grid and holds a board.</small></span></button>
@@ -70,13 +77,24 @@
       <div class="step"><div class="stepnum">3</div><strong>Tap the dots that fit</strong><p>Count the dots on the tab that fit and tap the same number below. <b><span class="only-stud">Stud</span><span class="only-hole">Hole</span> diameter</b> is set for you, and remembered next time.</p></div>
       <div class="step"><div class="stepnum">4</div><strong>Check with a 2 × 2 plate</strong><p class="only-stud">A LEGO 2 × 2 plate (15.8 mm square, 3.2 mm thick) with four studs: it tests the spacing too. If it fits, every plate you make with these settings will.</p><p class="only-hole">A LEGO 2 × 2 plate (15.8 mm square, 3.2 mm thick) with four holes. Press a 2 × 2 stud plate into it: it tests the spacing too.</p></div>
     </div>
+    <div class="pick orientbox">
+      <div class="pick-head"><strong>Which way will the LEGO surface print?</strong></div>
+      <div class="orient" id="calOrient" role="group" aria-label="Print direction">
+        <button type="button" class="on" data-o="flat" aria-pressed="true"><b>Flat</b><small>Studs or holes face up. Every plate on this page.</small></button>
+        <button type="button" data-o="stand" aria-pressed="false"><b>Standing</b><small>Studs or holes face sideways: a part printed on its side.</small></button>
+      </div>
+      <p class="pick-note only-stand">A hole printed standing comes out a little oval (the top of the circle sags), and a sideways stud is not quite round either, so they need their own size. This strip prints the tabs standing on their edge. Calibrate it once: <b>LEGO-ify a part</b> uses your standing size by itself for any face that prints sideways, and your flat size for faces that print facing up. Often the <b>bigger</b> strip suits standing holes.</p>
+    </div>
     <div class="pick" id="pick">
       <div class="pick-head"><strong>Which tab fit? Tap its dots</strong><label for="calStrip">Strip I printed <select id="calStrip"></select></label></div>
       <div class="pick-row" id="pickRow"></div>
       <p class="pick-note" id="pickNote"></p>
     </div>
-    <div class="calib-actions"><button class="primary" id="dlCal" type="button">Download calibration strip (STL)</button><button class="secondary" id="dlTest" type="button">Download 2 × 2 test plate (STL)</button></div>
+    <div class="calib-actions"><button class="primary" id="dlCal" type="button">Download calibration strip (STL)</button><button class="secondary only-flat" id="dlTest" type="button">Download 2 × 2 test plate (STL)</button></div>
+    <div class="calib-actions calib-next"><a class="primary" href="#plates" style="text-decoration:none">Next: make a plate for a board →</a><a class="secondary" href="legoify-part.html" style="text-decoration:none">or LEGO-ify a part →</a></div>
   </section>
+
+  <div class="sizes-bar" id="sizesBar"></div>
 
   <main class="layout">
     <section class="panel" aria-labelledby="size-title">
@@ -112,8 +130,8 @@
             <div class="field"><label for="spanX">Hole spacing X <span class="hint">centre to centre ↔</span></label><div class="fieldrow"><input id="spanX" type="number" min="0" max="3000" step="0.05" inputmode="decimal" placeholder="e.g. 20.75"><span class="unit">mm</span></div></div>
             <div class="field"><label for="spanY">Hole spacing Y <span class="hint">centre to centre ↕</span></label><div class="fieldrow"><input id="spanY" type="number" min="0" max="3000" step="0.05" inputmode="decimal" placeholder="e.g. 17.25"><span class="unit">mm</span></div></div>
           </div>
-          <div class="hg-actions"><button class="mini" id="addSpaced" type="button">＋ 4 holes at this spacing, centred</button><button class="mini" id="centreHoles" type="button" hidden>Centre holes on plate</button></div>
-          <p class="helper">Measure the distance between hole centres on your board and type it here: the holes are placed centred on the plate, so you never need the board's edge or the LEGO size. With holes already placed, editing a spacing resizes the pattern around its centre.</p>
+          <div class="hg-actions"><button class="mini" id="addSpaced" type="button">＋ 4 holes at this spacing, centred</button><button class="mini" id="addSpaced2" type="button">＋ 2 holes at this spacing</button><button class="mini" id="centreHoles" type="button" hidden>Centre holes on plate</button></div>
+          <p class="helper">Measure the distance between hole centres on your board and type it here: the holes are placed centred on the plate. A board with only <b>2 holes</b>? Fill in just X (side by side), just Y (one above the other), or both (corner to corner) and use <b>＋ 2 holes</b>, so you never need the board's edge or the LEGO size. With holes already placed, editing a spacing resizes the pattern around its centre.</p>
           <div class="pair">
             <div class="field" data-hl="bscrew"><label for="bSize">Screw</label><select id="bSize"><option value="M2">M2</option><option value="M2.5">M2.5</option><option value="M3" selected>M3</option><option value="M4">M4</option><option value="custom">Custom</option></select></div>
             <div class="field" data-hl="bscrew"><label for="bHead">Head</label><select id="bHead"><option value="button" selected>Button head</option><option value="socket">Socket cap</option><option value="pan">Pan head</option></select></div>
@@ -208,7 +226,7 @@
     </div>
   </section>
 
-  <section class="panel steps" aria-labelledby="steps-title">
+  <section class="panel steps fusion-steps" aria-labelledby="steps-title">
     <div class="stepshead"><div><div class="overline">Building it in Fusion 360 instead</div><h2 id="steps-title">Do exactly this in Fusion</h2></div></div>
     <div class="stepgrid">
       <div class="step"><div class="stepnum">1</div><strong>Sketch your plate</strong><p>Draw the rectangle at <b id="stepPlate">23 × 18 mm</b> and extrude it <b id="stepThick">3.00 mm</b>.</p></div>
@@ -464,6 +482,43 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
   }
   return m.T;
 }
+// Standing strips: the same five tabs, printed standing up, so the stud or hole points sideways like the LEGO face of
+// a part printed on its side (a hole whose axis lies along the bed comes out oval, so it needs its own size). Each
+// tab is built flat, then turned up onto its edge: (x, y, z) -> (x, z, 12 - y), a rotation, so the faces keep their
+// outward side. It stands on the bed on a 12 mm edge; a flat pad in front carries the dots, a spine joins the pads.
+function standingTab(m, tab, x) { for (const p of tab.T) m.T.push([p[0] + x, p[2], 12 - p[1]]); }
+function standingFrame(m, i, x) {
+  addBox(m, x + 1, -6, 0, x + 11, 0.5, 1.0);                                          // pad, under the tab's foot
+  for (let k = 0; k <= i; k++) addCylinder(m, x + 2 + k * 2.0, -3, 0.8, 1.4, 0.65);    // dots
+}
+function standingMark(m, mark) {
+  addBox(m, 0, -6.6, 0, 4 * 14 + 12, -5.6, 1.0);                                      // spine
+  if (!mark) return;
+  addBox(m, -9, -6.6, 0, 0.5, 0, 1.0);
+  addBox(m, -7.5, -3.6, 0.8, -1.5, -2.4, 1.6);
+  if (mark > 0) addBox(m, -5.1, -6, 0.8, -3.9, 0, 1.6);
+}
+function standingCalibrationModel(d, h, mark) {      // studs pointing sideways: d-0.2 ... d+0.2
+  const m = newMesh();
+  for (let i = 0; i < 5; i++) {
+    const x = i * 14, tab = newMesh();
+    addBox(tab, 0, 0, 0, 12, 12, 3.2);
+    addCylinder(tab, 6, 6, 3.0, 3.2 + h, (d + (i - 2) * 0.1) / 2);
+    standingTab(m, tab, x); standingFrame(m, i, x);
+  }
+  standingMark(m, mark);
+  return m.T;
+}
+function standingHoleCalibrationModel(d, mark) {     // holes with their axis along the bed: d-0.2 ... d+0.2
+  const m = newMesh();
+  for (let i = 0; i < 5; i++) {
+    const x = i * 14, tab = newMesh();
+    addPlate(tab, 12, 12, 3.2, [{ x: 6, y: 6, r: (d + (i - 2) * 0.1) / 2, rp: 0, pd: 0 }]);
+    standingTab(m, tab, x); standingFrame(m, i, x);
+  }
+  standingMark(m, mark);
+  return m.T;
+}
 /* GEOMETRY END */
 
 (function(){
@@ -564,6 +619,7 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     else{tn.textContent='Not a LEGO height: use steps of 3.2 mm (the − + buttons).';tn.classList.add('bad');}
   }
   function refresh(){
+    if(typeof renderSizesBar==='function'&&$('sizesBar'))try{renderSizesBar();}catch(e){}
     current=calc();
     renderPick();
     syncHoleList();
@@ -786,6 +842,12 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bHoles.push({x:r2(cx+a*sx/2),y:r2(cy+b*sy/2)}));
     sel=bHoles.length-4;fitThickness();refresh();
   });
+  $('addSpaced2').addEventListener('click',()=>{   // 2-hole boards: in a row (X), in a column (Y), or corner to corner (both)
+    const sx=Math.max(0,Number($('spanX').value)||0),sy=Math.max(0,Number($('spanY').value)||0),cx=plateW()/2,cy=plateL()/2;
+    if(!(sx>0||sy>0)){$('spanX').focus();return;}
+    [[-1,-1],[1,1]].forEach(([a,b])=>bHoles.push({x:r2(cx+a*sx/2),y:r2(cy+b*sy/2)}));
+    sel=bHoles.length-2;fitThickness();refresh();
+  });
   function addHoleAt(x,y){bHoles.push({x:r2(x),y:r2(y)});sel=bHoles.length-1;fitThickness();refresh();}
   function removeHole(i){bHoles.splice(i,1);sel=-1;refresh();}
   function nudge(dx,dy,step){const h=bHoles[sel];if(!h)return;h.x=r2(h.x+dx*step);h.y=r2(h.y+dy*step);refresh();}
@@ -884,14 +946,29 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     CS.innerHTML=Object.entries(CAL[mode].strips).map(([k,s])=>`<option value="${k}">${NAMES[k][0]} · ${fmt(s.c-0.2)}–${fmt(s.c+0.2)} mm (${s.mark>0?'+ mark':s.mark<0?'− mark':'no mark'})</option>`).join('');
     CS.value=stripOf[mode];
   }
+  // standing sizes (studs / holes printed sideways) are kept apart from the flat ones: plates here always print flat,
+  // LEGO-ify a part reads them from 'legoifier-standing' for faces that print sideways
+  let calO='flat',stand={};
+  try{stand=JSON.parse(localStorage.getItem('legoifier-standing')||'{}')||{};}catch(e){}
+  const standVal=()=>Number(stand[mode])>0?Number(stand[mode]):NaN;
+  $('calOrient').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calO=b.dataset.o;
+    $('calOrient').querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
+    document.body.classList.toggle('cal-stand',calO==='stand');renderPick();});
   function renderPick(){
-    const cal=CAL[mode],st=strip(),d=read(DIA());let hit=0;
+    const cal=CAL[mode],st=strip(),d=calO==='stand'?standVal():read(DIA());let hit=0;
     $('pickRow').innerHTML=[1,2,3,4,5].map(n=>{const v=tabSize(st,n),on=Math.abs(v-d)<0.001;if(on)hit=n;
       return `<button class="pickbtn${on?' active':''}" type="button" data-dots="${n}" aria-pressed="${on}"><span class="pips">${'<i></i>'.repeat(n)}</span><b>${fmt(v)}</b><small>${n} dot${n>1?'s':''}</small></button>`;}).join('');
+    if(calO==='stand'){
+      $('pickNote').innerHTML=(d>0?`Standing ${cal.what.toLowerCase()} size is <b>${fmt(d)} mm</b>${hit?` (${hit} dot${hit>1?'s':''} on the ${NAMES[stripOf[mode]][1]} strip)`:''}, saved for <a href="legoify-part.html">LEGO-ify a part</a>. `:`No standing ${cal.what.toLowerCase()} size yet: print the standing strip and tap the dots that fit. `)+
+        `All too tight? Print the <b>bigger</b> strip. All too loose? The <b>smaller</b> one.`;
+      return;
+    }
     $('pickNote').innerHTML=(hit?`${cal.what} diameter is <b>${fmt(d)} mm</b> (${hit} dot${hit>1?'s':''} on the ${NAMES[stripOf[mode]][1]} strip). Next: print the 2 × 2 test plate to check the spacing. `:'')+
       `All too tight? Print the <b>bigger</b> strip. All too loose? The <b>smaller</b> one. Between two tabs? Type the size in between (like ${cal.example}) in ${cal.what} diameter.`;
   }
-  $('pickRow').addEventListener('click',e=>{const b=e.target.closest('.pickbtn');if(!b)return;DIA().value=fmt(tabSize(strip(),Number(b.dataset.dots)));refresh();});
+  $('pickRow').addEventListener('click',e=>{const b=e.target.closest('.pickbtn');if(!b)return;const v=tabSize(strip(),Number(b.dataset.dots));
+    if(calO==='stand'){stand[mode]=v;try{localStorage.setItem('legoifier-standing',JSON.stringify(stand));}catch(e){}renderPick();return;}
+    DIA().value=fmt(v);refresh();});
   CS.addEventListener('change',()=>{stripOf[mode]=CS.value;try{localStorage.setItem(CAL[mode].store,CS.value);}catch(e){}renderPick();});
   function save(T,name){
     const blob=new Blob([toSTL(T,name)],{type:'model/stl'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -907,9 +984,9 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     }catch(e){const w=$('warning');w.textContent=e.message;w.classList.add('show');}
   });
   $('dlCal').addEventListener('click',()=>{
-    const st=strip(),name=`pip-${mode}-calibration-${fmt(st.c-0.2)}-to-${fmt(st.c+0.2)}mm.stl`;
-    if(isHole())save(holeCalibrationModel(st.c,st.mark),name);
-    else{const h=read(H);if(h>0)save(calibrationModel(st.c,h,st.mark),name);}
+    const st=strip(),up=calO==='stand',name=`pip-${mode}-calibration${up?'-standing':''}-${fmt(st.c-0.2)}-to-${fmt(st.c+0.2)}mm.stl`;
+    if(isHole())save(up?standingHoleCalibrationModel(st.c,st.mark):holeCalibrationModel(st.c,st.mark),name);
+    else{const h=read(H);if(h>0)save(up?standingCalibrationModel(st.c,h,st.mark):calibrationModel(st.c,h,st.mark),name);}
   });
   $('dlTest').addEventListener('click',()=>{   // a LEGO 2 x 2 plate: 16 mm minus the edge gap, one plate thick
     const d=read(DIA()),h=read(H),g=read(GAP)>=0&&read(GAP)<=1?read(GAP):0.1,s=16-2*g;if(!(d>0&&d<8))return;
@@ -953,7 +1030,24 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
     document.querySelectorAll('.mode').forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     fillStrips();refresh();
   }
-  document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);try{history.replaceState(null,'',isHole()?'#holes':location.pathname+location.search);}catch(e){}}));
+  // the workshop tabs: 1 Calibrate and 2 Plates live on this page (#calibrate / #plates, + "-holes" for hole mode)
+  let wsView='plates';
+  const viewHash=()=>wsView==='cal'?'#calibrate'+(isHole()?'-holes':''):(isHole()?'#holes':'#plates');
+  function setView(v){
+    wsView=v==='cal'?'cal':'plates';document.body.classList.toggle('view-cal',wsView==='cal');document.body.classList.toggle('view-plates',wsView!=='cal');
+    document.querySelectorAll('.wtabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===wsView));
+    renderSizesBar();
+  }
+  function renderSizesBar(){
+    let st={};try{st=JSON.parse(localStorage.getItem('legoifier-standing')||'{}')||{};}catch(e){}
+    const sd=n=>Number(n)>0?fmt(Number(n))+' mm':'not set';
+    $('sizesBar').innerHTML=`Your sizes: stud <b>${fmt(read(D))} mm</b> · hole <b>${fmt(read(GD))} mm</b> · standing stud <b>${sd(st.stud)}</b> · standing hole <b>${sd(st.hole)}</b><a href="#calibrate">Calibrate again →</a>`;
+  }
+  function viewFromHash(){const h=location.hash;
+    if(h.startsWith('#calibrate')){if((h==='#calibrate-holes')!==isHole())setMode(h==='#calibrate-holes'?'hole':'stud');setView('cal');window.scrollTo(0,0);}
+    else if(h==='#plates'||h==='#holes'||h==='#studs'){if(h==='#holes'&&!isHole())setMode('hole');setView('plates');window.scrollTo(0,0);}}
+  window.addEventListener('hashchange',viewFromHash);
+  document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);try{history.replaceState(null,'',location.pathname+location.search+viewHash());}catch(e){}}));
   function setSizeMode(sm){
     if(sm===sizeMode)return;
     if(sm==='mm'){if(current&&current.valid){W.value=short(current.w);L.value=short(current.l);}}
@@ -994,8 +1088,12 @@ function holeCalibrationModel(d, mark) {  // five snap-off tabs, each one LEGO p
       if(has(SS,s.ssize))SS.value=s.ssize;if(s.shd!=null)SD.value=s.shd;
     }
   }catch(e){}
-  if(location.hash==='#holes')mode='hole';else if(location.hash==='#studs')mode='stud';
+  if(location.hash==='#holes'||location.hash==='#calibrate-holes')mode='hole';else if(location.hash==='#studs'||location.hash==='#calibrate')mode='stud';
+  // first visit (nothing calibrated in this browser yet) opens on 1 Calibrate: every size starts from it. Read before
+  // setMode: its refresh() saves the settings, which would make every visit look like a return visit
+  let calibrated=false;try{calibrated=!!localStorage.getItem('legoifier-last');}catch(e){}
   setMode(mode);
+  setView(location.hash.startsWith('#calibrate')?'cal':['#plates','#holes','#studs'].includes(location.hash)?'plates':calibrated?'plates':'cal');
 })();
 </script>
 </body>

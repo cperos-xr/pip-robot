@@ -24,7 +24,7 @@ import time
 from . import browse
 from .battery import CAPACITIES as BATT_CAPS, CHEM as BATT_CHEM, fmt_dur, pack_label
 from .core import ROOT
-from .voice import TTS_LABELS
+from .voice import DEFAULT_TTS, TTS_LABELS
 
 THEMES = ["Original", "Light", "Dark", "Solarized Dark", "Darcula", "Monokai"]
 KIND_CODE = {"choice": "c", "range": "r", "toggle": "t", "action": "a", "info": "i"}
@@ -121,6 +121,11 @@ class Settings:
                 r.cfg.save()
                 r.cyd.send({"t": "cfg", key: conv(val)})
             return f
+
+        def rot180_set(val):                     # choosing it by hand turns "up by gravity" off, or gravity would undo it
+            scr().update(rot180=bool(val), upauto=False)
+            r.cfg.save()
+            r.cyd.send({"t": "cfg", "upauto": False, "rot180": bool(val)})
 
         def web_set(val):
             browse.cfg(r)["search"] = val
@@ -239,9 +244,9 @@ class Settings:
                 Item("sound.output", "Output", "choice", lambda: v()["output"], lambda x: r.voice.set_output(x),
                      [("auto", "Auto"), ("bluetooth", "Bluetooth speaker"), ("cyd", "Screen speaker"), ("pi", "Pi speaker")],
                      text=out_text, note="Auto = the Bluetooth speaker when it is connected, else the screen speaker."),
-                Item("sound.tts", "Voice", "choice", lambda: v().get("tts", "robot"), voice_set("tts"),
+                Item("sound.tts", "Voice", "choice", lambda: v().get("tts", DEFAULT_TTS), voice_set("tts"),
                      [(k, lbl) for k, lbl in TTS_LABELS.items()],
-                     note="Free offline voices. Robot is the original. Test audio plays the chosen one."),
+                     note="Free offline voices. Ember is my own (bright, a bit crackly, the mood in it). Robot is the original. Test audio plays the chosen one."),
                 Item("sound.volume", "Volume", "range", lambda: int(v().get("volume", 8)), voice_set("volume"), lo=0, hi=10),
                 Item("sound.mute", "Mute", "toggle", lambda: bool(v().get("mute")), voice_set("mute")),
                 Item("sound.keep_awake", "Keep speaker awake", "choice", lambda: v().get("keep_awake", "30m"),
@@ -261,7 +266,12 @@ class Settings:
                      lambda x: scr_set("bright")(max(10, int(x) * 25)), lo=1, hi=10),
                 Item("screen.autob", "Auto brightness", "toggle", lambda: bool(scr()["autob"]), scr_set("autob")),
                 Item("screen.theme", "Theme", "choice", lambda: scr()["theme"], scr_set("theme"), list(enumerate(THEMES))),
-                Item("screen.rot180", "Rotate 180", "toggle", lambda: bool(scr()["rot180"]), scr_set("rot180")),
+                Item("screen.upauto", "Up by gravity", "toggle", lambda: bool(scr().get("upauto", True)), scr_set("upauto"),
+                     note="On: the phone's motion sensor decides which way is up, for the face and the camera picture. "
+                          "Off: Rotate 180 below decides."),
+                Item("screen.rot180", "Rotate 180", "toggle", lambda: bool(scr()["rot180"]), rot180_set),
+                Item("screen.orient", "Orientation", "choice", lambda: scr().get("orient", "auto"), scr_set("orient"),
+                     [("auto", "Auto"), ("landscape", "Landscape"), ("portrait", "Portrait")]),
                 Item("screen.invert", "Invert colours", "toggle", lambda: bool(scr()["invert"]), scr_set("invert")),
                 Item("screen.st7789", "Panel driver", "choice", lambda: bool(scr()["st7789"]), scr_set("st7789"),
                      [(False, "ILI9341"), (True, "ST7789")],
@@ -280,7 +290,11 @@ class Settings:
                      lambda x: (vis().__setitem__("gaze_mirror", x), r.cfg.save())),
                 Item("camera.react", "React to smiles + QR", "toggle", lambda: bool(vis().get("reactions")),
                      lambda x: (vis().__setitem__("reactions", x), r.cfg.save())),
-            ]),
+            ] + ([Item("camera.turn", "Turn the picture", "choice", lambda: r.phone.cfg().get("camera_rotate", "auto"),
+                       lambda x: (r.phone.cfg().__setitem__("camera_rotate", x), r.cfg.save(), r.cam.refresh()),
+                       [("auto", "By gravity"), (0, "Never"), (180, "Always 180")],
+                       note="By gravity: the camera picture is turned whenever the phone is upside down for the way it shows "
+                            "the face, so it always comes out upright.")] if getattr(r, "phone", None) else [])),
             ("ai", "AI", [
                 Item("ai.brain", "AI brain", "choice", lambda: r.brain.active()[0], lambda x: r.brain.select(x), brain_opts,
                      note="Only brains that are ready are listed. Claude plan: Claude Code signed in on this computer (claude, "
@@ -352,6 +366,10 @@ class Settings:
                      lambda x: (r.wheelie.cfg().__setitem__("routine", x), r.cfg.save()),
                      [("stay", "Stay"), ("spin", "Spin"), ("spin_both", "Spin both ways"), ("rock", "Rock"), ("dance", "Dance")],
                      note="What it does while it is up on two wheels."),
+                Item("tilt.setup", "Tilt sensor", "action", lambda: None, text=lambda _: "Set up",
+                     run=lambda: threading.Thread(target=r.wheelie.tilt_setup, daemon=True, name="tilt-setup").start(),
+                     note="After moving the motor board's MPU-6050: hold me upright at my balance point, then with the front "
+                          "tipped up; two taps on the screen. Works however the sensor is mounted."),
                 Item("wheelie.practice", "Wheelie practice", "action", lambda: None, text=lambda _: "5 in a row",
                      run=lambda: threading.Thread(target=r.wheelie.practice, args=(5, 20), daemon=True).start(),
                      note="Five wheelies by itself; it tries a changed setting in each and keeps what is steadier. "
@@ -378,7 +396,8 @@ class Settings:
     # ------------------------------------------------------------------ the screen's own values (mirrored)
     def screen_cfg(self):
         c = self.r.cfg.data.setdefault("screen", {})
-        for k, d in (("bright", 180), ("autob", False), ("theme", 0), ("rot180", False), ("invert", False), ("st7789", False)):
+        for k, d in (("bright", 180), ("autob", False), ("theme", 0), ("rot180", False), ("invert", False), ("st7789", False),
+                     ("orient", "auto"), ("upauto", True)):
             c.setdefault(k, d)
         return c
 
@@ -387,10 +406,20 @@ class Settings:
         src = m.get("set") if isinstance(m.get("set"), dict) else m
         c = self.screen_cfg()
         changed = False
-        for k in ("bright", "autob", "theme", "rot180", "invert", "st7789"):
-            if k in src and c.get(k) != src[k]:
-                c[k] = src[k]
-                changed = True
+        back = {}
+        for k in ("bright", "autob", "theme", "rot180", "invert", "st7789", "orient", "upauto"):
+            if k not in src or c.get(k) == src[k]:
+                continue
+            # a browser that has forgotten its own choice (new address, cleared data) says the defaults: keep what the
+            # robot has saved for how the screen is turned, and tell the page, instead of adopting the default
+            defaults = {"rot180": False, "orient": "auto", "upauto": True}
+            if k in defaults and m.get("t") == "hello" and src[k] == defaults[k]:
+                back[k] = c.get(k)
+                continue
+            c[k] = src[k]
+            changed = True
+        if back:
+            self.r.cyd.send({"t": "cfg", **back})
         if changed:
             self.r.cfg.save()
             self.changed()

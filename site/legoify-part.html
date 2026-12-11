@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='%23d6302b'/%3E%3Crect x='3' y='53' width='58' height='8' rx='4' fill='%23a3211d'/%3E%3Cg fill='%23ef4a43' stroke='%23a3211d' stroke-width='2.5'%3E%3Ccircle cx='21' cy='21' r='9'/%3E%3Ccircle cx='43' cy='21' r='9'/%3E%3Ccircle cx='21' cy='42' r='9'/%3E%3Ccircle cx='43' cy='42' r='9'/%3E%3C/g%3E%3Cg fill='%23ff8a84'%3E%3Ccircle cx='18' cy='18' r='2.6'/%3E%3Ccircle cx='40' cy='18' r='2.6'/%3E%3Ccircle cx='18' cy='39' r='2.6'/%3E%3Ccircle cx='40' cy='39' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
-  <title>LEGO-ify a part</title>
+  <title>LEGO workshop: LEGO-ify a part</title>
   <meta name="description" content="Upload a 3D model, click a flat face, and put LEGO studs or LEGO holes on it in Pip's 8 mm grid. Old studs come off, screw holes stay open, and the STL is made in your browser.">
   <style>
     :root{--ink:#203344;--muted:#667783;--blue:#187fbe;--line:#d9e1e6;--paper:#f4f6f8;--hl:#e8590c}
@@ -43,12 +43,18 @@
     .help{position:absolute;left:12px;bottom:12px;font-size:11.5px;color:#5c7280;background:#ffffffcc;border-radius:7px;padding:5px 9px}
     .info-footer{color:#7c8f9a;font-size:11px;margin-top:15px;line-height:1.5}.info-footer a{color:#4d7c97}
     @media(max-width:900px){.shell{padding:16px 12px 30px}.layout{grid-template-columns:1fr}.view{height:70vh;min-height:420px}.side{order:2}}
+    .wtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-6px 0 18px;padding:5px;background:#e3e9ed;border-radius:13px}.wtabs a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;text-decoration:none;color:#3d5363;font-weight:700;font-size:14px;line-height:1.2}.wtabs a:hover{background:#eef3f6}.wtabs a.on{background:#fff;color:#123a52;box-shadow:0 1px 3px #1e3a5026}.wtabs a span{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#cfdbe2;color:#24485e;font-size:12.5px}.wtabs a.on span{background:#1e607c;color:#fff}.wtabs small{display:block;font-weight:600;font-size:11px;color:#8a5c08}@media(max-width:600px){.wtabs a{flex-direction:column;gap:4px;text-align:center;font-size:12px;padding:8px 4px}}
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="shell">
-  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO-ify a part</h1><p>Put Pip's 8 mm LEGO grid on any flat face of a model you already have</p></div></div><div class="topright"><a class="back" href="legoifier.html">Plates from scratch: LEGO-ifier</a><a class="back" href="index.html">← Pip the robot</a></div></header>
+  <header class="topbar"><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>LEGO workshop</h1><p>Calibrate once, then make plates for boards or LEGO-ify any part · Pip's 8 mm LEGO grid</p></div></div><div class="topright"><a class="back" href="index.html">← Pip the robot</a></div></header>
+  <nav class="wtabs" aria-label="LEGO workshop">
+    <a href="legoifier.html#calibrate" data-v="cal"><span>1</span><div>Calibrate<small>Start here</small></div></a>
+    <a href="legoifier.html#plates" data-v="plates"><span>2</span><div>Plates for boards</div></a>
+    <a href="legoify-part.html" data-v="part" class="on" aria-current="page"><span>3</span><div>LEGO-ify a part</div></a>
+  </nav>
 
   <main class="layout">
     <div class="side">
@@ -269,7 +275,8 @@ function pickFace(seed, fresh) {
     $('faceInfo').innerHTML = `Face <b>${f.width.toFixed(1)} × ${f.length.toFixed(1)} mm</b> (its smallest rectangle) · <b>${f.holes.length}</b> hole${f.holes.length === 1 ? '' : 's'} or recess${f.holes.length === 1 ? '' : 'es'} · <b>${f.bosses.length}</b> bump${f.bosses.length === 1 ? '' : 's'} (old studs?)`;
     $('turn').disabled = $('repick').disabled = false;
     ['c3', 'c4', 'c5'].forEach(id => $(id).hidden = false);
-    if (fresh) { $('flatten').checked = f.bosses.length > 0; fitToFace(); status.bolts = []; renderBolts(); }
+    if (fresh) { $('flatten').checked = f.bosses.length > 0; useCalibrated(f); fitToFace(); status.bolts = []; renderBolts(); }
+    $('faceInfo').innerHTML += sizeNote;
     status.showOrig = false; $('showOrig').hidden = false; $('showOrig').classList.remove('on');
     setHint('Set the plate on the left. <b>Orange</b> = the face you picked. Click <b>Show original</b> to compare.');
     schedule();
@@ -300,8 +307,23 @@ function fitToFace() {
   $('nx').value = f.nx; $('ny').value = f.ny; $('pw').value = status.face.width.toFixed(1); $('pl').value = status.face.length.toFixed(1); $('offX').value = 0; $('offY').value = 0; schedule();
 }
 $('fit').onclick = fitToFace;
-// the calibrated sizes from the LEGO-ifier, if this browser has used it
-try { const s = JSON.parse(localStorage.getItem('legoifier-last') || 'null'); if (s) { if (+s.d > 0) $('studD').value = (+s.d).toFixed(2); if (+s.gd > 0) $('holeD').value = (+s.gd).toFixed(2); if (s.gap !== undefined && +s.gap >= 0) $('gap').value = (+s.gap).toFixed(2); } } catch (e) {}
+// the calibrated sizes from the LEGO workshop (tab 1), if this browser has used it. A face that will print standing
+// (its normal lies along the bed, taking the model's Z as up, as slicers do) gets the standing sizes: a sideways hole
+// prints oval, so it needs its own size (owner 2026-12-10).
+const cal = { flat: {}, stand: {} };
+let sizeNote = '';
+try { const s = JSON.parse(localStorage.getItem('legoifier-last') || 'null'); if (s) { if (+s.d > 0) cal.flat.stud = +s.d; if (+s.gd > 0) cal.flat.hole = +s.gd; if (s.gap !== undefined && +s.gap >= 0) $('gap').value = (+s.gap).toFixed(2); } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('legoifier-standing') || '{}') || {}; if (+s.stud > 0) cal.stand.stud = +s.stud; if (+s.hole > 0) cal.stand.hole = +s.hole; } catch (e) {}
+function setSizes(c) { if (c.stud) $('studD').value = c.stud.toFixed(2); if (c.hole) $('holeD').value = c.hole.toFixed(2); }
+setSizes(cal.flat);
+function useCalibrated(f) {
+  const standing = Math.abs(f.n[2]) < 0.5;
+  if (!standing) { setSizes(cal.flat); sizeNote = cal.flat.stud || cal.flat.hole ? ' · prints <b>flat</b>: your flat sizes' : ''; return; }
+  setSizes(cal.flat); setSizes(cal.stand);
+  sizeNote = cal.stand.stud || cal.stand.hole
+    ? ' · prints <b>standing</b> (sideways): your standing sizes'
+    : ' · prints <b>standing</b> (sideways): no standing size yet, so a hole may come out tight. <a href="legoifier.html#calibrate">Calibrate standing</a> (tab 1)';
+}
 
 function opt() {
   return {

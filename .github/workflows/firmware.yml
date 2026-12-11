@@ -24,6 +24,8 @@ jobs:
         run: arduino-cli compile -b esp32:esp32:esp32:PartitionScheme=huge_app --output-dir out/cyd firmware/cyd_dashboard
       - name: RP2040 motor controller (Waveshare RP2040 Zero)
         run: arduino-cli compile -b rp2040:rp2040:waveshare_rp2040_zero --output-dir out/rp2040 firmware/rp2040_motor_usb
+      - name: RP2040 DRV8833 motor board (Pip Mobile)
+        run: arduino-cli compile -b rp2040:rp2040:rpipico --output-dir out/drv8833 firmware/rp2040_drv8833
       - uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ github.sha }}
@@ -31,3 +33,4 @@ jobs:
             out/cyd/cyd_dashboard.ino.bin
             out/cyd/cyd_dashboard.ino.merged.bin
             out/rp2040/rp2040_motor_usb.ino.uf2
+            out/drv8833/rp2040_drv8833.ino.uf2

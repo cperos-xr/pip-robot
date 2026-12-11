@@ -14,6 +14,13 @@ POST /api/drive/rc {"x": -1..1 (+ = right), "y": -1..1 (+ = forward), "max": 0-1
 driving; the wheels stop 0.4 s after the last one (and the motor firmware 0.5 s after that). Driving straight holds
 the heading with the IMU.
 Everything needs motors_enabled (owner only) and is capped by motor_max.
+POST /api/drive/mode {"reverse": bool, "assist": bool} (Pip Mobile, 2026-12-09):
+  reverse: the joystick drives the other way round (the back is the front): forward/back flip, a turn is still the same
+    turn on the screen, and a phone switches to its selfie camera (not mirrored). Joystick only; until robotd restarts.
+  assist ("smart steer", config drive.assist): heading lock. Turning, the stick drives the wheels as usual; once the
+    stick is straight again and the turn has settled, the heading is locked and a loop here (20 Hz, gyro) holds it, so
+    carpet or one dragging wheel cannot pull the robot off course. (A first version steered a target heading all the
+    time: on carpet it overshot and lurched, owner 2026-12-09.)
 """
 import threading
 import time
@@ -25,6 +32,12 @@ COAST = 0.10       # seconds of turning that still happen after the power goes o
 KH = 2.5           # heading hold: power per degree of heading error
 RAMP_UP = 400      # power per second when speeding up (0 -> 100 in 0.25 s) instead of jumping (owner, 2026-11-19:
 RAMP_DOWN = 700    # full throttle at once wears the gears and hubs). Slowing / reversing; obstacle stops stay instant
+# smart steer (assist, heading lock): turn power u (+ = left) = AKP * heading error + integral - AKD * yaw rate
+AKP, AKI, AKD = 1.5, 0.6, 0.06   # power per degree, per degree-second, per deg/s
+AI_MAX = 15.0      # integral limit (power)
+AU_MAX = 0.4       # the correction never exceeds this share of the power cap (the driver stays in charge)
+SETTLE_DPS = 20.0  # after a turn, the heading is locked once the yaw rate is below this...
+SETTLE_S = 0.4     # ...or this long after the stick went straight
 
 
 def wrap(d):
@@ -40,6 +53,10 @@ class Drive:
         self.rc_until, self.rc_on, self.rc_hold = 0.0, False, None
         self._last_out = (None, 0.0)
         self._ramp = [0.0, 0.0, 0.0]                     # wheel powers last sent (left, right) and when
+        self.reverse = False                             # joystick: the back is the front (see the module doc)
+        self._stick = (0.0, 0.0, 0)                      # assist: the last joystick x, y (reverse applied) and cap
+        self._as = None                                  # assist: {"Y": yaw turned, "last", "T": target or None, "i", "t", "st"}
+        self._alock = threading.Lock()                   # rc() and _rc_watch both step the assist loop
         threading.Thread(target=self._rc_watch, daemon=True, name="drive-rc").start()
 
     # ------------------------------------------------------------------ wheels
@@ -294,11 +311,18 @@ class Drive:
         if self.state.get("busy"):
             self.cancel.set()                            # the joystick wins over a running sequence
         x, y = max(-1.0, min(1.0, float(x))), max(-1.0, min(1.0, float(y)))
+        if self.reverse:
+            y = -y                                       # a turn stays the same turn as seen from the new front
         cap = min(int(maxp or self.r.cfg["motor_max"]), self.r.cfg["motor_max"])
         if abs(x) < 0.08 and abs(y) < 0.08:
-            self.rc_on, self.rc_hold = False, None
+            self.rc_on, self.rc_hold, self._as = False, None, None
             self.halt()
             return 0, 0
+        if self.assist():
+            self._stick = (x, y, cap)
+            self.rc_on, self.rc_until = True, time.time() + 0.4
+            L, R = self._assist_step()                   # at once, then 20 times a second in _rc_watch
+            return int(L), int(R)
         L, R = y + x, y - x
         m = max(1.0, abs(L), abs(R))
         L, R = L / m * cap, R / m * cap
@@ -320,17 +344,87 @@ class Drive:
         self.out(L, R, keep=0.3, force=True)
         return int(L), int(R)
 
+    def assist(self):
+        return bool((self.r.cfg.data.get("drive") or {}).get("assist"))
+
+    def set_mode(self, reverse=None, assist=None):
+        """Owner switches (web Live tab): reverse (joystick + camera), assist (smart steer, saved in config)."""
+        if assist is not None:
+            self.r.cfg.data.setdefault("drive", {})["assist"] = bool(assist)
+            self.r.cfg.save()
+            self._as = None
+        if reverse is not None and bool(reverse) != self.reverse:
+            self.reverse = bool(reverse)
+            self._as, self.rc_hold = None, None
+            refresh = getattr(self.r.cam, "refresh", None)   # a phone: selfie camera while reversed
+            if refresh:
+                try:
+                    refresh()
+                except Exception as e:
+                    self.r.log(f"camera switch failed: {e!r}", "warn")
+        self.r.log(f"driving mode: {'reverse' if self.reverse else 'forward'}, smart steer {'on' if self.assist() else 'off'}")
+
+    def _assist_step(self):
+        """Smart steer: one step of the heading loop. The joystick (self._stick) moves a target heading; the gyro
+        keeps the robot on it. Without fresh IMU data it falls back to the plain stick mixing."""
+        with self._alock:
+            return self._assist_step_locked()
+
+    def _assist_step_locked(self):
+        x, y, cap = self._stick
+        imu, now = self.r.imu, time.time()
+        L, R = y + x, y - x                              # the plain stick mixing: always the base
+        m = max(1.0, abs(L), abs(R))
+        L, R = L / m * cap, R / m * cap
+        bump = getattr(self.r, "bump", None)
+        held = bool(bump and bump.blocks(y * cap))
+        if now - imu.last > 0.5 or abs(y) < 0.3:         # no IMU, or mostly spinning: plain driving
+            self._as = None
+            if abs(y) < 0.3:
+                L, R = max(-TURN_MAX, min(TURN_MAX, L)), max(-TURN_MAX, min(TURN_MAX, R))
+        else:
+            a = self._as
+            if a is None:
+                a = self._as = {"Y": 0.0, "last": imu.yaw, "T": 0.0 if abs(x) < 0.08 else None, "i": 0.0, "t": now, "st": now}   # from standing: lock at once
+            dt = max(0.0, min(0.2, now - a["t"]))
+            a["t"] = now
+            a["Y"] += wrap(imu.yaw - a["last"])          # heading turned since the stick went on (no wrap-around)
+            a["last"] = imu.yaw
+            if abs(x) >= 0.08 or held:                   # the driver is turning (or a bump holds the wheels): no lock
+                a["T"], a["i"], a["st"] = None, 0.0, now
+            elif a["T"] is None and (abs(imu.gyro[2]) < SETTLE_DPS or now - a["st"] > SETTLE_S):
+                a["T"] = a["Y"]                          # straight again and settled: lock this heading
+            if a["T"] is not None:
+                err = a["T"] - a["Y"]
+                a["i"] = max(-AI_MAX, min(AI_MAX, a["i"] + AKI * err * dt))
+                lim = AU_MAX * cap
+                u = max(-lim, min(lim, AKP * err + a["i"] - AKD * imu.gyro[2]))
+                L, R = L - u, R + u                      # out() scales both down together past the cap
+        self.out(L, R, keep=0.3, force=True)
+        return L, R
+
     def _rc_watch(self):
         while True:
             time.sleep(0.05)
             if self.rc_on and time.time() > self.rc_until:   # the phone stopped sending: stop the wheels
-                self.rc_on, self.rc_hold = False, None
+                self.rc_on, self.rc_hold, self._as = False, None, None
                 try:
                     self.halt()
                 except Exception:
                     pass
+            elif self.rc_on and self._as is not None and self.assist():
+                try:
+                    self._assist_step()
+                except Exception as e:
+                    self.rc_on = False
+                    self.r.log(f"smart steer stopped: {e!r}", "warn")
+                    try:
+                        self.halt()
+                    except Exception:
+                        pass
 
     def status(self):
-        return {**{k: v for k, v in self.state.items() if k != "t0"}, "rc": self.rc_on,
+        return {**{k: v for k, v in self.state.items() if k != "t0"}, "rc": self.rc_on, "reverse": self.reverse,
+                "assist": self.assist(),
                 "motors_enabled": self.r.cfg["motors_enabled"], "motor_max": self.r.cfg["motor_max"],
                 "yaw": round(self.r.imu.yaw, 1), "wheels": bool((self.r.cfg.data.get("wheels") or {}).get("left"))}
