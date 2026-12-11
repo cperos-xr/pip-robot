@@ -39,7 +39,7 @@ stud must fit them. Printers differ, so measure yours once with the **LEGO works
    size). Press each one in and tap the dots of the one that fits: a firm push, holds upside down, comes out by hand.
    - **Fitting real LEGO and other people's LEGO parts?** Calibrate the studs against a real LEGO brick, then print the
      **2 × 2 test plate** and make sure it snaps on well before you print anything big.
-   - **Parts that print with their LEGO face standing up** (a beam on its side, the phone cradle below)? Switch
+   - **Parts that have to print with their LEGO face standing up** (a beam on its side)? Switch
      **Which way will the LEGO surface print?** to **Standing** and print that strip too. Holes printed sideways come
      out oval; without a standing size you end up sanding, clipping or heat-gunning those parts to make them fit.
 2. **Tab 2, Plates for boards.** Make your frame: a **hole plate** at any size. Mine is 12 × 22 studs (96 × 176 mm).
@@ -59,8 +59,6 @@ Every board sits on a small printed **stud plate** that clicks into the frame.
    for corner to corner). The holes stay exactly that far apart, wherever they sit on the plate.
 3. **Screw the board on**, or for a board with no holes (my RP2040 and DRV8833 boards), **glue it** to a plain stud
    plate (hot glue or CA).
-
-![The INA219 battery monitor on its 4 × 3 stud plate](img/pip-mobile/05-ina219-board.jpg)
 
 My INA219 battery monitor (25.4 mm wide) sits on a 4 × 3 stud plate (31.8 × 23.8 mm) with its four holes.
 
@@ -91,22 +89,25 @@ Android phone you have. Find a phone mount or stand for your phone, LEGO-ify its
 ## Print
 
 The STL files and three ready-made print plates are in [`hardware/pip-mobile`](../hardware/pip-mobile) (and on
-Thingiverse). The plates fit a 220 × 220 mm bed.
+Thingiverse). The plates fit a 220 × 220 mm bed, and every part on them is already turned the way it prints best:
+**studs facing up** (round studs that fit; studs printed facing up come out as perfect circles) and long thin parts
+lying flat. Turn on **normal supports** for plate 1: the motor mounts, the phone cradle and the snuggie stand on
+supports so their studs and plates stay flat.
 
 ![The three print plates](../hardware/pip-mobile/plates/pip_mobile_print_plates.png)
 
 | File | How many | Notes |
 |---|---|---|
 | `pip_mobile_frame_12x22.stl` | 1 | Hole plate, 12 × 22 studs. Make yours any size on tab 2. |
-| `pip_mobile_motor_mount_jga25.stl` | 2 | Cradles one JGA25-370 each, studs on top. Print studs up. |
+| `pip_mobile_motor_mount_jga25.stl` | 2 | Cradles one JGA25-370 each. Print it upside down from the STL (turned 180°) so the studs face up, with normal supports under the arch. |
 | `pip_mobile_front_beam_2x14.stl` | 1 | Bolts across both motor mounts and locks them together. |
 | `pip_mobile_wheel.stl` | 2 | 145 mm, PLA. |
 | `pip_mobile_tire_tpu.stl` | 2 | **TPU, scaled to 98 % in X and Y, 100 % in Z** (the thickness stays). That keeps the tire snug on the wheel. Plate 3 is already scaled. |
 | `pip_mobile_mount_rp2040.stl` | 1 | Stud plate the RP2040 is glued to. |
 | `pip_mobile_mount_drv8833.stl` | 1 | Stud plate the DRV8833 is glued to. |
 | `pip_mobile_mount_ina219.stl` | 1 | 4 × 3 stud plate with the INA219's four holes. |
-| `pip_mobile_phone_cradle_moto_g_power.stl` | 1 | For a moto g power only. Its LEGO face prints standing: use your standing size. |
-| `pip_mobile_phone_snuggie_moto_g_power.stl` | 1 | The bar that holds the phone in the cradle. Drill a hole for your front camera (mine is drilled by hand). |
+| `pip_mobile_phone_cradle_moto_g_power.stl` | 1 | For a moto g power only. Turn it 90° so the studs face up (arms down on the bed) and use normal supports. |
+| `pip_mobile_phone_snuggie_moto_g_power.stl` | 1 | The bar that holds the phone in the cradle. Turn it 90° so the thin plate lies flat (standing up, it snaps along the layer lines), with normal supports. Drill a hole for your front camera (mine is drilled by hand). |
 
 ## Assemble
 
