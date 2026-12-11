@@ -60,7 +60,11 @@ Every board sits on a small printed **stud plate** that clicks into the frame.
 3. **Screw the board on**, or for a board with no holes (my RP2040 and DRV8833 boards), **glue it** to a plain stud
    plate (hot glue or CA).
 
-My INA219 battery monitor (25.4 mm wide) sits on a 4 × 3 stud plate (31.8 × 23.8 mm) with its four holes.
+![Mounting the INA219: board and plate, screws through with nuts on top, screw heads sunk between the studs](img/pip-mobile/05-mount-the-ina219.jpg)
+
+My INA219 battery monitor (25.4 mm wide) sits on a 4 × 3 stud plate (31.8 × 23.8 mm) with its four holes. The board
+goes on the flat side; the screws go in from the stud side, where their heads sit in recesses between the studs, so
+the plate still clicks flat into the frame. Two screws, corner to corner, hold it fine.
 
 ## Step 2: LEGO-ify anything
 
