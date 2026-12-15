@@ -36,7 +36,7 @@ Pip is built from cheap hobby boards on perforated plates and bricks, so every p
 | --- | --- |
 | Orange Pi Zero | The brain. A 32-bit board with 512 MB of memory runs everything. |
 | Cheap Yellow Display | The face: an ESP32 with a 2.8" touchscreen and a tiny speaker output. |
-| RP2040 Zero + L293D board | Eight motor channels. Stops by itself after half a second without commands. |
+| RP2040 Zero + L293D board | Eight motor channels. Stops by itself after half a second without commands. The board is [for sale on Tindie](https://www.tindie.com/products/45338/) as a kit or a bare PCB. |
 | USB webcam | Eyes and ears. |
 | MPU-6050 | Balance. Read 500 times a second during a wheelie. |
 | PIR sensor, INA219 | Notices movement. Watches the battery. |
