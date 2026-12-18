@@ -48,25 +48,29 @@ Every board sits on a printed stud plate that clicks into an 8 mm grid. Make one
 
 ## Pip Mobile 2.0
 
-Any old Android phone can be Pip. The phone is the face, both cameras, the ears, the voice, the motion sensor, the
+Any old Android phone can be Pip, for under $20 in parts. The phone is the face, both cameras, the ears, the voice, the motion sensor, the
 compass and the battery for the electronics; underneath it is only a motor board, two motors and a battery for the
 wheels. Calibrate your LEGO fit first on the LEGO workshop (https://pip.xrtech.dev/legoifier.html: tab 1 Calibrate,
 tab 2 Plates for boards, tab 3 LEGO-ify a part), make the frame and board plates at any size, and LEGO-ify a mount for
 your own phone. Build guide: https://github.com/cperos-xr/pip-robot/blob/main/docs/PIP_MOBILE_BUILD.md
 
-### Pip Mobile shopping list
+### Pip Mobile shopping list: build one for under $20
 
-Prices found 17 Dec 2026; they move with seller and shipping. About $45-55 for board, driver and two motors; about $55-75 with both optional sensors. Not counted: phone, adapter, battery, filament, screws.
+Bring an old phone and two battery cells, and the rest of the robot that drives is $18.60 on AliExpress (sale prices on 18 Dec 2026, before tax and shipping; they change daily). With both optional sensors: $22.33. US shops ship faster: about $45-55 for board, driver and two motors (checked 17 Dec 2026).
 
-- Old Android phone (7+, 64-bit): free, use yours.
-- USB OTG adapter that charges the phone at the same time: varies. https://www.amazon.com/s?k=usb-c+otg+adapter+charging
-- RP2040-Zero, about $4-5: https://www.waveshare.com/product/rp2040-zero.htm
-- DRV8833 motor driver (up to about 10 V), about $5-11: https://www.pololu.com/product/2130
-- JGA25-370 6 V gear motor with encoder, x2, about $17 each: https://abra-electronics.com/electromechanical/motors/gear-motors/metal-gearmotors/jga25-370-series/jga25-370-6v108-e.html
-- Motor battery: a 9 V pack for now, keep it under 10 V.
-- INA219 battery monitor (optional), about $10: https://www.adafruit.com/products/904
-- MPU-6050 tilt sensor (optional), about $3-13: https://www.adafruit.com/product/3886
-- Screws, nuts, zip ties, jumper wires, PLA and TPU filament: use yours.
+| Part | AliExpress | US shop |
+|---|---|---|
+| Old Android phone (7+, 64-bit) | free, use yours | |
+| USB-C OTG adapter | $2.79 https://www.aliexpress.us/item/3256810457459157.html | varies |
+| RP2040-Zero | $2.82 https://www.aliexpress.us/item/3256808861999140.html | $4-5 https://www.waveshare.com/product/rp2040-zero.htm |
+| DRV8833 motor driver (2.7-10 V) | $1.75 https://www.aliexpress.us/item/3256808863783815.html | $5-11 https://www.pololu.com/product/2130 |
+| 2 x JGA25-370 6 V gear motor with encoder | $4.99 each https://www.aliexpress.us/item/3256808329301385.html | $17 each (Abra Electronics) |
+| Two Li-ion cells in series (7.4 V); recycled vape cells OK if not swollen and above 2.5 V; adults only | free | |
+| 2S protection board | $1.26 https://www.aliexpress.us/item/3256807523838188.html | |
+| INA219 battery monitor (optional) | $1.93 https://www.aliexpress.us/item/3256806416814306.html | $10 https://www.adafruit.com/products/904 |
+| MPU-6050 tilt sensor (optional) | $1.80 https://www.aliexpress.us/item/3256804429725315.html | $13 https://www.adafruit.com/product/3886 |
+| Buck converter (only for packs over 10 V) | $0.91 https://www.aliexpress.us/item/3256809954262537.html | |
+| Screws, zip ties, jumper wires, PLA + TPU | use yours | |
 
 ## Growing up
 
