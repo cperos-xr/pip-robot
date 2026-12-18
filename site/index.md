@@ -54,6 +54,20 @@ wheels. Calibrate your LEGO fit first on the LEGO workshop (https://pip.xrtech.d
 tab 2 Plates for boards, tab 3 LEGO-ify a part), make the frame and board plates at any size, and LEGO-ify a mount for
 your own phone. Build guide: https://github.com/cperos-xr/pip-robot/blob/main/docs/PIP_MOBILE_BUILD.md
 
+### Pip Mobile shopping list
+
+Prices found 17 Dec 2026; they move with seller and shipping. About $45-55 for board, driver and two motors; about $55-75 with both optional sensors. Not counted: phone, adapter, battery, filament, screws.
+
+- Old Android phone (7+, 64-bit): free, use yours.
+- USB OTG adapter that charges the phone at the same time: varies. https://www.amazon.com/s?k=usb-c+otg+adapter+charging
+- RP2040-Zero, about $4-5: https://www.waveshare.com/product/rp2040-zero.htm
+- DRV8833 motor driver (up to about 10 V), about $5-11: https://www.pololu.com/product/2130
+- JGA25-370 6 V gear motor with encoder, x2, about $17 each: https://abra-electronics.com/electromechanical/motors/gear-motors/metal-gearmotors/jga25-370-series/jga25-370-6v108-e.html
+- Motor battery: a 9 V pack for now, keep it under 10 V.
+- INA219 battery monitor (optional), about $10: https://www.adafruit.com/products/904
+- MPU-6050 tilt sensor (optional), about $3-13: https://www.adafruit.com/product/3886
+- Screws, nuts, zip ties, jumper wires, PLA and TPU filament: use yours.
+
 ## Growing up
 
 1. Nov 5, 2026: **First boot.** A stack of boards on a desk.

@@ -165,6 +165,19 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
 .parts td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .parts td:first-child { font-weight: 600; width: 44%; }
 .scroll { overflow-x: auto; min-width: 0; }
+
+/* Shopping list: one part, one price, one button */
+.shop { list-style: none; padding: 0; margin: 0; }
+.shop li { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 7.5rem; gap: 0.4rem 1rem; align-items: center; padding: 0.8rem 0.2rem; border-bottom: 1px solid var(--rule); }
+.shop h3 { font: 700 1.0625rem/1.25 var(--body); }
+.shop h3 .qty { font: 500 0.8125rem/1 var(--mono); color: var(--accent-ink); background: var(--accent); border: 1px solid var(--win-edge); padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.shop h3 .opt { font: 400 0.75rem/1 var(--mono); color: var(--dim); border: 1px solid var(--win-lo); padding: 2px 5px; margin-left: 6px; vertical-align: 2px; }
+.shop p { font-size: 0.9375rem; color: var(--dim); line-height: 1.45; margin-top: 0.2rem; }
+.shop .price { font: 500 0.9375rem/1.2 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.shop .btn { font-size: 0.9375rem; padding: 9px 12px; justify-content: center; }
+.shop .have { font: 400 0.8125rem/1.3 var(--mono); color: var(--dim); text-align: center; }
+.shoptotal { margin-top: 1rem; display: grid; gap: 0.35rem; }
+.shoptotal b { font-size: 1.0625rem; }
 .spec { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 1.1rem; font: 400 0.8125rem/1.5 var(--mono); color: var(--dim); }
 
 /* Growing up: dated milestones */
@@ -203,6 +216,11 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
   .grow .photo { max-width: 20rem; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pane { padding: 1.1rem; }
+}
+@media (max-width: 640px) {
+  .shop li { grid-template-columns: minmax(0, 1fr) auto; }
+  .shop li > :first-child { grid-column: 1 / -1; }
+  .shop .price { text-align: left; }
 }
 @media (max-width: 640px) {
   .videos { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
@@ -333,10 +351,64 @@ code, .mono { font-family: var(--mono); font-size: 0.875em; }
           </ul>
           <div class="actions" style="margin-top:1rem">
             <a class="btn raised go" data-link="mobileGuide" href="#mobile">Build guide</a>
+            <a class="btn raised" href="#mobile-parts">Shopping list</a>
             <a class="btn raised" data-link="thingiverseMobile" href="#mobile">Print the parts</a>
             <a class="btn raised" href="legoifier.html#calibrate">LEGO workshop</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win raised" id="mobile-parts">
+    <div class="bar"><h2>Pip Mobile shopping list</h2><span class="ctl" aria-hidden="true"><i class="raised"></i><i class="raised"></i><i class="raised"></i></span></div>
+    <div class="pane sunken">
+      <p>Ten lines, and a few of them you already have. <b>Yours do not have to match:</b> any phone, any motors, any driver, and Pip works with what it finds. The 3D-printed parts are on <a href="https://www.thingiverse.com/thing:7449571" target="_blank" rel="noopener">Thingiverse</a>.</p>
+      <ul class="shop" style="margin-top:0.8rem">
+        <li>
+          <div><h3>Old Android phone</h3><p>Android 7 or newer, 64-bit. It is the face, eyes, ears, voice and brain. Mine: a moto g power.</p></div>
+          <span class="price">Free</span><span class="have">use yours</span>
+        </li>
+        <li>
+          <div><h3>USB OTG adapter</h3><p>The motor board plugs into the phone through it. A "charge while OTG" adapter lets the phone charge at the same time. Check that your phone supports both.</p></div>
+          <span class="price">varies</span><a class="btn raised" href="https://www.amazon.com/s?k=usb-c+otg+adapter+charging" target="_blank" rel="noopener">Search</a>
+        </li>
+        <li>
+          <div><h3>RP2040-Zero</h3><p>The motor board's brain. Its firmware is in the code.</p></div>
+          <span class="price">about $4–5</span><a class="btn raised" href="https://www.waveshare.com/product/rp2040-zero.htm" target="_blank" rel="noopener">Buy</a>
+        </li>
+        <li>
+          <div><h3>DRV8833 motor driver</h3><p>Two motor channels, up to about 10 V on the motors. The Pololu carrier is linked; any DRV8833 board works.</p></div>
+          <span class="price">about $5–11</span><a class="btn raised" href="https://www.pololu.com/product/2130" target="_blank" rel="noopener">Buy</a>
+        </li>
+        <li>
+          <div><h3>JGA25-370 gear motors <span class="qty">× 2</span></h3><p>6 V motors with encoders. Mine are 170 RPM; the shop linked sells 108 RPM. The usual yellow TT motors work too.</p></div>
+          <span class="price">about $17 each</span><a class="btn raised" href="https://abra-electronics.com/electromechanical/motors/gear-motors/metal-gearmotors/jga25-370-series/jga25-370-6v108-e.html" target="_blank" rel="noopener">Buy</a>
+        </li>
+        <li>
+          <div><h3>Motor battery</h3><p>I use a 9 V pack for now. Keep it under 10 V: the driver tops out near there. The power system is still being worked on.</p></div>
+          <span class="price">your pick</span><span class="have">no link yet</span>
+        </li>
+        <li>
+          <div><h3>INA219 <span class="opt">optional</span></h3><p>Shows the motor battery's level, current and time left in the top bar.</p></div>
+          <span class="price">about $10</span><a class="btn raised" href="https://www.adafruit.com/products/904" target="_blank" rel="noopener">Buy</a>
+        </li>
+        <li>
+          <div><h3>MPU-6050 <span class="opt">optional</span></h3><p>A fast tilt sensor on the motor board, for balancing. Adafruit's is $13; a plain GY-521 board is about $3.</p></div>
+          <span class="price">about $3–13</span><a class="btn raised" href="https://www.adafruit.com/product/3886" target="_blank" rel="noopener">Buy</a>
+        </li>
+        <li>
+          <div><h3>Screws, nuts, zip ties, jumper wires</h3><p>Whatever is in the drawer. The LEGO workshop sizes holes and head recesses for M2 to M4.</p></div>
+          <span class="price">drawer</span><span class="have">use yours</span>
+        </li>
+        <li>
+          <div><h3>PLA and TPU filament</h3><p>PLA for the body and wheels, TPU for the tires.</p></div>
+          <span class="price">varies</span><span class="have">use yours</span>
+        </li>
+      </ul>
+      <div class="shoptotal">
+        <span><b>About $45–55</b> for the board, driver and two motors. <b>About $55–75</b> with both sensors.</span>
+        <span class="note">Not counted: the phone, adapter, battery, filament and screws. Prices are what I found on 17 December 2026 and move with the seller and shipping. Some listings are for slightly different versions, so read the spec before you order.</span>
       </div>
     </div>
   </section>
