@@ -139,9 +139,13 @@ Old parts with the wrong studs, or no studs at all, do not need redrawing. Open
 click a flat face:
 
 - **Remove what sticks up from the face** takes old studs and bumps off first (pick the flat face between them).
+- **LEGO holes** go straight through the part itself. No plate is added, so its thickness and outline stay the same.
+  Only whole holes are made: ones too close to the edge or to the part's own holes are left out. Type a **hole depth**
+  to stop part-way (a hollow box, for example, so the far wall is not drilled too).
+- **Studs** sit on a plate, because they need something flat to stand on. The next two points are about it.
 - The plate is sized **in studs** (the same n x 8 mm minus 0.1 mm per side as every Pip part) or **in mm**, with
   +/- buttons, and sits in a corner of the face that you choose, then moves in 0.1 mm or 1 mm steps.
-- **On top** adds a plate's thickness to the part. **Sunk in, flush** cuts that much out under the plate first, so
+- **On top** adds the plate's thickness to the part. **Sunk in, flush** cuts that much out under the plate first, so
   the face stays at the same height.
 - **Keep the part's holes open**: every hole or recess whose opening is on the face is cut through the plate, 0.2 mm
   bigger all round, so screws, heads and drivers still reach. Studs that would land on one are left out.

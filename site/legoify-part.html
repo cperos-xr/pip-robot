@@ -33,7 +33,7 @@
     .warn{font-size:12px;color:#82530c;background:#fff7e6;border:1px solid #f2d9a3;border-radius:8px;padding:9px 11px;margin-top:8px}.warn:empty{display:none}
     .err{font-size:12.5px;color:#8f2f20;background:#fdeeea;border:1px solid #f1c3b8;border-radius:8px;padding:9px 11px;margin-top:8px}.err:empty{display:none}
     details{margin-top:6px}summary{font-size:12px;font-weight:700;color:#456174;cursor:pointer}
-    .bolts{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.bolt{display:grid;grid-template-columns:62px 1fr 1fr 1fr 22px;gap:4px;align-items:end;font-size:11px;color:#6b8493;font-weight:700}.bolt input,.bolt select{width:100%;height:30px;border:1px solid #cdd8df;border-radius:6px;padding:2px 5px;font-size:12.5px;font-weight:650;color:#243747;background:#fff}.bolt .del{border:0;background:none;color:#9b6a55;font-size:18px;height:30px}.bolt .deep{grid-column:2/-1;display:flex;gap:5px;align-items:center;font-weight:600}
+    .bolts{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.bolt{display:grid;grid-template-columns:62px 1fr 1fr 1fr 22px;gap:4px;align-items:end;font-size:11px;color:#6b8493;font-weight:700}.bolt input,.bolt select{width:100%;height:30px;border:1px solid #cdd8df;border-radius:6px;padding:2px 5px;font-size:12.5px;font-weight:650;color:#243747;background:#fff}.bolt .del{border:0;background:none;color:#9b6a55;font-size:18px;height:30px}.bolt .deep{grid-column:2/-1;display:flex;gap:5px;align-items:center;font-weight:600}.seg[hidden],.num[hidden],.check[hidden],.bolt .deep[hidden]{display:none}
     .view{position:relative;overflow:hidden;min-height:620px;height:calc(100vh - 140px);max-height:900px;border-radius:13px}
     #gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#eef3f5,#dfe7ea)}
     .hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.hud>*{pointer-events:auto}
@@ -77,8 +77,9 @@
       </section>
 
       <section class="panel card" id="c3" hidden>
-        <div class="overline">03 / The plate</div><h2>What goes on the face</h2>
+        <div class="overline">03 / The grid</div><h2>What goes on the face</h2>
         <div class="seg" id="kind"><button type="button" data-v="stud" class="on">Studs</button><button type="button" data-v="hole">LEGO holes</button><button type="button" data-v="none">Nothing</button></div>
+        <p class="sub" id="holeNote" hidden>The holes are drilled <b>through the part itself</b>. Nothing is added: its thickness and outline stay the same.</p>
         <label class="check"><input type="checkbox" id="flatten" checked><span>Remove what sticks up from the face<small>Old studs and bumps inside the face's outline come off first.</small></span></label>
         <div class="seg" id="sizeBy"><button type="button" data-v="studs" class="on">Size in studs</button><button type="button" data-v="mm">Size in mm</button></div>
         <div id="byStuds" class="pair">
@@ -97,12 +98,13 @@
             <div class="num"><label for="offY">Move ↕ <small>mm</small></label><div class="in"><input id="offY" type="number" step="0.1" value="0"><span class="u">mm</span></div><div class="steps"><button type="button" data-step="offY:-1">−1</button><button type="button" data-step="offY:-0.1">−.1</button><button type="button" data-step="offY:0.1">+.1</button><button type="button" data-step="offY:1">+1</button></div></div>
           </div>
         </div>
+        <div class="num" id="depthBox" hidden><label for="holeDepth">Hole depth <small>empty = all the way through</small></label><div class="in"><input id="holeDepth" type="number" min="0" max="1000" step="0.1" placeholder="all the way"><span class="u">mm</span></div></div>
         <div class="seg" id="placement"><button type="button" data-v="top" class="on">On top of the face</button><button type="button" data-v="flush">Sunk in, flush</button></div>
-        <label class="check"><input type="checkbox" id="clip" checked><span>Trim the plate to the face's outline<small>Off: the plate is a full rectangle and may hang over the edge.</small></span></label>
-        <label class="check"><input type="checkbox" id="autoHoles" checked><span>Keep the part's holes open<small>Holes and recesses in the face are cut through the plate, so screws and drivers still reach.</small></span></label>
+        <label class="check" id="clipBox"><input type="checkbox" id="clip" checked><span>Trim the plate to the face's outline<small>Off: the plate is a full rectangle and may hang over the edge.</small></span></label>
+        <label class="check"><input type="checkbox" id="autoHoles" checked><span>Keep the part's holes open<small id="autoNote">Holes and recesses in the face are cut through the plate, so screws and drivers still reach.</small></span></label>
         <details><summary>Sizes (your calibrated LEGO-ifier values)</summary>
           <div class="pair" style="margin-top:8px">
-            <div class="num"><label for="thick">Plate</label><div class="in"><input id="thick" type="number" min="0.4" max="30" step="0.1" value="3.2"><span class="u">mm</span></div><div class="steps"><button type="button" data-step="thick:-3.2">−</button><button type="button" data-step="thick:3.2">+</button></div></div>
+            <div class="num" id="thickBox"><label for="thick">Plate</label><div class="in"><input id="thick" type="number" min="0.4" max="30" step="0.1" value="3.2"><span class="u">mm</span></div><div class="steps"><button type="button" data-step="thick:-3.2">−</button><button type="button" data-step="thick:3.2">+</button></div></div>
             <div class="num"><label for="gap">Edge gap <small>per side</small></label><div class="in"><input id="gap" type="number" min="0" max="1" step="0.05" value="0.10"><span class="u">mm</span></div></div>
             <div class="num"><label for="studD">Stud ⌀</label><div class="in"><input id="studD" type="number" min="1" max="20" step="0.05" value="5.10"><span class="u">mm</span></div></div>
             <div class="num"><label for="studH">Stud height</label><div class="in"><input id="studH" type="number" min="0.3" max="10" step="0.1" value="1.8"><span class="u">mm</span></div></div>
@@ -117,7 +119,7 @@
         <p class="sub">For a screw the face does not show (or a new one): a bolt-shaped cut, head clearance up and shank clearance down. Click <b>Add a bolt</b>, then click where it goes on the face.</p>
         <div class="row"><button class="secondary" id="addBolt" type="button">＋ Add a bolt</button><select id="boltSize"><option>M2</option><option>M2.5</option><option selected>M3</option><option>M4</option></select></div>
         <ul class="bolts" id="bolts"></ul>
-        <p class="sub" style="margin:0">Head depth = how far below the plate's top the head sits. The plate's thickness = through the plate, onto the part.</p>
+        <p class="sub" id="boltNote" style="margin:0"></p>
       </section>
 
       <section class="panel card" id="c5" hidden>
@@ -258,7 +260,7 @@ canvas.addEventListener('pointerup', e => {
     const f = status.face, n = new THREE.Vector3(...f.n), pl = new THREE.Plane(n, -f.d), p = new THREE.Vector3();
     if (!ray.ray.intersectPlane(pl, p)) return;
     const q = [p.x - f.o[0], p.y - f.o[1], p.z - f.o[2]], x = q[0] * f.u[0] + q[1] * f.u[1] + q[2] * f.u[2], y = q[0] * f.v[0] + q[1] * f.v[1] + q[2] * f.v[2];
-    status.bolts.push({ size: $('boltSize').value, x: +x.toFixed(2), y: +y.toFixed(2), seat: +opt().thick, intoPart: false });
+    status.bolts.push({ size: $('boltSize').value, x: +x.toFixed(2), y: +y.toFixed(2), seat: seatFor(segVal('kind')), intoPart: false });
     status.adding = false; $('addBolt').classList.remove('on'); renderBolts(); schedule();
     return;
   }
@@ -278,7 +280,7 @@ function pickFace(seed, fresh) {
     if (fresh) { $('flatten').checked = f.bosses.length > 0; useCalibrated(f); fitToFace(); status.bolts = []; renderBolts(); }
     $('faceInfo').innerHTML += sizeNote;
     status.showOrig = false; $('showOrig').hidden = false; $('showOrig').classList.remove('on');
-    setHint('Set the plate on the left. <b>Orange</b> = the face you picked. Click <b>Show original</b> to compare.');
+    setHint('Set the grid on the left. <b>Orange</b> = the face you picked. Click <b>Show original</b> to compare.');
     schedule();
   } catch (e) { $('faceInfo').innerHTML = '<span style="color:#8f2f20">' + esc(e.message) + '</span>'; }
 }
@@ -290,7 +292,20 @@ $('showOrig').onclick = () => { status.showOrig = !status.showOrig; $('showOrig'
 // ---------- options ----------
 function segVal(id) { return $(id).querySelector('.on').dataset.v; }
 document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onSeg(s.id); }));
+// Studs sit on a plate; LEGO holes go through the part itself, so the plate's settings disappear.
+const seatFor = kind => kind === 'hole' ? 0 : Math.max(0.4, +$('thick').value || 3.2);   // a bolt head starts out resting on the part
+let lastKind = 'stud';
+function onKind() {
+  const kind = segVal('kind'), hole = kind === 'hole';
+  $('holeNote').hidden = $('depthBox').hidden = !hole;
+  $('placement').hidden = $('clipBox').hidden = $('thickBox').hidden = hole;
+  $('autoNote').textContent = hole ? 'LEGO holes that would touch one of the part\'s own holes are left out.' : 'Holes and recesses in the face are cut through the plate, so screws and drivers still reach.';
+  $('boltNote').textContent = hole ? 'Head depth = how far below the face the head sits. 0 = on the face. The shank goes all the way through.' : 'Head depth = how far below the plate\'s top the head sits. The plate\'s thickness = through the plate, onto the part.';
+  if (hole !== (lastKind === 'hole')) { status.bolts.forEach(b => { if (b.seat === seatFor(lastKind)) b.seat = seatFor(kind); }); renderBolts(); }
+  lastKind = kind;
+}
 function onSeg(id) {
+  if (id === 'kind') onKind();
   if (id === 'sizeBy') { const mm = segVal('sizeBy') === 'mm'; $('byStuds').hidden = mm; $('byMm').hidden = !mm; if (mm) { const g = +$('gap').value; $('pw').value = (+$('nx').value * 8 - 2 * g).toFixed(1); $('pl').value = (+$('ny').value * 8 - 2 * g).toFixed(1); } }
   schedule();
 }
@@ -299,7 +314,7 @@ document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
   const [id, d] = b.dataset.step.split(':'), el = $(id), v = Math.round(((+el.value || 0) + +d) * 1000) / 1000;
   el.value = Math.max(el.min !== '' ? +el.min : -Infinity, v); schedule();
 });
-['nx', 'ny', 'pw', 'pl', 'offX', 'offY', 'thick', 'gap', 'studD', 'studH', 'holeD', 'clear'].forEach(id => $(id).addEventListener('input', schedule));
+['nx', 'ny', 'pw', 'pl', 'offX', 'offY', 'thick', 'gap', 'studD', 'studH', 'holeD', 'holeDepth', 'clear'].forEach(id => $(id).addEventListener('input', schedule));
 ['flatten', 'clip', 'autoHoles'].forEach(id => $(id).addEventListener('change', schedule));
 function fitToFace() {
   if (!status.face) return;
@@ -331,7 +346,7 @@ function opt() {
     w: Math.max(1, +$('pw').value || 1), l: Math.max(1, +$('pl').value || 1), gap: Math.max(0, +$('gap').value || 0),
     corner: +$('corners').querySelector('.on').dataset.c, offX: +$('offX').value || 0, offY: +$('offY').value || 0,
     placement: segVal('placement'), flatten: $('flatten').checked, clip: $('clip').checked, autoHoles: $('autoHoles').checked,
-    thick: Math.max(0.4, +$('thick').value || 3.2), studD: +$('studD').value || 5.1, studH: +$('studH').value || 1.8, holeD: +$('holeD').value || 5.15,
+    thick: Math.max(0.4, +$('thick').value || 3.2), studD: +$('studD').value || 5.1, studH: +$('studH').value || 1.8, holeD: +$('holeD').value || 5.15, holeDepth: Math.max(0, +$('holeDepth').value || 0),
     clearance: Math.max(0, +$('clear').value || 0), bolts: status.bolts,
   };
 }
@@ -342,7 +357,7 @@ function renderBolts() {
   const ul = $('bolts'); ul.innerHTML = '';
   status.bolts.forEach((b, i) => {
     const li = document.createElement('li'); li.className = 'bolt';
-    li.innerHTML = `<label>Bolt ${i + 1}<select data-k="size">${Object.keys(C.BOLTS).map(s => `<option${s === b.size ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label>X mm<input data-k="x" type="number" step="0.1" value="${b.x}"></label><label>Y mm<input data-k="y" type="number" step="0.1" value="${b.y}"></label><label>Head depth<input data-k="seat" type="number" step="0.1" min="0" value="${b.seat}"></label><button class="del" type="button" title="Remove">×</button><label class="deep"><input data-k="intoPart" type="checkbox"${b.intoPart ? ' checked' : ''}> Drill the shank into the part too</label>`;
+    li.innerHTML = `<label>Bolt ${i + 1}<select data-k="size">${Object.keys(C.BOLTS).map(s => `<option${s === b.size ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label>X mm<input data-k="x" type="number" step="0.1" value="${b.x}"></label><label>Y mm<input data-k="y" type="number" step="0.1" value="${b.y}"></label><label>Head depth<input data-k="seat" type="number" step="0.1" min="0" value="${b.seat}"></label><button class="del" type="button" title="Remove">×</button><label class="deep"${segVal('kind') === 'hole' ? ' hidden' : ''}><input data-k="intoPart" type="checkbox"${b.intoPart ? ' checked' : ''}> Drill the shank into the part too</label>`;
     li.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => { const k = el.dataset.k; b[k] = el.type === 'checkbox' ? el.checked : k === 'size' ? el.value : +el.value; schedule(); }));
     li.querySelector('.del').onclick = () => { status.bolts.splice(i, 1); renderBolts(); schedule(); };
     ul.appendChild(li);
@@ -351,6 +366,7 @@ function renderBolts() {
 
 // ---------- build ----------
 let timer = 0;
+onKind();
 function schedule() { clearTimeout(timer); if (!status.face) return; $('busy').classList.add('show'); timer = setTimeout(build, 180); }
 function clearResult() { if (status.result) { status.result.delete(); status.result = null; } if (status.plate) { status.plate.delete(); status.plate = null; } resultObj = drop(resultObj); ghostObj = drop(ghostObj); $('download').disabled = $('keep').disabled = true; }
 function build() {
@@ -364,14 +380,18 @@ function build() {
     clearResult();
     status.result = r.result; status.plate = r.plate;
     resultObj = new THREE.Mesh(geomOf(C.fromManifold(r.result), false), matResult); scene.add(resultObj);
-    if (r.plate) { ghostObj = new THREE.Mesh(geomOf(C.fromManifold(r.plate), false), matGhost); scene.add(ghostObj); }
+    const ghost = r.plate || r.drilled;               // shown over the original: the plate that goes on, or the holes that come out
+    if (ghost) { ghostObj = new THREE.Mesh(geomOf(C.fromManifold(ghost), false), matGhost); scene.add(ghostObj); if (ghost !== r.plate) ghost.delete(); }
     show();
-    const what = o.kind === 'stud' ? 'studs' : o.kind === 'hole' ? 'LEGO holes' : '';
+    const left = r.skipped ? ` · ${r.skipped} left out (no room)` : '';
     $('resultInfo').innerHTML = o.kind === 'none' ? `Face flattened · ${r.result.numTri().toLocaleString()} triangles` :
-      `<b>${r.studs}</b> ${what} on a <b>${L.pw.toFixed(1)} × ${L.pl.toFixed(1)} × ${o.thick} mm</b> plate${r.skipped ? ` · ${r.skipped} left out (no room)` : ''}<br>${r.result.numTri().toLocaleString()} triangles · built in ${Math.round(performance.now() - t0)} ms`;
+      (o.kind === 'hole' ? `<b>${r.studs}</b> LEGO holes <b>${o.holeDepth ? o.holeDepth + ' mm deep into' : 'through'}</b> the part, nothing added${left}` :
+        `<b>${r.studs}</b> studs on a <b>${L.pw.toFixed(1)} × ${L.pl.toFixed(1)} × ${o.thick} mm</b> plate${left}`) +
+      `<br>${r.result.numTri().toLocaleString()} triangles · built in ${Math.round(performance.now() - t0)} ms`;
     const warns = [...r.notes];
-    if (o.kind !== 'none' && o.placement === 'top' && !o.flatten && status.face.bosses.length) warns.push('The face has bumps (old studs?) under the plate. Tick "Remove what sticks up" to clear them first.');
-    if (L.x0 < -0.01 || L.y0 < -0.01 || L.x0 + L.pw > status.face.width + 0.01 || L.y0 + L.pl > status.face.length + 0.01) warns.push(o.clip ? 'The plate is bigger than the face here: it is trimmed to the outline.' : 'The plate hangs over the edge of the face.');
+    if (o.kind === 'hole' && !o.flatten && status.face.bosses.length) warns.push('No LEGO holes go where the face has bumps (old studs?). Tick "Remove what sticks up" to clear them first.');
+    if (o.kind === 'stud' && o.placement === 'top' && !o.flatten && status.face.bosses.length) warns.push('The face has bumps (old studs?) under the plate. Tick "Remove what sticks up" to clear them first.');
+    if (o.kind === 'stud' && (L.x0 < -0.01 || L.y0 < -0.01 || L.x0 + L.pw > status.face.width + 0.01 || L.y0 + L.pl > status.face.length + 0.01)) warns.push(o.clip ? 'The plate is bigger than the face here: it is trimmed to the outline.' : 'The plate hangs over the edge of the face.');
     $('buildWarn').textContent = warns.join(' ');
     $('download').disabled = $('keep').disabled = false;
   } catch (e) { $('buildErr').textContent = e.message; }

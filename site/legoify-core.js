@@ -253,19 +253,24 @@ export function fitStuds(face, gap = 0.1) {
 function cs(M, polys) { return new M.CrossSection(polys, 'Positive'); }
 function circle2(M, x, y, r) { return M.CrossSection.circle(r, 48).translate([x, y]); }
 
-// Build everything. Returns { result, plate, layout, studs, skipped, notes } (result and plate are Manifolds in model
-// coordinates; the caller deletes them). Options:
-//   kind 'stud' | 'hole' | 'none'     what goes on the face (none = only flatten / cut)
+// Build everything. Returns { result, plate, drilled, layout, studs, skipped, notes } (result, plate and drilled are
+// Manifolds in model coordinates; the caller deletes them). plate = the added plate (studs only); drilled = the
+// material the grid holes took out (holes only). Options:
+//   kind 'stud' | 'hole' | 'none'     what goes on the face (none = only flatten / cut). Holes are drilled into the
+//                                     part itself: no plate, no added thickness, the outline stays as it is
+//   holeDepth                         how deep the grid holes go from the face; 0 = all the way through
 //   placement 'top' | 'flush'         plate on top of the face, or sunk into the part so the face keeps its height
 //   flatten                           remove whatever sticks up from the face inside its outline (old studs)
 //   clip                              trim the plate to the face's outline
-//   autoHoles, clearance              cut the part's holes through the plate, this much bigger all round
+//   autoHoles, clearance              cut the part's holes through the plate, this much bigger all round (grid holes:
+//                                     leave out the ones that would touch the part's own holes)
 //   thick, studD, studH, holeD        plate thickness, stud diameter and height, grid hole diameter
 //   bolts [{x, y, size, seat, intoPart}]  false bolts: x,y in the face frame; head clearance from `seat` mm below the
-//                                     plate top up to "far"; shank clearance down through the plate (and the part)
+//                                     plate top up to "far"; shank clearance down through the plate (and the part).
+//                                     With grid holes there is no plate: `seat` counts from the face, the shank goes through
 export function legoify(M, part, face, o) {
   const notes = [], L = plateLayout(face, o), T = o.thick ?? 3.2, mat = frameMatrix(face);
-  const z0 = o.placement === 'flush' ? -T : 0, zTop = z0 + T;
+  const z0 = o.placement === 'flush' ? -T : 0, zTop = z0 + T;       // the stud plate's bottom and top
   const trash = [];
   const keep = x => (trash.push(x), x);
   const outer = keep(cs(M, [face.loops[face.outer]]));
@@ -279,15 +284,16 @@ export function legoify(M, part, face, o) {
   let foot = keep(M.CrossSection.square([L.pw, L.pl]).translate([L.x0, L.y0]));
   if (o.clip) foot = keep(foot.intersect(outer));
   // sunk flush: a plate's thickness comes out of the part under the footprint only
-  if (o.placement === 'flush' && o.kind !== 'none' && !foot.isEmpty()) {
+  if (o.placement === 'flush' && o.kind === 'stud' && !foot.isEmpty()) {
     const pocket = keep(keep(foot.extrude(BIG)).translate([0, 0, -T]));
     work = keep(work.subtract(keep(pocket.transform(mat))));
   }
   if (o.kind === 'none') {
     const result = work === part ? part.translate([0, 0, 0]) : work.translate([0, 0, 0]);
     trash.forEach(x => { if (x !== part) try { x.delete(); } catch (e) {} });
-    return { result, plate: null, layout: L, studs: 0, skipped: 0, notes };
+    return { result, plate: null, drilled: null, layout: L, studs: 0, skipped: 0, notes };
   }
+  if (o.kind === 'hole') return drillGrid(M, part, work, face, o, L, mat, outer, keep, trash, notes);
   // 2. the plate's outline: the footprint minus the part's holes and the bolt heads
   let region = foot;
   const cuts = [];
@@ -308,27 +314,13 @@ export function legoify(M, part, face, o) {
     parts.push(keep(M.Manifold.cylinder(BIG, b.shank / 2, b.shank / 2, 32).translate([b.x, b.y, (b.intoPart ? -BIG / 2 : z0 - 0.01)])));
     plate = keep(plate.subtract(keep(M.Manifold.union(parts))));
   }
-  // 3. studs (or grid holes) wherever a whole one fits on what is left of the plate
-  const polys = region.toPolygons(), margin = o.kind === 'stud' ? 0.3 : 0.8;
-  const r = (o.kind === 'stud' ? (o.studD ?? 5.1) : (o.holeD ?? 5.15)) / 2, fits = [];
-  let skipped = 0;
-  const bad = (x, y) => bolts.some(b => Math.hypot(b.x - x, b.y - y) < b.head / 2 + r + margin);
-  for (let i = 0; i < L.nx; i++) for (let j = 0; j < L.ny; j++) {
-    const x = L.x0 + L.fx + i * PITCH, y = L.y0 + L.fy + j * PITCH;
-    let ok = pointInPolys(x, y, polys) && !bad(x, y);
-    for (let k = 0; ok && k < 24; k++) { const t = 2 * Math.PI * k / 24; ok = pointInPolys(x + (r + margin) * Math.cos(t), y + (r + margin) * Math.sin(t), polys); }
-    if (ok) fits.push([x, y]); else skipped++;
-  }
+  // 3. studs wherever a whole one fits on what is left of the plate
+  const r = (o.studD ?? 5.1) / 2, { fits, skipped } = gridFits(L, region.toPolygons(), r, 0.3, bolts);
   if (fits.length) {
-    if (o.kind === 'stud') {
-      const H = o.studH ?? 1.8;
-      const studs = fits.map(([x, y]) => keep(M.Manifold.cylinder(H + 0.01, r, r, 48).translate([x, y, zTop - 0.01])));
-      plate = keep(M.Manifold.union([plate, ...studs]));
-    } else {
-      const hs = fits.map(([x, y]) => keep(M.Manifold.cylinder(T + 0.02, r, r, 48).translate([x, y, z0 - 0.01])));
-      plate = keep(plate.subtract(keep(M.Manifold.union(hs))));
-    }
-  } else notes.push(o.kind === 'stud' ? 'No whole stud fits on the plate.' : 'No whole grid hole fits on the plate.');
+    const H = o.studH ?? 1.8;
+    const studs = fits.map(([x, y]) => keep(M.Manifold.cylinder(H + 0.01, r, r, 48).translate([x, y, zTop - 0.01])));
+    plate = keep(M.Manifold.union([plate, ...studs]));
+  } else notes.push('No whole stud fits on the plate.');
   const plateW = plate.transform(mat);
   // the part keeps its own holes; bolts that go into the part cut it too
   let base = work;
@@ -337,10 +329,50 @@ export function legoify(M, part, face, o) {
     const sh = deep.map(b => keep(M.Manifold.cylinder(BIG, b.shank / 2, b.shank / 2, 32).translate([b.x, b.y, -BIG / 2])));
     base = keep(base.subtract(keep(keep(M.Manifold.union(sh)).transform(mat))));
   }
-  // grid holes in a "top" plate must not be filled by the part: they end on the face, which is what we want
   const result = M.Manifold.union(base, plateW);
   trash.forEach(x => { if (x !== part && x !== result) try { x.delete(); } catch (e) {} });
-  return { result, plate: plateW, layout: L, studs: fits.length, skipped, notes };
+  return { result, plate: plateW, drilled: null, layout: L, studs: fits.length, skipped, notes };
+}
+
+// Grid spots where a circle of radius r, with `margin` mm to spare, lies inside the polygons and clear of every bolt head.
+function gridFits(L, polys, r, margin, bolts) {
+  const fits = [];
+  let skipped = 0;
+  const bad = (x, y) => bolts.some(b => Math.hypot(b.x - x, b.y - y) < b.head / 2 + r + margin);
+  for (let i = 0; i < L.nx; i++) for (let j = 0; j < L.ny; j++) {
+    const x = L.x0 + L.fx + i * PITCH, y = L.y0 + L.fy + j * PITCH;
+    let ok = pointInPolys(x, y, polys) && !bad(x, y);
+    for (let k = 0; ok && k < 24; k++) { const t = 2 * Math.PI * k / 24; ok = pointInPolys(x + (r + margin) * Math.cos(t), y + (r + margin) * Math.sin(t), polys); }
+    if (ok) fits.push([x, y]); else skipped++;
+  }
+  return { fits, skipped };
+}
+
+// Grid holes, drilled straight into the part from the face. Nothing is added, so the part keeps its thickness and outline.
+function drillGrid(M, part, work, face, o, L, mat, outer, keep, trash, notes) {
+  const UP = 0.1;                                      // start just above the face, so a slightly uneven face is still cut open
+  const r = (o.holeD ?? 5.15) / 2, depth = o.holeDepth > 0 ? o.holeDepth + 0.01 : BIG;   // 0.01: no paper-thin skin when the depth is the part's thickness
+  // where a hole may go: on the face, clear of the part's own holes and of bumps that are still there
+  const avoid = [];
+  if (o.autoHoles) for (const h of face.holes) avoid.push(keep(keep(cs(M, [h])).offset(o.clearance ?? 0.2, 'Round', 2, 48)));
+  if (!o.flatten) for (const b of face.bosses) avoid.push(keep(cs(M, [b])));
+  const region = avoid.length ? keep(outer.subtract(keep(M.CrossSection.union(avoid)))) : outer;
+  const bolts = (o.bolts || []).map(b => ({ ...BOLTS[b.size] || BOLTS.M3, ...b }));
+  const { fits, skipped } = gridFits(L, region.toPolygons(), r, 0.8, bolts);
+  if (!fits.length) notes.push('No whole LEGO hole fits on the face.');
+  const cuts = fits.map(([x, y]) => keep(M.Manifold.cylinder(depth + UP, r, r, 48).translate([x, y, -depth])));
+  for (const b of bolts) {
+    cuts.push(keep(M.Manifold.cylinder(BIG + UP, b.shank / 2, b.shank / 2, 32).translate([b.x, b.y, -BIG])));
+    if (b.seat > 0) cuts.push(keep(M.Manifold.cylinder(b.seat + UP, b.head / 2, b.head / 2, 48).translate([b.x, b.y, -b.seat])));
+  }
+  let result, drilled = null;
+  if (cuts.length) {
+    const tool = keep(keep(M.Manifold.union(cuts)).transform(mat));
+    result = work.subtract(tool);
+    drilled = work.intersect(tool);
+  } else result = work.translate([0, 0, 0]);
+  trash.forEach(x => { if (x !== part) try { x.delete(); } catch (e) {} });
+  return { result, plate: null, drilled, layout: L, studs: fits.length, skipped, notes };
 }
 
 // ---------- files ----------
